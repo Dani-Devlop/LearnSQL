@@ -984,7 +984,7 @@ code, pre { font-family: var(--font-code); }
   .sandbox-note { font-size: 12.5px; }
   .sandbox-layout .editor-holder { height: 200px; min-height: 150px; flex: 0 0 auto; }
   .sandbox-layout .tab-panes { min-height: 140px; }
-  .sandbox-toolbar .btn { flex: 1; min-height: 42px; }
+  .sandbox-toolbar .btn { flex: 1 1 42%; min-height: 42px; padding: 8px 6px; }
   .sandbox-toolbar label { width: 100%; }
   .sandbox-toolbar select { width: 100%; min-height: 40px; }
 
