@@ -95,7 +95,19 @@ async function boot() {
   if (!progress.seenTour) {
     progress.seenTour = true;
     persistProgress();
-    setTimeout(() => showTour({ onDone: maybeShowPathPicker, ctx: { editor, runSQL } }), 350);
+    setTimeout(() => showTour({
+      onDone: (reason) => {
+        if (reason === 'dismiss') {
+          // کاربر با کلیک بیرون تور تور را بست — می‌خواهد خودش با صفحه کار کند؛
+          // انتخابگر مسیر را خودکار رویش باز نکنیم (با دکمهٔ 🧭 در دسترس است)
+          progress.seenPath = true;
+          persistProgress();
+        } else {
+          maybeShowPathPicker();
+        }
+      },
+      ctx: { editor, runSQL },
+    }), 350);
   } else if (!progress.seenPath) {
     setTimeout(() => maybeShowPathPicker(), 350);
   }

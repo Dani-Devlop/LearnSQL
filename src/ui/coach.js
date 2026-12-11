@@ -120,17 +120,20 @@ export function runCoach(steps, { onDone, skipText } = {}) {
     }, 60));
   }
 
-  function close() {
+  function close(reason = 'done') {
     wrap.remove();
-    onDone && onDone();
+    onDone && onDone(reason);
   }
 
   wrap.querySelector('.coach-next').addEventListener('click', () => {
-    if (i === steps.length - 1) close(); else show(i + 1);
+    if (i === steps.length - 1) close('done'); else show(i + 1);
   });
   wrap.querySelector('.coach-prev').addEventListener('click', () => show(i - 1));
-  wrap.querySelector('.coach-skip').addEventListener('click', close);
-  wrap.querySelector('.coach-close').addEventListener('click', close);
+  wrap.querySelector('.coach-skip').addEventListener('click', () => close('skip'));
+  wrap.querySelector('.coach-close').addEventListener('click', () => close('skip'));
+  // ضربه به بیرون کارت (مثلاً روی دکمهٔ 🌐 یا ⚙) تور را می‌بندد — وگرنه این overlay همه‌جاگیر
+  // هیچ کلیکی را رد نمی‌کند و کاربر فکر می‌کند دکمه‌های هدر کار نمی‌کنند
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close('dismiss'); });
   window.addEventListener('resize', () => position(steps[i]));
 
   show(0);
