@@ -1350,3 +1350,126 @@ code, pre { font-family: var(--font-code); }
 .try-anim { border-color: var(--accent2); color: var(--accent2); }
 .try-anim:hover { background: rgba(139, 212, 80, .1); }
 .teach-x { margin-bottom: 2px; }
+
+/* ============================================================
+   اسکرول‌بار سفارشی — باریک، گرد و هماهنگ با تم (دارک/لایت)
+   ============================================================ */
+:root {
+  --sb-thumb: #46536f;
+  --sb-thumb-hover: #5f78a0;
+  --sb-track: rgba(120, 140, 180, .10);
+}
+:root[data-theme='light'] {
+  --sb-thumb: #b9c4d8;
+  --sb-thumb-hover: #8fa3c2;
+  --sb-track: rgba(90, 110, 150, .12);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) transparent;
+}
+
+/* Chrome / Edge / Safari — فقط روی دستگاه‌های موس‌دار؛
+   روی موبایل اسکرول‌بار اورلیِ خود سیستم می‌ماند */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track {
+    background: var(--sb-track);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--sb-thumb);
+    border-radius: 99px;
+    border: 3px solid transparent;   /* قرص باریک وسط ریل */
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--sb-thumb-hover); }
+  ::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+
+/* ============================================================
+   ناوبری مرحلهٔ قبلی/بعدی — بالای عنوان + پایین صفحهٔ هر مرحله
+   ============================================================ */
+.level-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.level-nav.bottom {
+  border-bottom: none;
+  border-top: 1px solid var(--border);
+  top: auto;
+  bottom: 0;
+}
+.lvnav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-fa);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 14px;
+  min-height: 34px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s, transform .12s;
+}
+.lvnav-btn:hover:not(:disabled) {
+  background: rgba(90, 162, 247, .14);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lvnav-btn:active:not(:disabled) { transform: scale(.96); }
+.lvnav-btn:disabled { opacity: .35; cursor: not-allowed; }
+.lvnav-arr {
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--accent);
+}
+/* در RTL جهت فلش‌ها برعکس می‌شود: «قبلی» به راست اشاره می‌کند */
+[dir="rtl"] .lvnav-arr { transform: scaleX(-1); }
+.lvnav-pos {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+/* بعد از پاس شدن مرحله، دکمهٔ «بعدی» سبز بدرخشد */
+.lvnav-btn.glow { border-color: var(--ok); animation: lvGlow 1.5s ease 3; }
+@keyframes lvGlow {
+  50% {
+    box-shadow: 0 0 0 5px rgba(52, 211, 153, .22);
+    background: rgba(52, 211, 153, .18);
+    color: var(--ok);
+  }
+}
+
+@media (max-width: 800px) {
+  .level-nav { position: static; padding: 6px 8px; gap: 6px; }
+  .lvnav-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+    font-size: 13.5px;
+    padding: 8px 10px;
+  }
+  .lvnav-pos { flex: 0 0 auto; font-size: 11.5px; }
+}

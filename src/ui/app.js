@@ -14,7 +14,7 @@ import { runCoach, typeIntoEditor } from './coach.js';
 import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
 import {
   progress, onChange, recordSolved, userLevel, xpInLevel,
-  worldComplete, exportJSON, importJSON, resetAll,
+  worldComplete, exportJSON, importJSON, resetAll, computeLocks,
 } from '../state/progress.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -81,6 +81,7 @@ async function boot() {
   onChange(() => updateHeaderStats());
   renderTreeEl();
   updateHeaderStats();
+  updateNav();
   setSchemaFormatter(null);
 
   loading.classList.add('hidden');
@@ -302,6 +303,37 @@ function renderTreeEl() {
   });
 }
 
+/* ---------- ناوبری مرحلهٔ قبلی/بعدی (بالای عنوان + پایین صفحه) ---------- */
+function updateNav() {
+  const idx = current ? levels.findIndex(l => l.id === current.id) : -1;
+  const unlockedAll = new URLSearchParams(location.search).has('unlock');
+  let locked = new Set();
+  try { locked = unlockedAll ? new Set() : computeLocks(levels); } catch { /* noop */ }
+  const prev = idx > 0 ? levels[idx - 1] : null;
+  const next = (idx >= 0 && idx < levels.length - 1) ? levels[idx + 1] : null;
+  const nextLocked = !!(next && locked.has(next.id));
+  for (const el of document.querySelectorAll('.lvnav-pos')) {
+    el.textContent = idx >= 0 ? t('nav.pos', { i: idx + 1, n: levels.length }) : '';
+  }
+  for (const b of document.querySelectorAll('.lvnav-prev')) {
+    b.disabled = !prev;
+    b.onclick = prev ? () => selectLevel(prev) : null;
+  }
+  for (const b of document.querySelectorAll('.lvnav-next')) {
+    b.classList.remove('glow');   // درخشش پاس‌شدن فقط تا رفتن به مرحلهٔ بعد بماند
+    b.disabled = !next || nextLocked;
+    b.title = nextLocked ? t('nav.lockedTip') : t('nav.nextTip');
+    b.onclick = (next && !nextLocked) ? () => selectLevel(next) : null;
+  }
+}
+
+/** مرحلهٔ تازه همیشه از ابتدای صفحهٔ خودش باز شود، نه از جای قبلیِ اسکرول (جایی که دکمهٔ ثبت بود) */
+function scrollTopOfLevel() {
+  const center = document.querySelector('.panel-center');
+  if (center) center.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
 /* ---------- انتخاب مرحله ---------- */
 function selectLevel(level) {
   current = level;
@@ -323,8 +355,10 @@ function selectLevel(level) {
   renderTreeEl();
   updateHeaderStats();
   renderVisualization($('#viz-panel'), level, engine, level.starterSQL || '', { notes: schemaNotes[level.db] || null });
+  updateNav();
   location.hash = level.id;
   $('#level-tabs').querySelector('[data-tab="result"]').click();
+  scrollTopOfLevel();
 }
 
 function resetDb(silent = false) {
@@ -506,6 +540,9 @@ async function submitAnswer() {
     usedSolutionFlag = false;
     toast(pickPassToast(stars), 'success');
     renderTreeEl(); updateHeaderStats();
+    // قفل مرحلهٔ بعدی باز می‌شود؛ دکمهٔ «بعدی» هم بدرخشد تا راه ادامه دیده شود
+    updateNav();
+    document.querySelectorAll('.lvnav-next').forEach(b => { if (!b.disabled) b.classList.add('glow'); });
     // پایان world؟
     const wt = worldTitle(current.world);
     if (worldComplete(levels, current.world) && !sessionShownWorlds.has(current.world)) {

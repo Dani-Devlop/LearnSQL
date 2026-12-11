@@ -7,7 +7,7 @@
   <title data-i18n-page="app.title">LearnSQL — Interactive SQL & SQL Server Course</title>
   <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
   <link rel="stylesheet" href="vendor/codemirror/addon/hint/show-hint.css">
-  <link rel="stylesheet" href="styles/main.css?v=8">
+  <link rel="stylesheet" href="styles/main.css?v=9">
 </head>
 <body>
   <div id="loading" class="loading">
@@ -48,6 +48,18 @@
     <aside class="panel panel-tree" id="level-tree"></aside>
 
     <section class="panel panel-center">
+      <!-- ناوبری مرحلهٔ قبلی/بعدی — بالای عنوان -->
+      <nav class="level-nav" id="level-nav-top" aria-label="Level navigation">
+        <button type="button" class="lvnav-btn lvnav-prev" data-i18n-title="nav.prevTip">
+          <span class="lvnav-arr" aria-hidden="true">←</span>
+          <span data-i18n="nav.prev">Previous</span>
+        </button>
+        <span class="lvnav-pos" aria-live="polite"></span>
+        <button type="button" class="lvnav-btn lvnav-next" data-i18n-title="nav.nextTip">
+          <span data-i18n="nav.next">Next</span>
+          <span class="lvnav-arr" aria-hidden="true">→</span>
+        </button>
+      </nav>
       <div id="level-dialog" class="level-dialog-holder"></div>
       <div id="hint-area" class="hint-area hidden"></div>
       <div class="editor-holder" id="editor"></div>
@@ -79,6 +91,18 @@
         <div id="tab-compare" class="tab-pane"></div>
         <div id="tab-dbview" class="tab-pane"></div>
       </div>
+      <!-- ناوبری مرحلهٔ قبلی/بعدی — پایین صفحهٔ مرحله (جایی که دکمهٔ ثبت بود) -->
+      <nav class="level-nav bottom" id="level-nav-bottom" aria-label="Level navigation">
+        <button type="button" class="lvnav-btn lvnav-prev" data-i18n-title="nav.prevTip">
+          <span class="lvnav-arr" aria-hidden="true">←</span>
+          <span data-i18n="nav.prev">Previous</span>
+        </button>
+        <span class="lvnav-pos" aria-live="polite"></span>
+        <button type="button" class="lvnav-btn lvnav-next" data-i18n-title="nav.nextTip">
+          <span data-i18n="nav.next">Next</span>
+          <span class="lvnav-arr" aria-hidden="true">→</span>
+        </button>
+      </nav>
     </section>
 
     <aside class="panel panel-viz" id="viz-panel"></aside>
@@ -115,6 +139,6 @@
   <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
   <script src="vendor/codemirror/addon/selection/active-line.js"></script>
   <script src="vendor/codemirror/addon/display/placeholder.js"></script>
-  <script type="module" src="src/ui/app.js"></script>
+  <script type="module" src="src/ui/app.js?v=9"></script>
 </body>
 </html>
