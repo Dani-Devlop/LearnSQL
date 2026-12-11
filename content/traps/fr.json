@@ -1,0 +1,100 @@
+[
+  {
+    "n": 1,
+    "title": "L'ordre d'exécution des clauses",
+    "front": "Tu as une requête avec TOP, ORDER BY et HAVING ; lequel s'exécute en premier ?",
+    "back": "L'ordre logique d'exécution : FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP. C'est pourquoi un alias de colonne fonctionne dans ORDER BY mais fait erreur dans WHERE, et TOP coupe toujours en dernier.",
+    "code": "FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP"
+  },
+  {
+    "n": 2,
+    "title": "Un alias dans WHERE",
+    "front": "SELECT FullName AS Name ... WHERE Name LIKE 'A%' — pourquoi cela provoque-t-il une erreur ?",
+    "back": "Un alias de colonne n'est pas autorisé dans WHERE, GROUP BY ou HAVING parce qu'il n'est pas encore construit. Il est autorisé dans ORDER BY. La correction : utiliser le nom de colonne d'origine dans WHERE (FullName).",
+    "code": "WHERE FullName LIKE 'A%' ORDER BY Name"
+  },
+  {
+    "n": 3,
+    "title": "WHERE ou HAVING ?",
+    "front": "La condition « âge supérieur à 30 » et la condition « nombre du groupe >= 2 » — laquelle va où ?",
+    "back": "Une condition au niveau des lignes (avant l'agrégation) → WHERE. Une condition au niveau des groupes (après GROUP BY) → HAVING. Une fonction d'agrégat dans WHERE déclenche l'erreur « misuse of aggregate » (agrégat mal utilisé).",
+    "code": "WHERE Age > 30 ... HAVING COUNT(*) >= 2"
+  },
+  {
+    "n": 4,
+    "title": "DELETE vs TRUNCATE vs DROP",
+    "front": "Trois outils de suppression ; que fait chacun des données, de la structure et du compteur IDENTITY ?",
+    "back": "DELETE : ligne par ligne, accepte un WHERE, le compteur continue, plus lent. TRUNCATE : toutes les lignes, pas de WHERE, le compteur est réinitialisé, rapide, erreur sur une table référencée par une FK. DROP : toute la table et sa structure sont supprimées.",
+    "code": "TRUNCATE TABLE t; — DELETE FROM t WHERE ...; — DROP TABLE t;"
+  },
+  {
+    "n": 5,
+    "title": "Les trois formes de COUNT",
+    "front": "Quelle est la différence entre COUNT(*), COUNT(col) et COUNT(DISTINCT col) ?",
+    "back": "COUNT(*) compte chaque ligne ; COUNT(col) seulement les lignes où col n'est pas NULL ; COUNT(DISTINCT col) les valeurs non NULL uniques. Une ligne NULL n'est comptée que par COUNT(*).",
+    "code": "COUNT(*) / COUNT(Score) / COUNT(DISTINCT PersonID)"
+  },
+  {
+    "n": 6,
+    "title": "AVG sur un int",
+    "front": "L'âge moyen est 34,5 mais la requête renvoie 34 ; pourquoi ?",
+    "back": "AVG sur une colonne int dans SQL Server renvoie un int (arrondi vers zéro). La correction : CAST(AVG(Age) AS DECIMAL(10,2)). Sur des colonnes décimales, pas besoin de CAST.",
+    "code": "CAST(AVG(Age) AS DECIMAL(10,2))"
+  },
+  {
+    "n": 7,
+    "title": "BETWEEN inclut les bornes",
+    "front": "BETWEEN 30 AND 37 attrape-t-il aussi le nombre 37 ?",
+    "back": "Oui ; dans SQL Server les deux bornes de l'intervalle sont incluses (pareil que >= et <=). Pour un intervalle ouvert, utilise > et <. Sur un datetime, pousse la borne de fin jusqu'à 23:59:59.",
+    "code": "BETWEEN 30 AND 37 ≡ Age >= 30 AND Age <= 37"
+  },
+  {
+    "n": 8,
+    "title": "NULL ne se compare pas avec =",
+    "front": "Combien de lignes renvoie WHERE City = NULL ?",
+    "back": "Zéro ligne ! Une comparaison avec = contre NULL donne UNKNOWN, et WHERE ne laisse passer que TRUE. La syntaxe correcte : IS NULL / IS NOT NULL. NULL, 0 et '' sont trois choses différentes.",
+    "code": "WHERE City IS NULL"
+  },
+  {
+    "n": 9,
+    "title": "NOT IN avec NULL",
+    "front": "La sous-requête du NOT IN a renvoyé un NULL ; quel est le résultat ?",
+    "back": "Tout le résultat revient vide ; car x<>NULL est toujours UNKNOWN. L'alternative sûre : NOT EXISTS. Dans une anti-jointure, LEFT JOIN + IS NULL est aussi sûr.",
+    "code": "WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.x = a.x)"
+  },
+  {
+    "n": 10,
+    "title": "Les règles du UNION",
+    "front": "Quelles sont les trois règles pour les questions UNION à l'examen ?",
+    "back": "1) Les deux SELECT doivent avoir le même nombre de colonnes ; 2) les types doivent être compatibles dans l'ordre ; 3) ORDER BY n'apparaît qu'une seule fois, à la fin de toute la combinaison. UNION supprime les doublons ; UNION ALL les garde. Les noms de colonnes viennent du premier SELECT.",
+    "code": "SELECT ... UNION [ALL] SELECT ... ORDER BY col"
+  },
+  {
+    "n": 11,
+    "title": "ON vs WHERE dans un OUTER JOIN",
+    "front": "Où placer la condition sur la table de droite du LEFT JOIN pour que les lignes sans correspondance survivent ?",
+    "back": "Dans le ON. Si tu la mets dans le WHERE, les lignes complétées par des NULL sont filtrées et le LEFT JOIN devient discrètement un INNER JOIN. Une condition sur la table de gauche peut vivre dans le WHERE.",
+    "code": "ON a.x = b.x AND b.y > 10 — (not WHERE b.y > 10)"
+  },
+  {
+    "n": 12,
+    "title": "Les règles de PK et FK",
+    "front": "Combien de PK et de FK a une table ? Peuvent-elles être NULL ?",
+    "back": "PK = UNIQUE + NOT NULL ; une seule par table (même composée). Une FK peut être NULL (relation inconnue), peut se répéter, et une table peut contenir plusieurs FK.",
+    "code": "PK: UNIQUE + NOT NULL — FK: nullable, repeatable"
+  },
+  {
+    "n": 13,
+    "title": "IDENTITY_INSERT",
+    "front": "INSERT INTO Person (PersonID, ...) avec une valeur manuelle — quelles sont les conditions ?",
+    "back": "Insérer une valeur manuelle dans une colonne IDENTITY n'est possible qu'avec SET IDENTITY_INSERT table ON ; désactive-le quand tu as fini. Sans cela, tu obtiens l'erreur « Cannot insert explicit value for identity column ». Un INSERT ordinaire qui ne nomme pas la colonne IDENTITY reçoit une valeur automatiquement.",
+    "code": "SET IDENTITY_INSERT t ON; INSERT ...; SET IDENTITY_INSERT t OFF;"
+  },
+  {
+    "n": 14,
+    "title": "ORDER BY dans une VIEW",
+    "front": "CREATE VIEW v AS SELECT ... ORDER BY x — quel est le problème ?",
+    "back": "Dans SQL Server, ORDER BY n'est pas autorisé dans une VIEW sans TOP ; cela fait erreur (une VIEW est un ensemble et n'a pas d'ordre intégré). La solution officielle : SELECT TOP 100 PERCENT ... ORDER BY ...",
+    "code": "SELECT TOP 100 PERCENT ... ORDER BY ..."
+  }
+]

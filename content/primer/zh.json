@@ -1,0 +1,108 @@
+{
+  "title": "学 SQL 应该从哪里入手？",
+  "close": "明白了",
+  "tabs": {
+    "db": "什么是数据库？",
+    "types": "数据库的类型",
+    "diff": "SQL 还是 SQL Server？",
+    "roadmap": "路径与路线图"
+  },
+  "db": {
+    "intro": [
+      "数据库是一个用来存放数据的有序容器，让保存、查找和修改数据始终保持快速可靠。最简单的类比：一个多工作表的 Excel 工作簿——或者一个带标签抽屉的文件柜。",
+      "管理数据库的程序叫作 DBMS（数据库管理系统）。MySQL、PostgreSQL 和 SQL Server 都是 DBMS——就像三个都能打开同一本工作簿的不同应用。",
+      "在关系型数据库里，数据存放在“表”中：每张表好比一个工作表；每一行是一条记录（比如一个人），每一列是一个属性（姓名、城市、年龄）。"
+    ],
+    "bullets": [
+      "表（Table）：一张数据表——比如存放人员的 Person 表。",
+      "行（Row）：一条完整的记录——比如关于某一个人的全部信息。",
+      "列（Column）：一个属性——比如 City 表示“哪座城市”。",
+      "主键（Primary Key）：每一行的唯一编号——就像身份证号，永不重复。",
+      "外键（Foreign Key）：从一个表指向另一个表的链接；比如“这张证书属于哪个人？”",
+      "查询（Query）：用 SQL 写出的一个问题；比如“列出所有住在德黑兰的人”。"
+    ]
+  },
+  "types": {
+    "intro": "数据库并不都长一个样。不同的任务适合不同的类型：",
+    "lblExamples": "产品举例：",
+    "lblUse": "用在哪里？",
+    "lblExample": "现实中的例子：",
+    "items": [
+      { "name": "关系型", "eng": "Relational (RDBMS)", "examples": "SQL Server、MySQL、PostgreSQL、SQLite、Oracle", "use": "关系清晰的结构化数据：表和键", "example": "你的银行账户、商店的订单、医院的病历" },
+      { "name": "文档型", "eng": "Document", "examples": "MongoDB、CouchDB", "use": "结构多变的半结构化数据，比如 JSON", "example": "属性各不相同的商品目录、用户资料" },
+      { "name": "键值型", "eng": "Key-Value", "examples": "Redis、Memcached", "use": "以简单 ID 为键的高速临时存储", "example": "缓存、购物车、用户会话" },
+      { "name": "宽列型", "eng": "Wide-column", "examples": "Cassandra、HBase", "use": "分布在大量服务器上的海量数据", "example": "物联网传感器数据、社交网络的实时统计" },
+      { "name": "图型", "eng": "Graph", "examples": "Neo4j、ArangoDB", "use": "实体之间复杂的网络状关系", "example": "社交网络上的共同好友、电影推荐" },
+      { "name": "时序型", "eng": "Time-series", "examples": "InfluxDB、TimescaleDB", "use": "按时间记录的数据", "example": "逐秒的股价、按分钟记录的温度、服务器日志" }
+    ],
+    "note": "本课程聚焦关系型数据库——世界上使用最广泛的一类，几乎是所有金融和购物系统的核心。它们的共同语言就是 SQL。"
+  },
+  "diff": {
+    "intro": [
+      "SQL 是一门“语言”——向关系型数据库提问的全球通用标准；就像英语一样，走到哪里都听得懂。",
+      "SQL Server 是一个“程序”——微软的产品，用来运行关系型数据库，说的是自己的方言 T-SQL。MySQL 和 PostgreSQL 也是程序，各自的方言略有不同。",
+      "所以“学 SQL”学的是共通语言；“SQL Server”则是这门语言再加上微软特有的功能。好消息：大约 90% 的 SQL 在所有引擎里都完全一样。"
+    ],
+    "colAspect": "主题",
+    "rows": [
+      { "aspect": "它是什么？", "sql": "标准语言（ISO）", "ss": "微软的 DBMS 产品" },
+      { "aspect": "取前几行", "sql": "LIMIT 5（MySQL/Postgres）", "ss": "TOP 5" },
+      { "aspect": "当前日期和时间", "sql": "NOW() 或 CURRENT_TIMESTAMP", "ss": "GETDATE()" },
+      { "aspect": "自动编号", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
+      { "aspect": "空值兜底", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
+      { "aspect": "名称的引号", "sql": "反引号 `name`", "ss": "方括号 [name]" },
+      { "aspect": "存储的代码", "sql": "有限或依引擎而定", "ss": "CREATE PROCEDURE + EXEC" },
+      { "aspect": "官方工具", "sql": "取决于引擎（pgAdmin、Workbench 等）", "ss": "SSMS 和 Azure Data Studio" }
+    ],
+    "note": "在你正在看的这门课程里，教的是 T-SQL（SQL Server）语法；凡是方言有差异的地方，都会用黄色的“幕后原理”警告提示你——等于一次学会两样！"
+  },
+  "tracks": {
+    "sql": {
+      "title": "通用 SQL",
+      "sub": "适用于任何关系型数据库：MySQL、PostgreSQL、SQLite 等",
+      "points": [
+        "学习所有关系型数据库的共通语言",
+        "适合入门 Web 开发和数据分析",
+        "方言有差异的地方，还会附上 MySQL/Postgres 的说明"
+      ],
+      "roadmapTitle": "🧭 通用 SQL 路线图",
+      "roadmap": [
+        "数据库、表、行和列的概念——以及你的第一条 SELECT",
+        "建表：CREATE TABLE 与数据类型",
+        "填充和修改数据：INSERT / UPDATE / DELETE",
+        "像高手一样读数据：挑选列、别名与排序",
+        "过滤：WHERE、LIKE、IN、BETWEEN 与 NULL 的比较",
+        "汇总统计：用 GROUP BY 和 HAVING 配合 COUNT/SUM/AVG",
+        "连接表：INNER/LEFT/RIGHT/FULL JOIN",
+        "组合结果：UNION、CASE 条件与子查询",
+        "进阶工具：VIEW、存储过程与自动编号",
+        "12 道考试陷阱特训 + 一场 20 题模拟考试"
+      ]
+    },
+    "sqlserver": {
+      "title": "SQL Server（T-SQL）",
+      "sub": "面向微软技术栈的公司：SSMS、Azure SQL 等",
+      "points": [
+        "考试和微软系工作中问到的精确 T-SQL 语法",
+        "兼容 SSMS：复制任何代码都能到那里运行",
+        "SQL Server 常见考试陷阱（TOP、GETDATE、IDENTITY 等）"
+      ],
+      "roadmapTitle": "🧭 SQL Server 路线图",
+      "roadmap": [
+        "数据库概念与 USE certdb——进入工作区",
+        "用 T-SQL 类型建表：NVARCHAR、DECIMAL、IDENTITY",
+        "INSERT/UPDATE/DELETE 与缺少 WHERE 的警告",
+        "按 T-SQL 规则 SELECT 列与别名",
+        "进阶 WHERE：NULL 的比较与 LIKE",
+        "GROUP BY/HAVING 与 AVG 在 T-SQL 中输出上的差异",
+        "在真实的 shopdb 表上练 JOIN",
+        "按 SQL Server 的严格规则学 UNION/CASE/子查询",
+        "VIEW、CREATE PROCEDURE + EXEC 与 IDENTITY",
+        "12 道 SQL Server 考试陷阱特训 + 模拟考试"
+      ]
+    }
+  },
+  "choose": "选择这条路",
+  "current": "你当前的路径 ✔",
+  "switchNote": "你可以随时切换路径——两个路径共享所有关卡；不同的只是方言说明。"
+}

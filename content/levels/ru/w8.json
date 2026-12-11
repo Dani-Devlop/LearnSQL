@@ -1,0 +1,327 @@
+{
+  "world": "W8",
+  "title": "VIEW / Процедуры / IDENTITY",
+  "levels": [
+    {
+      "id": "w8-01",
+      "world": "W8",
+      "title": "CREATE VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "CREATE"
+      ],
+      "difficulty": 2,
+      "story": "VIEW — это «виртуальная таблица»: сохранённый запрос, который выполняется каждый раз и показывает живые данные лежащих под ним таблиц. Представления создаются командой CREATE VIEW.",
+      "task": "Выполни две инструкции: сначала CREATE VIEW с именем TehranPersons, который возвращает PersonID, FullName и Age людей из Tehran; затем SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW TehranPersons AS\nSELECT -- столбцы и условие по городу\n;\n\nSELECT * FROM TehranPersons;\n",
+      "hints": [
+        "Шаблон: CREATE VIEW имя AS SELECT ...",
+        "Тело VIEW — SELECT с условием WHERE City = 'Tehran'.",
+        "После создания ты делаешь SELECT из VIEW, как из таблицы."
+      ],
+      "solution": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE VIEW"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "VIEW не хранит данные; он хранит определение. Если вставить новую строку с City='Tehran', VIEW её тоже покажет (в отличие от таблицы через SELECT INTO).",
+      "trap": "VIEW со своим собственным ORDER BY без TOP даже не создаётся — уровень w8-04.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Что такое VIEW?",
+          "d": "Что делает? Сохраняет запрос под именем. Его работа — позволить написать сложные запросы один раз и потом всегда вызывать их простым SELECT — как сохранить закладку. Важно: VIEW «не таблица, он не хранит данные»; каждый вызов заново выполняет лежащий под ним запрос, и ты видишь результат на текущий момент.",
+          "x": "CREATE VIEW TehranPersons AS SELECT ..."
+        },
+        {
+          "t": "CREATE VIEW",
+          "d": "Как работает? CREATE VIEW имя AS, потом полный запрос. После этого ты делаешь SELECT из TehranPersons, как из настоящей таблицы."
+        }
+      ],
+      "steps": [
+        "Напиши: CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+        "Затем в том же запуске: SELECT * FROM TehranPersons;",
+        "Запусти; сначала создаётся VIEW, потом возвращается его содержимое.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w8-02",
+      "world": "W8",
+      "title": "Запрос к VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "VIEW уже создан (тот же TehranPersons). Теперь мы фильтруем и сортируем по нему — как по обычной таблице.",
+      "task": "Из готового VIEW TehranPersons верни только FullName и Age людей, чей Age 35 и больше.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "SELECT -- отфильтруй существующий VIEW\nFROM TehranPersons\n",
+      "hints": [
+        "VIEW ставишь в FROM, как таблицу: FROM TehranPersons",
+        "Фильтр по возрасту через WHERE Age >= 35",
+        "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35"
+      ],
+      "solution": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FROM TehranPersons"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SQL-движок «сливает» твой запрос к VIEW с запросом внутри него и выполняет его по базовой таблице; то есть твой WHERE добавляется к WHERE определения VIEW.",
+      "trap": "Столбец, не выбранный в VIEW (здесь City), нельзя использовать в запросе к VIEW.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Запрос к VIEW",
+          "d": "Что делает? Ты работаешь с VIEW точно как с таблицей: WHERE, ORDER BY, JOIN и так далее. Его работа — упрощение: SQL прикрепляет твоё условие к лежащему под ним запросу и достаёт только нужные данные. Отличие от таблицы: данные приходят «живыми» из базовой таблицы.",
+          "x": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;"
+        }
+      ],
+      "steps": [
+        "У этого уровня есть preSQL: VIEW уже создан.",
+        "Напиши: SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w8-03",
+      "world": "W8",
+      "title": "ALTER VIEW и DROP VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "ALTER",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "Определение VIEW нужно поменять: теперь только жители Tehran от 30 лет и старше. Заменим определение через ALTER VIEW (CREATE OR REPLACE — это из MySQL!).",
+      "task": "Поменяй существующий VIEW TehranPersons так, чтобы его WHERE стало City='Tehran' AND Age >= 30; затем выполни SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "-- ALTER определения VIEW; затем SELECT * FROM TehranPersons\n",
+      "hints": [
+        "Шаблон: ALTER VIEW TehranPersons AS SELECT ...",
+        "ALTER VIEW полностью заменяет предыдущее определение.",
+        "Для полного удаления: DROP VIEW TehranPersons"
+      ],
+      "solution": "ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER VIEW"
+        ],
+        "mustNotInclude": [
+          "CREATE OR REPLACE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "ALTER VIEW = убрать старое определение + построить новое; данные лежащих под ним таблиц остаются нетронутыми. DROP VIEW удаляет объект полностью, но таблицы остаются целыми.",
+      "trap": "CREATE OR REPLACE VIEW в SQL Server не существует; такой ответ отвергается (ловушка диалекта).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER VIEW",
+          "d": "Что делает? Меняет определение существующего VIEW — без удаления и пересоздания. Его работа — правка сохранённого запроса. Экзаменационный момент: в некоторых базах есть CREATE OR REPLACE VIEW, но в SQL Server такого синтаксиса нет — правильный путь это ALTER VIEW.",
+          "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
+        },
+        {
+          "t": "DROP VIEW",
+          "d": "Что делает? Удаляет определение VIEW. Данные не теряются, потому что у VIEW и не было данных — удаляется только сохранённый запрос."
+        }
+      ],
+      "steps": [
+        "Напиши новое определение: ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;",
+        "Затем: SELECT * FROM TehranPersons;",
+        "Запусти; вывод должен стать меньше, чем раньше.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w8-04",
+      "world": "W8",
+      "title": "Ловушка ORDER BY внутри VIEW + лечение через TOP",
+      "syllabusTags": [
+        "VIEW",
+        "ORDER BY",
+        "TOP"
+      ],
+      "difficulty": 3,
+      "story": "Ловушка номер 14: в SQL Server нельзя использовать ORDER BY в VIEW без TOP. Допустимое лечение: TOP 100 PERCENT. Здесь мы строим этот официальный обход, чтобы порядок внутри VIEW сохранялся.",
+      "task": "Создай VIEW с именем PersonsByAge, который возвращает FullName и Age всех, с гарантией порядка Age по убыванию внутри самого VIEW — с TOP 100 PERCENT и ORDER BY. Затем выполни SELECT * FROM PersonsByAge.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW PersonsByAge AS\nSELECT -- TOP 100 PERCENT и столбцы\nFROM Person\nORDER BY Age DESC;\n\nSELECT * FROM PersonsByAge;\n",
+      "hints": [
+        "Разрешённый шаблон: SELECT TOP 100 PERCENT ... FROM ... ORDER BY ...",
+        "TOP 100 PERCENT значит «все строки», но выдаёт разрешение на ORDER BY.",
+        "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;"
+      ],
+      "solution": "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;\nSELECT * FROM PersonsByAge;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP",
+          "ORDER BY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": "execution-order-animation",
+      "explain": "Напишешь тот же ORDER BY без TOP — получишь ошибку «The ORDER BY clause is invalid in views...» — попробуй в песочнице! Техническая причина: VIEW — это множество, и у него нет собственного порядка; TOP привязывает порядок к запросу.",
+      "trap": "ORDER BY без TOP в VIEW даёт ошибку; но в процедуре и в обычном запросе — свободно.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка: ORDER BY внутри VIEW",
+          "d": "SQL Server не даёт писать ORDER BY в VIEW без TOP (знаменитая ошибка: The ORDER BY clause is invalid in views...). Почему? Потому что VIEW — это «множество», а не упорядоченная штука; порядок решается в момент чтения."
+        },
+        {
+          "t": "Лечение: TOP 100 PERCENT",
+          "d": "С TOP 100 PERCENT ты берёшь «все строки» (100%!) и SQL выдаёт и разрешение на ORDER BY. Это официальный способ гарантировать порядок внутри VIEW — экзаменационная ловушка номер 14.",
+          "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
+        }
+      ],
+      "steps": [
+        "Напиши: CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;",
+        "Затем: SELECT * FROM PersonsByAge;",
+        "Запусти; вывод должен идти по убыванию Age.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w8-05",
+      "world": "W8",
+      "title": "CREATE PROCEDURE + EXEC с параметром",
+      "syllabusTags": [
+        "STORED PROCEDURE",
+        "EXEC"
+      ],
+      "difficulty": 3,
+      "story": "Хранимая процедура — это параметризованный сохранённый запрос: сервер хранит логику, а мы просто делаем EXEC. Два стиля вызова: с именем параметра или по позиции.",
+      "task": "Выполни две инструкции: CREATE PROCEDURE с именем GetCertsByPerson с одним параметром @PersonID int, который возвращает CertID и Score сертификатов этого человека; затем вызови её через EXEC для человека 1 (@PersonID = 1).",
+      "db": "certdb",
+      "starterSQL": "CREATE PROCEDURE GetCertsByPerson\n  @PersonID int\nAS\nBEGIN\n  SELECT CertID, Score\n  FROM Certificate\n  WHERE -- параметр\nEND;\n\nEXEC -- сделай вызов\n",
+      "hints": [
+        "Параметры начинаются с @: @PersonID int",
+        "Внутри тела ссылайся на параметр так же, как на столбец: WHERE PersonID = @PersonID",
+        "EXEC GetCertsByPerson @PersonID = 1; или EXEC GetCertsByPerson 1;"
+      ],
+      "solution": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS BEGIN SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID END;\nEXEC GetCertsByPerson @PersonID = 1;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE PROCEDURE",
+          "EXEC",
+          "@PersonID"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "Процедура сохраняется, и каждый EXEC выполняет тело со значениями параметров (в этой среде — подстановкой параметров). В каждом новом запуске базы определение PROCEDURE нужно выполнить заново.",
+      "trap": "Не запускай её без значения параметра; получишь ошибку «parameter was not supplied». Параметры по умолчанию определяются как @pid int = 0.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Что такое PROCEDURE?",
+          "d": "Что делает? Сохраняет «маленькую программу» внутри базы: несколько инструкций с логикой и параметрами. Его работа — упаковывать повторяющиеся операции — вместо отправки длинного запроса ты просто вызываешь её. Отличие от VIEW: VIEW — это только один SELECT, а PROC может иметь несколько инструкций, параметры и логику.",
+          "x": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT ..."
+        },
+        {
+          "t": "Параметры и EXEC",
+          "d": "Параметр определяется через @ (@PersonID int) и используется внутри тела как переменная. Запускай через EXEC имя-процедуры значение: EXEC GetCertsByPerson @PersonID = 1 — SQL подставляет значение в запрос и выполняет его."
+        }
+      ],
+      "steps": [
+        "Построй процедуру: CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID;",
+        "Вызови: EXEC GetCertsByPerson @PersonID = 1;",
+        "Запусти; возвращаются сертификаты человека 1.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w8-06",
+      "world": "W8",
+      "title": "IDENTITY, SCOPE_IDENTITY и IDENTITY_INSERT",
+      "syllabusTags": [
+        "IDENTITY",
+        "INSERT"
+      ],
+      "difficulty": 4,
+      "story": "Три IDENTITY-момента: автоматическая вставка генерирует значение; SCOPE_IDENTITY() даёт последнее сгенерированное в этой области значение; а для ручной вставки нужно включить SET IDENTITY_INSERT (ловушка номер 13).",
+      "task": "Выполни четыре инструкции: 1) INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20); 2) SELECT SCOPE_IDENTITY() AS NewID; 3) SET IDENTITY_INSERT Person ON; ручная вставка с PersonID=100 и FullName='Manual Person'; и SET IDENTITY_INSERT Person OFF; 4) наконец SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID.",
+      "db": "certdb",
+      "starterSQL": "-- 1) автоматическая вставка\n-- 2) SCOPE_IDENTITY()\n-- 3) IDENTITY_INSERT ON/OFF + ручная вставка 100\n-- 4) финальный SELECT\n",
+      "hints": [
+        "SCOPE_IDENTITY() не принимает параметров и идёт сразу после вставки.",
+        "Форма ручной вставки: SET IDENTITY_INSERT Person ON; INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person'); SET IDENTITY_INSERT Person OFF;",
+        "Пропустишь включение IDENTITY_INSERT — ручная вставка даст ошибку «Cannot insert explicit value for identity column»."
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);\nSELECT SCOPE_IDENTITY() AS NewID;\nSET IDENTITY_INSERT Person ON;\nINSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');\nSET IDENTITY_INSERT Person OFF;\nSELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SCOPE_IDENTITY",
+          "IDENTITY_INSERT"
+        ],
+        "maxStatements": 7
+      },
+      "visual": null,
+      "explain": "SCOPE_IDENTITY даёт 7 (IDENTITY продолжается). @@IDENTITY похож, но на него влияют и триггеры; в современном T-SQL SCOPE_IDENTITY безопаснее. После ручной вставки 100 автосчётчик прыгает выше 100.",
+      "trap": "IDENTITY_INSERT держится ON только для одной таблицы на сессию, и после работы его нужно выключить (OFF); вставке, которая не трогает столбец IDENTITY, ON не нужен.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "SCOPE_IDENTITY()",
+          "d": "Что делает? Возвращает «последний ID, автоматически сгенерированный прямо сейчас в этой области». Его работа: после вставки ты знаешь, какой ID сгенерировал SQL — без неё IDENTITY никак не узнать, потому что SQL генерирует его сам.",
+          "x": "INSERT INTO Person (FullName) VALUES ('X'); SELECT SCOPE_IDENTITY() AS NewID;"
+        },
+        {
+          "t": "SET IDENTITY_INSERT ON/OFF",
+          "d": "Что делает? Открывает и закрывает выключатель «ручной вставки в столбец IDENTITY». Его работа — перенос старых данных с их исходными ID (скажем, миграция данных). Экзаменационные правила: только пока он ON, можно дать ID ручное значение, и после — обязательно выключи (OFF).",
+          "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
+        }
+      ],
+      "steps": [
+        "Обычная вставка: INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);",
+        "Увидь новый ID: SELECT SCOPE_IDENTITY() AS NewID;",
+        "Открой выключатель: SET IDENTITY_INSERT Person ON;",
+        "Ручная вставка: INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
+        "Закрой выключатель: SET IDENTITY_INSERT Person OFF;",
+        "Наконец: SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; и отправь свой ответ."
+      ]
+    }
+  ]
+}

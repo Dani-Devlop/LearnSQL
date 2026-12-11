@@ -1,0 +1,337 @@
+{
+  "world": "W5",
+  "title": "تجمیع و گروه‌بندی",
+  "levels": [
+    {
+      "id": "w5-01",
+      "world": "W5",
+      "title": "SUM / AVG / MIN / MAX",
+      "syllabusTags": [
+        "SUM",
+        "AVG",
+        "MIN",
+        "MAX"
+      ],
+      "difficulty": 2,
+      "story": "چهار تجمیع اصلی روی نمرات گواهی‌ها. حواست باشد سطری که Score آن NULL است (گواهی بدون نمره) در هیچ‌کدام از این‌ها حساب نمی‌شود.",
+      "task": "از جدول Certificate چهار مقدار برگردان در یک سطر: جمع Score با نام TotalScore، میانگین با نام AvgScore، کمینه با نام MinScore و بیشینه با نام MaxScore.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- چهار تابع تجمیعی\nFROM Certificate\n",
+      "hints": [
+        "SELECT SUM(Score) AS TotalScore, ...",
+        "NULLها در SUM/AVG/MIN/MAX نادیده گرفته می‌شوند.",
+        "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate"
+      ],
+      "solution": "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "SUM",
+          "AVG",
+          "MIN",
+          "MAX"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "توابع تجمیعی بدون GROUP BY کل جدول را یک گروه می‌کنند و خروجی یک سطر است. NULLها فقط در COUNT(*) شرکت می‌کنند؛ در بقیه رد می‌شوند.",
+      "trap": "خروجی تجمیعی را نمی‌توان در WHERE فیلتر کرد؛ برای فیلتر روی تجمیع از HAVING استفاده کن.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "توابع تجمیع چی‌اند؟",
+          "d": "چیکار می‌کنند؟ از «چند سطر» یک عدد خلاصه می‌سازند: جمع، میانگین، کمترین، بیشترین. وظیفه‌شان گزارش‌گیری است — به‌جای دیدن ۵۰ نمره، یک عدد «میانگین» ببینیم. خروجی‌شان همیشه یک سطر است."
+        },
+        {
+          "t": "SUM / AVG / MIN / MAX",
+          "d": "SUM(ستون) جمع می‌کند؛ AVG میانگین می‌گیرد؛ MIN/MAX کمترین و بیشترین. چطور: داخل پرانتز نام ستون عددی می‌آید و با AS به‌اش یک اسم می‌دهی تا خروجی خوانا باشد. نکته: NULLها در این محاسبه‌ها نادیده گرفته می‌شوند.",
+          "x": "SELECT SUM(Score) AS Total, AVG(Score) AS Avg FROM Certificate;"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT و چهار تابع: SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore",
+        "FROM Certificate; — بدون GROUP BY، پس کل جدول یک گروه است و خروجی یک سطر می‌شود.",
+        "اجرا کن و چهار عدد را ببین.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w5-02",
+      "world": "W5",
+      "title": "سه شکل COUNT",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "تفاوت COUNT(*)، COUNT(col) و COUNT(DISTINCT col) از پرتکرارترین سؤالات امتحان است. جدول Certificate یک سطر با Score=NULL دارد — بهترین مِتر.",
+      "task": "از جدول Certificate یک سطر با سه ستون برگردان: تعداد همهٔ گواهی‌ها با نام AllRows، تعداد گواهی‌هایی که نمره دارند با نام WithScore، تعداد نفرات متمایز گواهی‌گرفته با نام DistinctPersons.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- سه شکل COUNT\nFROM Certificate\n",
+      "hints": [
+        "COUNT(*) سطرها را می‌شمارد حتی اگر همهٔ ستون‌ها NULL باشند.",
+        "COUNT(Score) فقط سطرهایی که Score غیرNULL دارند را می‌شمارد.",
+        "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate"
+      ],
+      "solution": "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "۳ گواهی از علی + ۱ از مریم + ۱ از نگار = ۴ نفر متمایز؛ ۵ گواهی کل؛ ۴ گواهی نمره‌دار. COUNT(DISTINCT col) فقط مقدارهای غیرNULL متمایز را می‌شمارد.",
+      "trap": "تلهٔ شمارهٔ ۵: COUNT(*) همیشه = تعداد سطرها؛ COUNT(col) می‌تواند کمتر باشد.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "COUNT(*)",
+          "d": "چیکار می‌کند؟ «تعداد کل سطرها» را می‌شمارد، حتی اگر همهٔ ستون‌هایشان NULL باشد. وظیفه‌اش سؤال «چندتا رکورد داریم؟» است."
+        },
+        {
+          "t": "COUNT(ستون)",
+          "d": "چیکار می‌کند؟ فقط سطرهایی را می‌شمارد که آن ستون «NULL نباشد». وظیفه‌اش شمردن دادهٔ واقعی موجود است: COUNT(Score) یعنی «چند گواهی واقعاً نمره دارند؟» — این فرق با COUNT(*) تلهٔ معروف امتحان است."
+        },
+        {
+          "t": "COUNT(DISTINCT ستون)",
+          "d": "چیکار می‌کند؟ اول تکراری‌ها را حذف می‌کند بعد می‌شمارد. وظیفه‌اش سؤال «چند نفرِ متمایز؟» است: COUNT(DISTINCT PersonID) یعنی چند آدمِ متفاوت گواهی گرفته‌اند — آدمی با دو گواهی فقط یک بار می‌شمارد.",
+          "x": "COUNT(DISTINCT PersonID)"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons",
+        "FROM Certificate;",
+        "اجرا کن؛ سه عدد باید متفاوت باشند — علت فرق‌شان را فکر کن.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w5-03",
+      "world": "W5",
+      "title": "GROUP BY یک و دو ستون",
+      "syllabusTags": [
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 2,
+      "story": "دیتابیس فروشگاه (shopdb) جدول مشتری‌ها دارد. گروه‌بندی مثل سطل‌بندی است: هر شهر یک سطل.",
+      "task": "از جدول Customers، برای هر ترکیب Country و City تعداد مشتری‌ها را برگردان (با COUNT(*) و نام Cnt)؛ ستون‌های خروجی: Country، City، Cnt.",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, City, -- تعداد\nFROM Customers\nGROUP BY -- همهٔ ستون‌های خام اینجا\n",
+      "hints": [
+        "هر ستون خام در SELECT باید در GROUP BY هم بیاید.",
+        "GROUP BY Country, City",
+        "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City"
+      ],
+      "solution": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "قاعدهٔ طلایی: هر چیز در SELECT یا داخل تابع تجمیعی است یا در GROUP BY. دو ستون گروه‌بندی یعنی سطل‌ها بر اساس ترکیب (آلمان/برلین، آلمان/مانهایم و...).",
+      "trap": "مثلاً SELECT Country, COUNT(*) ... GROUP BY City خطا می‌دهد چون Country نه در GROUP BY است نه تجمیعی.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GROUP BY",
+          "d": "چیکار می‌کند؟ سطرهایی که در یک ستون مقدار برابر دارند را «گروه» می‌کند و تابع تجمیع برای هر گروه جدا اجرا می‌شود. وظیفه‌اش سؤال‌های «به‌ازای هر ... چندتا؟» است: هر کشور چند مشتری؟ چطور کار می‌کند؟ بعد از FROM می‌نویسی GROUP BY نام‌ستون‌ها؛ خروجی به‌ازای هر ترکیب مقدار، یک سطر است.",
+          "x": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;"
+        },
+        {
+          "t": "قانون طلایی GROUP BY",
+          "d": "هر ستونی که در SELECT می‌نویسی، یا باید داخل GROUP BY باشد یا داخل یک تابع تجمیع — در غیر این صورت SQL خطا می‌دهد. چون «شهرِ گروه» بدون گروه‌بندی معنا ندارد."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT Country, City, COUNT(*) AS Cnt FROM Customers",
+        "گروه‌بندی دوستونه: GROUP BY Country, City;",
+        "اجرا کن؛ به‌ازای هر ترکیب کشور+شهر یک سطر با تعداد می‌بینی.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w5-04",
+      "world": "W5",
+      "title": "HAVING — فیلتر روی گروه‌ها",
+      "syllabusTags": [
+        "HAVING",
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "کدام مشتری‌ها بیش از یک سفارش ثبت کرده‌اند؟ COUNT خودش جواب نمی‌دهد؛ باید بعد از گروه‌بندی فیلتر کنیم — دقیقاً کار HAVING.",
+      "task": "از جدول Orders، شناسهٔ مشتری (CustomerID) و تعداد سفارش‌هایش را برگردان فقط برای مشتری‌هایی که دست‌کم ۲ سفارش دارند (ستون OrderCount).",
+      "db": "shopdb",
+      "starterSQL": "SELECT CustomerID, COUNT(*) AS OrderCount\nFROM Orders\nGROUP BY CustomerID\n-- فیلتر روی تعداد\n",
+      "hints": [
+        "HAVING بعد از GROUP BY می‌آید و روی گروه‌ها کار می‌کند.",
+        "در HAVING می‌شود COUNT(*) را دوباره نوشت یا از alias استفاده نکرد (در T-SQL در HAVING معمولاً تابع را می‌نویسند).",
+        "HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "HAVING",
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "تلهٔ شمارهٔ ۳: WHERE قبل از گروه‌بندی روی سطرها فیلتر می‌کند؛ HAVING بعد از گروه‌بندی روی گروه‌ها. سفارش‌های CustomerID NULL (سفارش مهمان) گروه خودشان را می‌سازند.",
+      "trap": "SUM/AVG را در WHERE بنویسی خطا می‌گیری: «aggregate functions are not allowed in WHERE».",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "HAVING",
+          "d": "چیکار می‌کند؟ بعد از گروه‌بندی، «خودِ گروه‌ها» را فیلتر می‌کند. وظیفه‌اش شرط روی نتیجهٔ تجمیع است — چیزی مثل COUNT(*) >= 2 که در WHERE ممکن نیست چون WHERE قبل از گروه‌بندی اجرا می‌شود و از COUNT خبر ندارد. چطور: بعد از GROUP BY می‌نویسی HAVING شرطِ تجمیعی.",
+          "x": "GROUP BY CustomerID HAVING COUNT(*) >= 2"
+        },
+        {
+          "t": "WHERE یا HAVING؟",
+          "d": "قاعدهٔ ساده: شرط روی «سطر خام» → WHERE (قبل از گروه‌بندی)؛ شرط روی «نتیجهٔ تجمیع» → HAVING (بعد از گروه‌بندی). هر دو می‌توانند در یک کوئری باشند."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders",
+        "گروه‌بندی: GROUP BY CustomerID",
+        "فیلتر گروهی: HAVING COUNT(*) >= 2;",
+        "اجرا کن؛ فقط مشتری‌های با ۲ سفارش یا بیشتر باید بیایند.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w5-05",
+      "world": "W5",
+      "title": "ترکیب WHERE + GROUP BY + HAVING",
+      "syllabusTags": [
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "MAX"
+      ],
+      "difficulty": 3,
+      "story": "سناریوی کامل: از افرادِ دارای شهر، هر شهر را با مسن‌ترین ساکنش ببین؛ ولی فقط شهرهایی که مسن‌شان بالای ۳۳ سال است. سه لایهٔ فیلتر پشت هم.",
+      "task": "از جدول Person فقط سطرهایی که City آن‌ها NULL نیست را بگیر (WHERE)، به‌ازای هر شهر مسن‌ترین Age را با نام Oldest برگردان (GROUP BY + MAX)، و فقط شهرهایی را نگه دار که Oldest آن‌ها بیشتر از 33 است (HAVING).",
+      "db": "certdb",
+      "starterSQL": "SELECT City, MAX(Age) AS Oldest\nFROM Person\n-- WHERE، GROUP BY و HAVING را به‌ترتیب بچین\n",
+      "hints": [
+        "ترتیب بندها در متن: WHERE بعد GROUP BY بعد HAVING.",
+        "WHERE City IS NOT NULL — فیلتر سطری قبل از گروه‌بندی.",
+        "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33"
+      ],
+      "solution": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "ترتیب اجرا: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. اصفهان با مسن ۲۸ حذف می‌شود؛ تهران/تبریز/شیراز می‌مانند.",
+      "trap": "WHERE روی «سطر قبل از گروه‌بندی» است؛ اگر City را در HAVING فیلتر کنی نتیجه فرق می‌کند.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ترتیب اجرای منطقی کوئری",
+          "d": "SQL کوئری را همان‌طور که نوشتی اجرا نمی‌کند؛ ترتیب واقعی: FROM (جدول‌ها) → WHERE (فیلتر سطر) → GROUP BY (گروه‌بندی) → HAVING (فیلتر گروه) → SELECT (ستون‌ها و aliasها) → ORDER BY (مرتب‌سازی). دانستن این ترتیب جواب «چرا alias در WHERE کار نمی‌کند؟» است.",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+        },
+        {
+          "t": "ترکیب هر سه در یک کوئری",
+          "d": "در این مرحله هر سه باند با هم کار می‌کنند: WHERE City IS NOT NULL اول سطرهای بی‌شهر را می‌اندازد دور؛ GROUP BY City بقیه را گروه می‌کند؛ MAX(Age) مسن‌ترین هر گروه؛ و HAVING MAX(Age) > 33 گروه‌های ضعیف را حذف می‌کند.",
+          "x": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;"
+        }
+      ],
+      "steps": [
+        "بنیان: SELECT City, MAX(Age) AS Oldest FROM Person",
+        "فیلتر سطری: WHERE City IS NOT NULL",
+        "گروه‌بندی: GROUP BY City",
+        "فیلتر گروهی: HAVING MAX(Age) > 33;",
+        "اجرا کن و در تب «پشت صحنه» ببین هر بند کجا اجرا شد؛ بعد ثبت جواب."
+      ]
+    },
+    {
+      "id": "w5-06",
+      "world": "W5",
+      "title": "تلهٔ AVG روی int + راه‌حل CAST",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 3,
+      "story": "در SQL Server، AVG روی ستون int خروجی int می‌دهد و اعشار دور ریخته می‌شود! برای نمایش دقیق باید به نوع اعشاری CAST کنی — این تلهٔ شمارهٔ ۶ است.",
+      "task": "از جدول Person دو ستون برگردان در یک سطر: میانگین سن بدون CAST با نام AvgInt، و همان میانگین با CAST به DECIMAL(10,2) با نام AvgFixed. مقایسه کن!",
+      "db": "certdb",
+      "starterSQL": "SELECT -- دو میانگین: خام و CAST شده\nFROM Person\n",
+      "hints": [
+        "شکل CAST: CAST(expr AS DECIMAL(10,2))",
+        "AvgInt = AVG(Age)؛ AvgFixed = CAST(AVG(Age) AS DECIMAL(10,2))",
+        "میانگین واقعی ۳۴٫۵ است؛ بدون CAST می‌بینی ۳۴!"
+      ],
+      "solution": "SELECT AVG(Age) AS AvgInt, CAST(AVG(Age) AS DECIMAL(10,2)) AS AvgFixed FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int) در T-SQL = SUM(int)/COUNT(int) یعنی تقسیم صحیح و رُند به سمت صفر: 207/6=34.5→34. CAST به DECIMAL(p,s) تبدیل می‌کند به اعشار دقیق با s رقم اعشار. روی ستون‌های decimal مثل Score نیازی به CAST نیست.",
+      "trap": "در امتحان اگر خواستند «میانگین دقیق»، حتماً CAST؛ اگر خواستند «رفتار پیش‌فرض»، بدان خروجی int است.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "تلهٔ AVG روی int",
+          "d": "در SQL Server وقتی AVG روی ستون int می‌زنی، نتیجه هم int است — یعنی «اعشار را می‌بُرد» (نه گرد می‌کند، می‌بُرد!). میانگین سن ۳۴٫۸ می‌شود ۳۴. این تلهٔ شمارهٔ ۶ امتحان است و در مرحلهٔ w5 هم تمرینش کردیم."
+        },
+        {
+          "t": "CAST",
+          "d": "چیکار می‌کند؟ یک مقدار را به نوع دیگر تبدیل می‌کند. وظیفه‌اش اینجاست که قبل از میانگین، عدد را به DECIMAL(10,2) تبدیل کنیم تا SQL تقسیم اعشاری انجام دهد: AVG(CAST(Age AS DECIMAL(10,2))) یعنی میانگین با دو رقم اعشار.",
+          "x": "AVG(CAST(Age AS DECIMAL(10,2)))"
+        }
+      ],
+      "steps": [
+        "میانگین خام: SELECT AVG(Age) AS AvgInt, ... — ببین اعشار ندارد.",
+        "میانگین دقیق: AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed را کنارش اضافه کن.",
+        "FROM Person; — یک سطر با دو ستون، مقایسه‌کن!",
+        "ثبت جواب."
+      ]
+    }
+  ]
+}

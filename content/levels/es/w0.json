@@ -1,0 +1,119 @@
+{
+  "world": "W0",
+  "title": "Primeros pasos",
+  "levels": [
+    {
+      "id": "w0-01",
+      "world": "W0",
+      "title": "Tu primera consulta: USE y SELECT *",
+      "syllabusTags": [
+        "USE",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "¡Bienvenido a tu espacio de trabajo! La base de datos certdb contiene una tabla Person (personas) y una tabla Certificate (certificados). Primer paso: elige la base de datos y mira todos los datos.",
+      "task": "Ejecuta la instrucción USE certdb y luego usa SELECT * para traer todas las filas de la tabla Person.",
+      "db": "certdb",
+      "starterSQL": "-- Escribe dos instrucciones:\n-- 1) USE certdb\n-- 2) SELECT todas las columnas de Person\n",
+      "hints": [
+        "Para pasarte a una base de datos en SQL Server, escribes USE database_name.",
+        "El asterisco * significa \"todas las columnas\".",
+        "USE certdb; después SELECT * FROM Person;"
+      ],
+      "solution": "USE certdb;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "USE",
+          "SELECT"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "USE solo cambia la \"base de datos actual\" y no produce ninguna salida; SELECT * trae todas las columnas de todas las filas. En el examen, usa * solo para mirar datos: en las respuestas de verdad, nombra las columnas.",
+      "trap": "En entornos reales, si te saltas el USE, tu consulta corre contra la base de datos equivocada y normalmente te sale un error de \"el objeto no existe\".",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "¿Qué es una base de datos y una tabla?",
+          "d": "Una base de datos es un gran contenedor de datos, como un archivo de Excel con varias hojas. Una tabla es como una hoja: cada \"fila\" es un registro (por ejemplo, una persona) y cada \"columna\" es una propiedad (nombre, ciudad, edad)."
+        },
+        {
+          "t": "USE",
+          "d": "¿Qué hace? Conecta tu trabajo a una base de datos concreta. Su trabajo es elegir el \"espacio de trabajo\", para que las siguientes instrucciones sepan contra qué tablas se ejecutan. ¿Cómo funciona? Después de USE solo escribes el nombre de la base de datos; a partir de ahí, todo se ejecuta allí hasta el próximo USE.",
+          "x": "USE certdb;"
+        },
+        {
+          "t": "SELECT ... FROM",
+          "d": "¿Qué hace? \"Lee\" los datos y te los muestra: no cambia nada. Su trabajo es hacerle preguntas a los datos (una consulta). ¿Cómo funciona? Después de SELECT escribes las columnas y después de FROM el nombre de la tabla; el asterisco * significa \"todas las columnas\".",
+          "x": "SELECT * FROM Person;"
+        }
+      ],
+      "steps": [
+        "En el editor escribe: USE certdb; — eso significa \"entrar en la base de datos certdb\".",
+        "Debajo escribe: SELECT * FROM Person; — eso significa \"mostrar todas las columnas y todas las filas de la tabla Person\".",
+        "Pulsa el botón \"▶ Ejecutar\" y mira la salida en la pestaña \"Resultado\": deberías ver la tabla de personas.",
+        "Si la salida se ve bien, pulsa el botón \"✔ Enviar respuesta\"."
+      ]
+    },
+    {
+      "id": "w0-02",
+      "world": "W0",
+      "title": "Leer código: de * a columnas concretas",
+      "syllabusTags": [
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "En el nivel anterior volvían todas las columnas. En el mundo real y en el examen normalmente solo necesitas unas pocas, y saber leer las consultas de otros empieza justo aquí.",
+      "task": "De la tabla Person, devuelve solo las dos columnas FullName y City; no uses *.",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person\n-- haz que devuelva solo FullName y City\n",
+      "hints": [
+        "En lugar de *, escribe los nombres de las columnas separados por comas.",
+        "El orden de las columnas en la salida es exactamente el orden que escribiste en el SELECT.",
+        "SELECT FullName, City FROM Person"
+      ],
+      "solution": "SELECT FullName, City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FullName",
+          "City"
+        ],
+        "mustNotInclude": [
+          "*"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SELECT hace \"proyección\": de cada fila salen solo las columnas pedidas. El orden de los nombres en el SELECT decide el orden de las columnas de la salida.",
+      "trap": "Si una consulta devuelve dos columnas con el mismo nombre (por ejemplo, en un JOIN donde las dos tablas devuelven PersonID), la salida acaba con dos columnas que se llaman igual; eso lo arreglaremos con alias de tabla más adelante.",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "Elegir columnas concretas",
+          "d": "¿Qué hace? En lugar de *, trae solo las columnas que nombras. Su trabajo es dejar la salida pequeña y legible: las tablas reales tienen decenas de columnas y casi nunca necesitas todas. ¿Cómo funciona? Escribes los nombres de las columnas separados por comas; el orden de las columnas de la salida es exactamente el orden que escribiste, no el orden propio de la tabla.",
+          "x": "SELECT FullName, City FROM Person;"
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT y luego los dos nombres de columna: FullName y City (separados por una coma).",
+        "Escribe: FROM Person; — no uses *.",
+        "Ejecútalo; la salida debe tener solo dos columnas.",
+        "Envía tu respuesta."
+      ]
+    }
+  ]
+}

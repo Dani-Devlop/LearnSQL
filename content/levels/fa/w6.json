@@ -1,0 +1,374 @@
+{
+  "world": "W6",
+  "title": "JOIN ها",
+  "levels": [
+    {
+      "id": "w6-01",
+      "world": "W6",
+      "title": "INNER JOIN",
+      "syllabusTags": [
+        "INNER JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "INNER JOIN فقط سطرهایی را نگه می‌دارد که در هر دو جدول تطابق دارند. مشتری‌های که سفارش ثبت کرده‌اند را با نام شرکت و شناسهٔ سفارش می‌خواهیم.",
+      "task": "از جدول Customers با alias c و جدول Orders با alias o، ستون‌های c.CompanyName و o.OrderID را با INNER JOIN روی ستون‌های کلید برگردان.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nINNER JOIN Orders o\nON -- ستون‌های تطبیق\n",
+      "hints": [
+        "کلیدها: c.CustomerID = o.CustomerID",
+        "INNER JOIN معادل JOIN ساده است.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INNER JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "INNER JOIN فقط تطبیق‌ها را می‌آورد؛ مشتری بدون سفارش و سفارش بدون مشتری حذف می‌شوند. alias جدول در JOIN تقریباً اجباری است.",
+      "trap": "شرط ON را یادت نرود؛ JOIN بدون ON خطای نحو می‌دهد.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "JOIN یعنی چه؟",
+          "d": "چیکار می‌کند؟ سطرهای دو جدول را بر اساس یک «ستون مشترک» کنار هم می‌چیند — مثلاً هر سفارش را با مشخصات مشتری‌اش. وظیفه‌اش بازکردن دادهٔ نرمال‌شده است: داده‌ها در جدول‌های مختلف پخش‌اند و JOIN آنها را دوباره یکجا نشان می‌دهد."
+        },
+        {
+          "t": "INNER JOIN ... ON",
+          "d": "چیکار می‌کند؟ فقط سطرهایی را می‌آورد که در «هر دو» جدول هم‌تا دارند: مشتریِ سفارش‌دار و سفارشِ مشتری‌دار. چطور کار می‌کند؟ FROM جدول‌اول alias INNER JOIN جدول‌دوم alias ON شرطِ جفت‌شدن — شرط ON معمولاً برابری کلیدهاست. aliasهای کوتاه c و o برای خوانایی.",
+          "x": "FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "وصل‌کردن: INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "اجرا کن؛ مشتری‌های بدون سفارش نباید بیایند (INNER!).",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w6-02",
+      "world": "W6",
+      "title": "LEFT JOIN",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "حالا همهٔ مشتری‌ها را می‌خواهیم — حتی «Bolido Comidas» که هیچ سفارشی ثبت نکرده. سطر بی‌نظیرِ چپ با ستون‌های NULL از سمت راست می‌آید.",
+      "task": "همهٔ مشتری‌ها همراه با شناسهٔ سفارش‌هایشان (در صورت وجود) — با LEFT JOIN. نام ستون‌ها: CompanyName و OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- نوع JOIN را LEFT کن\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "LEFT JOIN همهٔ سطرهای جدول چپ (Customers) را نگه می‌دارد.",
+        "برای مشتری بی‌سفارش، o.OrderID=NULL می‌شود.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN = LEFT OUTER JOIN. سطرهای بی‌نظیرِ چپ یک بار با NULL می‌آیند؛ سطرهای چند تطبیقی به تعداد تطبیق‌ها تکرار می‌شوند (سفارش‌های دوگانهٔ یک مشتری).",
+      "trap": "تعداد سطرهای خروجی LEFT JOIN می‌تواند بیشتر از تعداد سطرهای جدول چپ باشد (به‌خاطر تطبیق‌های چندگانه).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LEFT JOIN",
+          "d": "چیکار می‌کند؟ «همهٔ» سطرهای جدول چپ (اولین جدول در FROM) را می‌آورد و از جدول راست هرچه هم‌تا بود؛ اگر سطری از چپ هم‌تا نداشت، ستون‌های راست NULL می‌شوند. وظیفه‌اش سؤال «همهٔ X همراه با Yشان (اگر داشتند)» است: همهٔ مشتری‌ها حتی بدون سفارش.",
+          "x": "FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER یا LEFT؟",
+          "d": "INNER فقط جفت‌ها؛ LEFT همهٔ چپ + جفت‌ها. اگر مشتری بدون سفارش هم باید در خروجی باشد، حتماً LEFT. در خروجی، NULL در ستون‌های جدول راست یعنی «هم‌تا نداشت»."
+        }
+      ],
+      "steps": [
+        "همان کوئری INNER را بنویس ولی به‌جای INNER بنویس: LEFT JOIN",
+        "اجرا کن؛ این‌بار مشتری‌های بدون سفارش هم می‌آیند و OrderID شان NULL است.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w6-03",
+      "world": "W6",
+      "title": "RIGHT JOIN",
+      "syllabusTags": [
+        "RIGHT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "جدول Orders یک «سفارش مهمان» بدون مشتری دارد (CustomerID آن NULL). RIGHT JOIN همهٔ سطرهای جدول راست را نگه می‌دارد؛ این سفارش با نام شرکت NULL می‌آید.",
+      "task": "همهٔ سفارش‌ها را با نام شرکت‌شان برگردان — با RIGHT JOIN از Customers به Orders. ستون‌ها: CompanyName و OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nRIGHT JOIN Orders o\nON -- کلیدها\n",
+      "hints": [
+        "در RIGHT JOIN، جدول سمت راست JOIN (اینجا Orders) کامل می‌آید.",
+        "سفارش مهمان با CompanyName=NULL می‌آید.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "RIGHT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "RIGHT JOIN = RIGHT OUTER JOIN؛ همان LEFT JOIN با جابه‌جایی نقش‌ها. هر RIGHT JOIN را می‌شود با LEFT JOIN معادل نوشت — کافی است جدول‌ها را جابه‌جا کنی.",
+      "trap": "در پاسخ‌نامه‌ها معمولاً LEFT نوشتنِ معادلِ RIGHT هم قابل قبول است؛ ولی اگر سؤال صریحاً RIGHT JOIN خواست، همان را بنویس.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "RIGHT JOIN",
+          "d": "چیکار می‌کند؟ برعکس LEFT: «همهٔ» سطرهای جدول راست + جفت‌هایشان از چپ؛ سطر بدون جفت از چپ NULL می‌گیرد. وظیفه‌اش دیدن همهٔ Xهای جدول دوم است: همهٔ سفارش‌ها با نام مشتری. نکته: هر RIGHT را می‌شود با LEFT و جابه‌جایی دو جدول نوشت؛ در عمل اکثراً LEFT می‌نویسند.",
+          "x": "FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "وصل‌کردن: RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "اجرا کن؛ همهٔ سفارش‌ها باید بیایند (حتی اگر مشتری‌شان در لیست نبود).",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w6-04",
+      "world": "W6",
+      "title": "FULL OUTER JOIN",
+      "syllabusTags": [
+        "FULL OUTER",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "FULL OUTER JOIN همهٔ سطرهای هر دو سمت را نگه می‌دارد: مشتری بی‌سفارش از چپ + سفارش مهمان از راست. این مرحله دقیقاً همان ترکیب است!",
+      "task": "همهٔ مشتری‌ها و همهٔ سفارش‌ها را با FULL OUTER JOIN برگردان؛ ستون‌ها: CompanyName و OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- نوع JOIN را کامل کن: FULL OUTER JOIN\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "FULL OUTER JOIN تفاوتی چپ/راست نمی‌گذارد؛ بی‌نظیرهای هر دو سمت با NULL می‌آیند.",
+        "دو سطر «روح» در نتیجه خواهی دید: Bolido (بی‌سفارش) و سفارش ۱۱ (بی‌مشتری).",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "FULL OUTER JOIN = تطبیق‌ها + بی‌نظیرهای چپ + بی‌نظیرهای راست. معادل UNION نتیجهٔ LEFT JOIN و RIGHT JOIN است (با حذف تکرار تطبیق‌ها).",
+      "trap": "FULL OUTER JOIN کم‌یاب‌ترین نوع است؛ اگر جوابش را با INNER اشتباه بگیری، بی‌نظیرها را از دست می‌دهی.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FULL OUTER JOIN",
+          "d": "چیکار می‌کند؟ همه‌چیز از هر دو طرف: همهٔ جدول چپ + همهٔ جدول راست + جفت‌ها کنار هم؛ هر طرفِ بدون جفت، ستون‌های طرف دیگرش NULL می‌گیرد. وظیفه‌اش پیدا‌کردن ناهماهنگی‌هاست: چه مشتری بدون سفارش و چه سفارش بدون مشتری.",
+          "x": "FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER / LEFT / RIGHT / FULL در یک خط",
+          "d": "INNER: فقط جفت‌ها. LEFT: همهٔ چپ. RIGHT: همهٔ راست. FULL: همهٔ هر دو. رویهٔ امتحان: اول بپرس «چه کسانی حتی بدون جفت هم باید بیایند؟» بعد نوع JOIN را انتخاب کن."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "وصل‌کردن: FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "اجرا کن؛ مشتری‌های بدون سفارش و سفارش‌های بدون مشتری هر دو باید با NULL بیایند.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w6-05",
+      "world": "W6",
+      "title": "anti-join: LEFT JOIN + IS NULL",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "IS NULL",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "می‌خواهیم فهرست مشتری‌هایی را بگیریم که هنوز هیچ سفارشی ثبت نکرده‌اند. الگوی معروف anti-join: LEFT JOIN + فیلتر NULL.",
+      "task": "با LEFT JOIN و شرط IS NULL، فقط CompanyName مشتری‌هایی را برگردان که در Orders رکورد ندارند.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- ادامه بده\n",
+      "hints": [
+        "LEFT JOIN همهٔ سطرهای جدول چپ را نگه می‌دارد.",
+        "برای سطرهای بی‌نظیر، ستون‌های جدول راست NULL می‌شوند.",
+        "در WHERE بنویس: o.OrderID IS NULL"
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN + IS NULL همان anti-join است؛ معادل NOT EXISTS ولی مراقب NULL بودن ستون شرط در NOT IN باش.",
+      "trap": "اگر شرط جدول راست را در ON بگذاری نه WHERE، نتیجه فرق می‌کند: ON o.OrderID IS NULL یعنی فیلتر موقع تطبیق، نه بعد از آن — امتحانش کن!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "الگوی anti-join",
+          "d": "سؤال «کدام‌ها «هیچ» ندارند؟» (مشتری بدون سفارش) با LEFT JOIN + WHERE IS NULL حل می‌شود: LEFT JOIN همه را می‌آورد؛ برای بدون‌سفارش‌ها ستون‌های جدول راست NULL می‌شود؛ پس WHERE o.OrderID IS NULL دقیقاً همان‌ها را نگه می‌دارد. وظیفه‌اش پیدا‌کردن «نبودها» با JOIN است.",
+          "x": "WHERE o.OrderID IS NULL"
+        },
+        {
+          "t": "چرا WHERE در اینجا اشکالی ندارد؟",
+          "d": "در تلهٔ ۱۱ می‌بینی که شرط روی «جدول راست» معمولاً باید در ON باشد؛ ولی این‌جا استثناست: چون خودِ NULL بودن را می‌خواهیم، شرط IS NULL باید بعد از JOIN در WHERE بیاید تا سطرهای بدون جفت را فیلتر کند."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT c.CompanyName FROM Customers c",
+        "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
+        "فیلتر: WHERE o.OrderID IS NULL; — فقط بدون‌سفارش‌ها.",
+        "اجرا کن و ثبت جواب."
+      ]
+    },
+    {
+      "id": "w6-06",
+      "world": "W6",
+      "title": "JOIN سه‌جدوله",
+      "syllabusTags": [
+        "JOIN",
+        "INNER JOIN"
+      ],
+      "difficulty": 3,
+      "story": "نام شرکت + شناسهٔ سفارش + نام محصول + تعداد: برای این ترکیب باید از Orders به Customers و از OrderDetails به Products برسیم — زنجیرهٔ سه‌جدولهٔ کلاسیک Northwind.",
+      "task": "با زنجیرهٔ JOIN از Orders (o)، Customers (c)، OrderDetails (od) و Products (p) ستون‌های c.CompanyName، o.OrderID، p.ProductName و od.Quantity را برگردان؛ فقط سفارش‌های شمارهٔ ۱ تا ۳.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity\nFROM Orders o\nINNER JOIN Customers c ON o.CustomerID = c.CustomerID\n-- دو JOIN دیگر را کامل کن\n",
+      "hints": [
+        "زنجیره: o → od با od.OrderID = o.OrderID؛ od → p با p.ProductID = od.ProductID",
+        "هر JOIN جدید همان قالب ON دارد.",
+        "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "JOIN‌ها به‌ترتیب از چپ به راست اجرا می‌شوند: نتیجهٔ هر JOIN جدول چپِ JOIN بعدی می‌شود. ترتیب JOIN در INNER اهمیت نتیجه ندارد ولی خوانایی را عوض می‌کند.",
+      "trap": "در JOIN سه‌جدوله، ستون‌های هم‌نام (مثلاً UnitPrice در دو جدول) حتماً با alias کامل ارجاع بده وگرنه «ambiguous column» می‌گیری.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "JOIN سه‌جدوله و بیشتر",
+          "d": "چیکار می‌کند؟ هر INNER JOIN یک جدول جدید را به نتیجهٔ تا آن لحظه وصل می‌کند؛ زنجیره می‌سازد: سفارش → مشتری، سفارش → ریز، ریز → محصول. وظیفه‌اش ساختن گزارش کامل از چند جدول است. چطور: پشت‌سرهم INNER JOIN ... ON ... بنویس؛ هر ON باید به جدول‌های تا آن لحظه موجود اشاره کند.",
+          "x": "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID"
+        },
+        {
+          "t": "راهنمای نوشتن زنجیره",
+          "d": "از جدول «میانی» شروع کن (اینجا Orders) و هر بار بپرس: «برای ستون بعدی‌ام کدام جدول لازم است و با کدام کلید وصل می‌شود؟» — اگر گیج شدی، پنل انیمیشن JOIN را ببین."
+        }
+      ],
+      "steps": [
+        "شروع: SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o",
+        "JOIN اول: INNER JOIN Customers c ON o.CustomerID = c.CustomerID",
+        "JOIN دوم: INNER JOIN OrderDetails od ON od.OrderID = o.OrderID",
+        "JOIN سوم: INNER JOIN Products p ON p.ProductID = od.ProductID",
+        "فیلتر و ترتیب: WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+        "اجرا کن و ثبت جواب."
+      ]
+    },
+    {
+      "id": "w6-07",
+      "world": "W6",
+      "title": "bonus: self-join و alias",
+      "syllabusTags": [
+        "JOIN",
+        "AS"
+      ],
+      "difficulty": 4,
+      "bonus": true,
+      "story": "جدول Employees در ستون ManagerID به خودش ارجاع می‌دهد. برای دیدن «نام کارمند + نام مدیر» باید جدول را دو بار با دو alias مختلف JOIN کنیم — به این می‌گویند self-join.",
+      "task": "از جدول Employees دو بار استفاده کن: با alias e برای کارمند و alias m برای مدیر؛ ستون‌های خروجی: e.FullName با نام Employee و m.FullName با نام Manager. همهٔ کارمندان را بیاور حتی بی‌مدیرها (LEFT JOIN).",
+      "db": "shopdb",
+      "starterSQL": "SELECT e.FullName AS Employee, m.FullName AS Manager\nFROM Employees e\n-- جدول دوم را JOIN کن؛ شرط: e.ManagerID = m.EmployeeID\n",
+      "hints": [
+        "self-join یعنی JOIN یک جدول با خودش؛ دو alias مختلف اجباری است.",
+        "چون مدیر بعضی کارمندان NULL است، LEFT JOIN بزن تا همهٔ کارمندان بیایند.",
+        "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+      ],
+      "solution": "SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID ORDER BY e.EmployeeID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "بدون alias، JOIN یک جدول با خودش غیرممکن است چون ارجاع‌ها مبهم می‌شوند. الگوی یکسان در org-chart ها، دسته‌بندی‌های درختی و جدول‌های شجره‌نامه‌ای کاربرد دارد.",
+      "trap": "بدون LEFT JOIN، کارمندان بی‌مدیر (Nancy و Andrew) از خروجی حذف می‌شوند.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Self-join — جدول با خودش",
+          "d": "چیکار می‌کند؟ یک جدول را «دو بار» در یک کوئری باز می‌کند — انگار دو کپی کنار هم گذاشته‌ای. وظیفه‌اش رابطه‌های درون‌جدولی است: کارمند ← مدیر که هر دو در جدول Employees هستند. چطور کار می‌کند؟ دو alias متفاوت اجباری: e برای کارمند، m برای مدیر؛ JOIN روی e.ManagerID = m.EmployeeID.",
+          "x": "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+        },
+        {
+          "t": "چرا LEFT؟",
+          "d": "مدیرِ همه ندارد (مدیر کل کسی نیست!) — با INNER از دستش می‌دهیم. LEFT همهٔ کارمندان را می‌آورد و برای بی‌مدیرها ستون Manager را NULL می‌گذارد."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e",
+        "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
+        "اجرا کن؛ بی‌مدیرها با Manager=NULL باید هم بیایند.",
+        "ثبت جواب. (این مرحله bonus است — ستارهٔ اضافه!)"
+      ]
+    }
+  ]
+}

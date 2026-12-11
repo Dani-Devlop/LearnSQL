@@ -1,0 +1,108 @@
+{
+  "title": "Where should you start with SQL?",
+  "close": "Got it",
+  "tabs": {
+    "db": "What is a database?",
+    "types": "Types of databases",
+    "diff": "SQL or SQL Server?",
+    "roadmap": "Path & roadmap"
+  },
+  "db": {
+    "intro": [
+      "A database is an organized container for storing data so that saving, searching and changing it stays fast and reliable. The simplest analogy: a multi-sheet Excel workbook — or a filing cabinet with labeled drawers.",
+      "The program that manages a database is called a DBMS (Database Management System). MySQL, PostgreSQL and SQL Server are all DBMSs — like three different apps that can open the same workbook.",
+      "Inside a relational database, data lives in 'tables': each table is like a sheet; each row is one record (say, one person) and each column is one attribute (name, city, age)."
+    ],
+    "bullets": [
+      "Table: a sheet of data — e.g. a Person table for people.",
+      "Row: one full record — e.g. everything about one person.",
+      "Column: one attribute — e.g. City means 'which city'.",
+      "Primary Key: the unique number of each row — like a national ID; it never repeats.",
+      "Foreign Key: a link from one table to another; e.g. 'which person owns this certificate?'",
+      "Query: a question written in SQL; e.g. 'show everyone living in Tehran'."
+    ]
+  },
+  "types": {
+    "intro": "Not all databases look the same. Each job has a better-fitting type:",
+    "lblExamples": "Examples:",
+    "lblUse": "Where is it used?",
+    "lblExample": "Real-world example:",
+    "items": [
+      { "name": "Relational", "eng": "Relational (RDBMS)", "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle", "use": "Structured data with clear relationships: tables and keys", "example": "Your bank account, a shop's orders, hospital records" },
+      { "name": "Document", "eng": "Document", "examples": "MongoDB, CouchDB", "use": "Semi-structured data like JSON with a changing shape", "example": "Product catalogs with different attributes, user profiles" },
+      { "name": "Key-Value", "eng": "Key-Value", "examples": "Redis, Memcached", "use": "Fast temporary storage keyed by a simple ID", "example": "Caches, shopping carts, user sessions" },
+      { "name": "Wide-column", "eng": "Wide-column", "examples": "Cassandra, HBase", "use": "Huge data volumes spread across many servers", "example": "IoT sensor data, real-time social-network stats" },
+      { "name": "Graph", "eng": "Graph", "examples": "Neo4j, ArangoDB", "use": "Complex network-like relationships between entities", "example": "Mutual friends on a social network, movie recommendations" },
+      { "name": "Time-series", "eng": "Time-series", "examples": "InfluxDB, TimescaleDB", "use": "Data recorded against time", "example": "Stock prices per second, minute-by-minute temperature, server logs" }
+    ],
+    "note": "This course focuses on the relational type — the most widely used kind in the world and the heart of almost every financial and shopping system. Their common language is SQL."
+  },
+  "diff": {
+    "intro": [
+      "SQL is a 'language' — the worldwide standard for asking questions of relational databases; like English, understood everywhere.",
+      "SQL Server is a 'program' — Microsoft's product that runs a relational database, speaking its own dialect called T-SQL. MySQL and PostgreSQL are programs too, each with slightly different dialects.",
+      "So 'learn SQL' means the shared language; 'SQL Server' means that language plus Microsoft-specific features. Good news: about 90% of SQL is identical in every engine."
+    ],
+    "colAspect": "Topic",
+    "rows": [
+      { "aspect": "What is it?", "sql": "A standard language (ISO)", "ss": "Microsoft's DBMS product" },
+      { "aspect": "First few rows", "sql": "LIMIT 5 (MySQL/Postgres)", "ss": "TOP 5" },
+      { "aspect": "Current date & time", "sql": "NOW() or CURRENT_TIMESTAMP", "ss": "GETDATE()" },
+      { "aspect": "Auto-numbering", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
+      { "aspect": "Null fallback", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
+      { "aspect": "Quoting names", "sql": "Backticks `name`", "ss": "Brackets [name]" },
+      { "aspect": "Stored code", "sql": "Limited or engine-specific", "ss": "CREATE PROCEDURE + EXEC" },
+      { "aspect": "Official tool", "sql": "Depends on engine (pgAdmin, Workbench...)", "ss": "SSMS and Azure Data Studio" }
+    ],
+    "note": "In the course you are looking at, T-SQL (SQL Server) syntax is taught, and wherever dialects differ, a yellow 'behind the scenes' warning shows you — so you learn both at once!"
+  },
+  "tracks": {
+    "sql": {
+      "title": "General SQL",
+      "sub": "For working with any relational database: MySQL, PostgreSQL, SQLite and more",
+      "points": [
+        "Learn the shared language of every relational database",
+        "Ideal for starting web development and data analysis",
+        "Where dialects differ, you also see MySQL/Postgres notes"
+      ],
+      "roadmapTitle": "🧭 General SQL roadmap",
+      "roadmap": [
+        "Database, table, row and column concepts — and your first SELECT",
+        "Building tables: CREATE TABLE and data types",
+        "Filling and changing data: INSERT / UPDATE / DELETE",
+        "Reading like a pro: choosing columns, aliases and ordering",
+        "Filters: WHERE, LIKE, IN, BETWEEN and NULL comparison",
+        "Summarizing: COUNT/SUM/AVG with GROUP BY and HAVING",
+        "Linking tables: INNER/LEFT/RIGHT/FULL JOIN",
+        "Combining results: UNION, CASE conditions and subqueries",
+        "Pro tools: VIEWs, procedures and auto-numbering",
+        "12 exam-trap drills + a simulated 20-question exam"
+      ]
+    },
+    "sqlserver": {
+      "title": "SQL Server (T-SQL)",
+      "sub": "For companies on the Microsoft stack: SSMS, Azure SQL and more",
+      "points": [
+        "Exact T-SQL syntax asked in exams and Microsoft-world jobs",
+        "SSMS compatible: copy any code and run it there",
+        "Common SQL Server exam traps (TOP, GETDATE, IDENTITY and more)"
+      ],
+      "roadmapTitle": "🧭 SQL Server roadmap",
+      "roadmap": [
+        "Database concepts and USE certdb — entering the workspace",
+        "CREATE TABLE with T-SQL types: NVARCHAR, DECIMAL, IDENTITY",
+        "INSERT/UPDATE/DELETE and the missing-WHERE warnings",
+        "SELECT columns and aliases under T-SQL rules",
+        "Advanced WHERE with NULL comparison and LIKE",
+        "GROUP BY/HAVING and AVG's T-SQL output difference",
+        "JOINs over real shopdb tables",
+        "UNION/CASE/SUBQUERY under SQL Server's strict rules",
+        "VIEW, CREATE PROCEDURE + EXEC, and IDENTITY",
+        "12 SQL Server exam-trap drills + a simulated exam"
+      ]
+    }
+  },
+  "choose": "Choose this path",
+  "current": "Your current path ✔",
+  "switchNote": "You can switch paths anytime — all levels are shared between both paths; only the dialect notes differ."
+}

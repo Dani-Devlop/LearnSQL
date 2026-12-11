@@ -1,0 +1,218 @@
+{
+  "world": "W2",
+  "title": "DML——插入/更新/删除",
+  "levels": [
+    {
+      "id": "w2-01",
+      "world": "W2",
+      "title": "INSERT：完整插入、部分插入和多行插入",
+      "syllabusTags": [
+        "INSERT",
+        "IDENTITY"
+      ],
+      "difficulty": 2,
+      "story": "有四位新人想报名。PersonID 列由 IDENTITY 自动生成，所以我们在 INSERT 里从不写它。",
+      "task": "向 Person 做三次插入：1) 一行完整数据（Kian Farhadi，城市 Yazd，年龄 22）；2) 一行部分数据，只有 FullName=Lila Naderi；3) 一个多行 INSERT，插入两个人：Omid Tabatabaei/Qom/33 和 Parisa Jamshidi/Kerman/29。最后，返回所有行。",
+      "db": "certdb",
+      "starterSQL": "INSERT INTO Person (FullName, City, Age)\n-- 写出这三次插入；最后用 SELECT * FROM Person 收尾\n",
+      "hints": [
+        "完整的写法：INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22)",
+        "部分插入：只列出你有值的列；其余的会变成 NULL。",
+        "多行：VALUES (...), (...)"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22);\nINSERT INTO Person (FullName) VALUES ('Lila Naderi');\nINSERT INTO Person (FullName, City, Age) VALUES ('Omid Tabatabaei', 'Qom', 33), ('Parisa Jamshidi', 'Kerman', 29);\nSELECT * FROM Person ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INSERT INTO"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "INSERT INTO t (cols) VALUES (...)；列列表可以省略，但写出来既更安全也更好读。部分插入会在你跳过的列上留下 NULL；如果哪一列是 NOT NULL，你就会收到报错。",
+      "trap": "手动往 IDENTITY 列里插值（比如 PersonID=9），不开 SET IDENTITY_INSERT 会报错——陷阱 #13，在 W8 里会完整练习。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "INSERT INTO ... VALUES",
+          "d": "它做什么？向表里添加一“新”行。它的职责是给表装进数据。它怎么用？明确写出列列表：INSERT INTO Person (FullName, City, Age)，然后 VALUES ('...', '...', ...)；值的个数必须和列数完全一致。",
+          "x": "INSERT INTO Person (FullName, City, Age) VALUES ('Ali', 'Tehran', 34);"
+        },
+        {
+          "t": "部分插入",
+          "d": "如果只列出其中一部分列，剩下的列会得到 NULL（前提是它们不是 NOT NULL）。IDENTITY 列干脆不要写——ID 由 SQL 自己生成。"
+        },
+        {
+          "t": "多行插入",
+          "d": "它做什么？用一条语句插入好几行——比分开多条更快。怎么做：多组括号，用逗号隔开。",
+          "x": "VALUES ('Omid', 'Qom', 33), ('Parisa', 'Kerman', 29)"
+        }
+      ],
+      "steps": [
+        "插入 1（完整）：三列 FullName、City、Age，值是 'Kian Farhadi'、'Yazd'、22。",
+        "插入 2（部分）：只给 FullName 列，值 'Lila Naderi'——City 和 Age 保持为空。",
+        "插入 3（多行）：一条 INSERT 插两个人：'Omid Tabatabaei'/'Qom'/33 和 'Parisa Jamshidi'/'Kerman'/29。",
+        "最后运行 SELECT * FROM Person; 看看新行。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w2-02",
+      "world": "W2",
+      "title": "UPDATE 与不带 WHERE 的危险",
+      "syllabusTags": [
+        "UPDATE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Mariam Ahmadi 的城市录错了，得改过来。记住：不带 WHERE 的 UPDATE 会重写每一行——考试和工作里经典的灾难！",
+      "task": "把 PersonID 为 2 的那一行的城市（City）改成 'Shiraz'，然后 SELECT 出这一行。",
+      "db": "certdb",
+      "starterSQL": "UPDATE Person\nSET -- 列和值\n-- 别忘了 WHERE！\n",
+      "hints": [
+        "形状：UPDATE 表 SET 列=值 WHERE 条件",
+        "多列用逗号隔开：SET City='X', Age=30",
+        "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2"
+      ],
+      "solution": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;\nSELECT * FROM Person WHERE PersonID = 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UPDATE",
+          "WHERE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "UPDATE 先用 WHERE 挑出要改的行，再把 SET 应用到它们全部。到“消息”标签页里找“1 行已更新”这样的提示；如果数字比你预想的大，说明你的 WHERE 丢了。",
+      "trap": "不带 WHERE 的 UPDATE 等于改整张表！职业习惯：先用同样的 WHERE 跑一遍 SELECT，再把它改成 UPDATE。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UPDATE ... SET",
+          "d": "它做什么？修改“已有”行里某些列的值——不会增加也不会删除任何行。它的职责是修正数据。它怎么用？UPDATE 表名 SET 列 = 新值，然后 WHERE 条件。",
+          "x": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;"
+        },
+        {
+          "t": "UPDATE 里的 WHERE",
+          "d": "它的职责是挑选“哪些行”。考试和现实中最危险的动作：UPDATE 不带 WHERE！那样“每一”行都会被改，而且什么都不会还给你。永远先写 WHERE。",
+          "x": "... WHERE PersonID = 2;"
+        }
+      ],
+      "steps": [
+        "写：UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2; ——只有第 2 行会变。",
+        "运行它（会有消息告诉你改了几行）。",
+        "然后运行 SELECT * FROM Person WHERE PersonID = 2; 看看改动。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w2-03",
+      "world": "W2",
+      "title": "DELETE + WHERE",
+      "syllabusTags": [
+        "DELETE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "按新规定，年龄超过 40 的人要离开测试表。删除和更新一样危险；不带 WHERE 就意味着全部清空。",
+      "task": "把 Person 表里 Age 大于 40 的行 DELETE 掉，然后返回剩下的名单。",
+      "db": "certdb",
+      "starterSQL": "DELETE FROM Person\n-- 补全条件；然后 SELECT * FROM Person\n",
+      "hints": [
+        "形状：DELETE FROM 表 WHERE 条件",
+        "只有 41 岁的 Reza Karimi 会离开。",
+        "DELETE FROM Person WHERE Age > 40; 然后 SELECT * FROM Person"
+      ],
+      "solution": "DELETE FROM Person WHERE Age > 40;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DELETE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "DELETE 删除行，但表结构和 IDENTITY 计数器都还在。删除被另一张表用外键指向的行会报错（要先处理子表）。",
+      "trap": "不带 WHERE 的 DELETE 会清空所有行——陷阱 #4：学会分清 DELETE、TRUNCATE 和 DROP。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "DELETE FROM",
+          "d": "它做什么？“彻底移除”符合条件的行；表和它的结构都还在。它的职责是清掉不要的数据。它怎么用？DELETE FROM 表名 WHERE 条件；如果漏掉 WHERE，每一行都会被删——所以动手之前，先在脑子里把 WHERE 过一遍。",
+          "x": "DELETE FROM Person WHERE Age > 40;"
+        }
+      ],
+      "steps": [
+        "写：DELETE FROM Person WHERE Age > 40;",
+        "运行它。",
+        "用 SELECT * FROM Person; 看看留下的人——不该有超过 40 岁的了。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w2-04",
+      "world": "W2",
+      "title": "SELECT INTO 与 INSERT..SELECT",
+      "syllabusTags": [
+        "SELECT INTO",
+        "INSERT"
+      ],
+      "difficulty": 3,
+      "story": "为了备份，我们想用“Tehran”那些行建一张新表。SELECT INTO 会自己把目标表建出来；INSERT..SELECT 只能往已经存在的表里倒数据。",
+      "task": "用 SELECT INTO 创建一张名为 PersonBackup 的表，保存 City='Tehran' 那些行的 PersonID 和 FullName 列；然后 SELECT 出 PersonBackup 的内容。",
+      "db": "certdb",
+      "starterSQL": "SELECT PersonID, FullName\n-- 补全 INTO 和 FROM；然后 SELECT * FROM PersonBackup\n",
+      "hints": [
+        "INTO 紧贴在 FROM 前面：SELECT ... INTO 新表 FROM ...",
+        "把条件放进 WHERE。",
+        "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+      ],
+      "solution": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';\nSELECT * FROM PersonBackup;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INTO"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "SELECT INTO 会按输出列的结构建一张新表并把它装满；非常适合快速备份。如果表已经存在，就会报错；那时该用 INSERT INTO ... SELECT。",
+      "trap": "INTO 只属于 SELECT INTO；在 INSERT INTO 里它出现在另一个位置。别把两者弄混。",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "SELECT INTO",
+          "d": "它做什么？一边读数据，一边创建一“张全新”的表，并把查询结果倒进去。它的职责是快速备份，或者把查询结果变成一张表。它怎么用？把 INTO 写在列列表之后；新表的名字必须还不存在——表由它自己建。",
+          "x": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+        },
+        {
+          "t": "它和 INSERT INTO ... SELECT 的区别",
+          "d": "SELECT INTO “自己建表”；INSERT INTO ... SELECT 只往已经建好的表里填数据。两者都会复制查询的结果。"
+        }
+      ],
+      "steps": [
+        "写：SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';",
+        "运行它——PersonBackup 表现在建好了。",
+        "用 SELECT * FROM PersonBackup; 看看里面（只有 Tehran 的人，两列）。",
+        "提交答案。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "world": "W0",
+  "title": "Erste Schritte",
+  "levels": [
+    {
+      "id": "w0-01",
+      "world": "W0",
+      "title": "Deine erste Abfrage: USE und SELECT *",
+      "syllabusTags": [
+        "USE",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "Willkommen in deinem Arbeitsbereich! Die Datenbank certdb enthält eine Tabelle Person (Personen) und eine Tabelle Certificate (Zertifikate). Erster Schritt: Wähle die Datenbank aus und schau dir alle Daten an.",
+      "task": "Führe die Anweisung USE certdb aus und hole dann mit SELECT * alle Zeilen der Tabelle Person zurück.",
+      "db": "certdb",
+      "starterSQL": "-- Schreibe zwei Anweisungen:\n-- 1) USE certdb\n-- 2) SELECT aller Spalten aus Person\n",
+      "hints": [
+        "Um in SQL Server in eine Datenbank zu wechseln, schreibst du USE datenbank_name.",
+        "Der Stern * bedeutet „alle Spalten“.",
+        "USE certdb; und dann SELECT * FROM Person;"
+      ],
+      "solution": "USE certdb;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "USE",
+          "SELECT"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "USE wechselt nur die „aktuelle Datenbank“ und hat keine Ausgabe; SELECT * bringt jede Spalte jeder Zeile zurück. In der Prüfung nimm * nur, um Daten anzusehen – in echten Antworten nennst du die Spalten.",
+      "trap": "In echten Umgebungen läuft deine Abfrage ohne USE gegen die falsche Datenbank, und du bekommst meistens die Fehlermeldung „Objekt existiert nicht“.",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "Was ist eine Datenbank und eine Tabelle?",
+          "d": "Eine Datenbank ist ein großer Container für Daten – wie eine Excel-Datei mit mehreren Blättern. Eine Tabelle ist wie ein Blatt: Jede „Zeile“ ist ein Datensatz (zum Beispiel eine Person) und jede „Spalte“ ist eine Eigenschaft (Name, Stadt, Alter)."
+        },
+        {
+          "t": "USE",
+          "d": "Was macht er? Er verbindet deine Arbeit mit genau einer Datenbank. Seine Aufgabe: Er wählt den „Arbeitsbereich“, damit die nächsten Anweisungen wissen, gegen welche Tabellen sie laufen. Wie funktioniert er? Nach USE schreibst du einfach den Datenbanknamen; ab dann läuft dort alles, bis zum nächsten USE.",
+          "x": "USE certdb;"
+        },
+        {
+          "t": "SELECT ... FROM",
+          "d": "Was macht er? Er „liest“ Daten und zeigt sie dir – er ändert nichts. Seine Aufgabe: Er stellt den Daten Fragen (eine Abfrage). Wie funktioniert er? Nach SELECT schreibst du die Spalten, nach FROM den Tabellennamen; der Stern * bedeutet „alle Spalten“.",
+          "x": "SELECT * FROM Person;"
+        }
+      ],
+      "steps": [
+        "Schreibe im Editor: USE certdb; – das bedeutet „geh in die Datenbank certdb hinein“.",
+        "Darunter schreibe: SELECT * FROM Person; – das bedeutet „zeig jede Spalte und jede Zeile der Tabelle Person“.",
+        "Drücke den Button „▶ Ausführen“ und schau dir die Ausgabe im Tab „Ergebnis“ an: du solltest die Tabelle mit den Personen sehen.",
+        "Wenn die Ausgabe richtig aussieht, drücke den Button „✔ Antwort abschicken“."
+      ]
+    },
+    {
+      "id": "w0-02",
+      "world": "W0",
+      "title": "Code lesen: von * zu bestimmten Spalten",
+      "syllabusTags": [
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "Im vorherigen Level kamen alle Spalten zurück. In der echten Welt und in der Prüfung brauchst du meistens nur wenige Spalten – und Queries von anderen lesen fängt genau hier an.",
+      "task": "Gib aus der Tabelle Person nur die zwei Spalten FullName und City zurück; verwende kein *.",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person\n-- sorge dafür, dass nur FullName und City zurückkommen\n",
+      "hints": [
+        "Statt * schreibst du die Spaltennamen, getrennt durch Kommas.",
+        "Die Reihenfolge der Spalten in der Ausgabe ist genau die Reihenfolge, die du in SELECT geschrieben hast.",
+        "SELECT FullName, City FROM Person"
+      ],
+      "solution": "SELECT FullName, City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FullName",
+          "City"
+        ],
+        "mustNotInclude": [
+          "*"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SELECT macht „Projektion“: Aus jeder Zeile kommen nur die angeforderten Spalten heraus. Die Reihenfolge der Namen in SELECT entscheidet über die Reihenfolge der Ausgabespalten.",
+      "trap": "Gibt eine Query zwei Spalten mit demselben Namen zurück (zum Beispiel in einem JOIN, wo beide Tabellen PersonID liefern), hat die Ausgabe am Ende zwei gleichnamige Spalten; das fixen wir später mit Tabellen-Aliasen.",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "Bestimmte Spalten auswählen",
+          "d": "Was macht er? Statt * holt er nur die Spalten, die du nennst. Seine Aufgabe: Er hält die Ausgabe klein und lesbar – echte Tabellen haben Dutzende Spalten, und du brauchst fast nie alle. Wie funktioniert er? Du listest die Spaltennamen mit Kommas auf; die Reihenfolge der Ausgabespalten ist genau die, die du geschrieben hast – nicht die eigene Reihenfolge der Tabelle.",
+          "x": "SELECT FullName, City FROM Person;"
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT, dann die zwei Spaltennamen: FullName und City (getrennt durch ein Komma).",
+        "Schreibe: FROM Person; – verwende kein *.",
+        "Führe es aus; die Ausgabe sollte nur zwei Spalten haben.",
+        "Schicke deine Antwort ab."
+      ]
+    }
+  ]
+}

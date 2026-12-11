@@ -1,0 +1,611 @@
+/* app.js — کنترلر اصلی صفحهٔ یادگیری (index.html) */
+
+import { Engine } from '../core/engine-wasm.js';
+import { ServerEngine } from '../core/engine-server.js';
+import { validateLevel } from '../core/validator.js';
+import { t, getLang, initI18n, setLang, fetchLocalized, LANGS } from '../core/i18n.js';
+import { createEditor } from './editor.js';
+import { renderGrid, renderDiff, setSchemaFormatter } from './grid.js';
+import { renderTree } from './level-tree.js';
+import { showLevelIntro, toast, confirmDialog, showWorldComplete, showGlossary, showTour, showPathPicker } from './dialogs.js';
+import { renderVisualization } from './visualizations/viz.js';
+import {
+  progress, onChange, recordSolved, userLevel, xpInLevel,
+  worldComplete, exportJSON, importJSON, resetAll,
+} from '../state/progress.js';
+
+const $ = (sel) => document.querySelector(sel);
+
+const worldTitle = (w) => t('world.' + w);
+
+let engine = null;
+let serverEngine = null;
+let levels = [];
+let current = null;
+let editor = null;
+let hintIdx = 0;
+let glossary = [];
+let schemaNotes = {};
+
+async function boot() {
+  const loading = $('#loading');
+  await initI18n(progress.lang);
+  loading.querySelector('.loading-text').textContent = t('loading.wasm');
+
+  const SQL = window.initSqlJs;
+  engine = new Engine();
+  engine.onWasmProgress = (txt) => { loading.querySelector('.loading-text').textContent = txt; };
+  await engine.init({ sqlJsFactory: SQL, wasmPath: 'vendor/sqljs/sql-wasm.wasm' });
+
+  const seeds = {};
+  for (const name of ['certdb', 'shopdb', 'workshopdb']) {
+    const r = await fetch(`content/seeds/${name}.sql`);
+    seeds[name] = await r.text();
+  }
+  engine.setSeeds(seeds);
+  engine.ensureDb('certdb');
+  engine.ensureDb('shopdb');
+  engine.currentDb = 'certdb';
+
+  serverEngine = new ServerEngine();
+
+  // مرحله‌ها (به زبان انتخاب‌شده، با fallback انگلیسی)
+  const worldFiles = ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9'];
+  levels = [];
+  for (const w of worldFiles) {
+    const j = await fetchLocalized(`content/levels/{lang}/${w}.json`);
+    if (!j) continue;
+    for (const lv of j.levels) lv.world = lv.world || j.world;
+    levels.push(...j.levels);
+  }
+
+  glossary = (await fetchLocalized('content/glossary/{lang}.json')) || [];
+
+  // توضیح جدول‌های هر دیتابیس (نقشهٔ اسکیما به زبان ساده)
+  schemaNotes = (await fetchLocalized('content/schema-notes/{lang}.json')) || {};
+
+  applyTheme(progress.theme);
+  wireHeader();
+  wireButtons();
+  editor = createEditor($('#editor'), {
+    value: '',
+    schemaProvider: currentSchemaForHints,
+    onRun: () => runSQL(),
+    onSubmit: () => submitAnswer(),
+    placeholder: t('app.editorPh'),
+  });
+
+  onChange(() => updateHeaderStats());
+  renderTreeEl();
+  updateHeaderStats();
+  setSchemaFormatter(null);
+
+  loading.classList.add('hidden');
+  $('#app').classList.remove('hidden');
+
+  // deep-link
+  const want = new URLSearchParams(location.search).get('level');
+  const target = want ? levels.find(l => l.id === want) : firstUnlocked();
+  if (target) selectLevel(target);
+  else showLevelIntro($('#level-dialog'), levels[0], { onStart: () => selectLevel(levels[0]) });
+
+  if (!progress.seenTour) {
+    progress.seenTour = true;
+    persistProgress();
+    setTimeout(() => showTour({ onDone: maybeShowPathPicker }), 350);
+  } else if (!progress.seenPath) {
+    setTimeout(() => maybeShowPathPicker(), 350);
+  }
+}
+
+function persistProgress() {
+  try { localStorage.setItem('learnsql-v1', JSON.stringify(progress)); } catch { /* quota */ }
+}
+
+/** پاپ‌آپ انتخاب مسیر (SQL یا SQL Server) — فقط بار اول؛ بعداً با دکمهٔ 🧭 */
+function maybeShowPathPicker() {
+  if (progress.seenPath) return;
+  progress.seenPath = true;
+  persistProgress();
+  openPathPicker();
+}
+
+async function openPathPicker() {
+  const picker = await showPathPicker({ currentTrack: progress.track });
+  if (!picker) return;
+  picker.onPick((track) => {
+    progress.track = track;
+    persistProgress();
+  });
+}
+
+function firstUnlocked() {
+  const solved = (id) => !!progress.solved[id];
+  const worlds = [...new Set(levels.map(l => l.world))];
+  for (const w of worlds) {
+    const ws = levels.filter(l => l.world === w);
+    for (const lv of ws) if (!lv.bonus && !solved(lv.id)) return lv;
+  }
+  return levels[0];
+}
+
+function currentSchemaForHints() {
+  if (!current) return {};
+  try {
+    const h = engine.dbs.get(current.db) || engine.createFresh(current.db, current.preSQL || null);
+    const desc = h.ctx.registry.describe();
+    const map = {};
+    for (const tbl of desc) map[tbl.name] = tbl.columns.map(c => c.name);
+    return map;
+  } catch { return {}; }
+}
+
+/* ---------- هدر ---------- */
+function closeOverlays() {
+  document.body.classList.remove('tree-open', 'viz-open');
+  $('#drawer-backdrop').classList.add('hidden');
+  $('#more-menu')?.classList.add('hidden');
+}
+
+function wireHeader() {
+  // کشوی مراحل (موبایل/تبلت)
+  $('#menu-btn').addEventListener('click', () => {
+    document.body.classList.toggle('tree-open');
+    $('#drawer-backdrop').classList.toggle('hidden', !document.body.classList.contains('tree-open'));
+  });
+  $('#drawer-backdrop').addEventListener('click', closeOverlays);
+
+  // تنظیمات
+  const sheet = $('#settings-sheet');
+  $('#settings-btn').addEventListener('click', () => sheet.classList.remove('hidden'));
+  sheet.querySelector('[data-close]').addEventListener('click', () => sheet.classList.add('hidden'));
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.classList.add('hidden'); });
+
+  // راهنمای ساده (تور)
+  $('#help-btn').addEventListener('click', () => { closeOverlays(); showTour({ onDone: updateHeaderStats }); });
+
+  $('#theme-btn').addEventListener('click', () => {
+    progress.theme = progress.theme === 'dark' ? 'light' : 'dark';
+    persistProgress();
+    applyTheme(progress.theme);
+  });
+  $('#glossary-btn').addEventListener('click', () => { sheet.classList.add('hidden'); showGlossary(glossary); });
+  $('#export-btn').addEventListener('click', () => { downloadText('learnsql-progress.json', exportJSON()); sheet.classList.add('hidden'); });
+  $('#import-btn').addEventListener('click', () => {
+    sheet.classList.add('hidden');
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json';
+    inp.onchange = async () => {
+      try {
+        await importJSON(await inp.files[0].text());
+        renderTreeEl(); updateHeaderStats();
+        toast(t('toast.progressRestored'));
+      } catch (e) { toast(t('toast.invalidFile', { msg: e.message }), 'error'); }
+    };
+    inp.click();
+  });
+  $('#reset-progress-btn').addEventListener('click', async () => {
+    if (await confirmDialog({ title: t('confirm.resetTitle'), text: t('confirm.resetText'), okText: t('confirm.resetOk') })) {
+      resetAll();
+      location.reload();
+    }
+  });
+
+  // انتخاب مسیر یادگیری (SQL یا SQL Server) + رودمپ
+  $('#path-btn').addEventListener('click', () => { closeOverlays(); openPathPicker(); });
+
+  // تغییر زبان
+  const langMenu = $('#lang-menu');
+  langMenu.innerHTML = LANGS.map(l =>
+    `<button class="more-item lang-item" data-lang="${l.code}">${l.flag} ${l.name}${l.code === getLang() ? ' ✔' : ''}</button>`
+  ).join('');
+  $('#lang-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    langMenu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', (e) => {
+    if (!langMenu.classList.contains('hidden') && !langMenu.contains(e.target) && e.target.id !== 'lang-btn') {
+      langMenu.classList.add('hidden');
+    }
+  });
+  langMenu.querySelectorAll('button[data-lang]').forEach(b => {
+    b.addEventListener('click', () => {
+      const code = b.dataset.lang;
+      if (code === getLang()) { langMenu.classList.add('hidden'); return; }
+      progress.lang = code;
+      persistProgress();
+      location.reload();
+    });
+  });
+
+  // دکمهٔ «⋯ بیشتر»
+  const moreMenu = $('#more-menu');
+  $('#btn-more').addEventListener('click', (e) => {
+    e.stopPropagation();
+    moreMenu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', (e) => {
+    if (!moreMenu.classList.contains('hidden') && !moreMenu.contains(e.target) && e.target.id !== 'btn-more') {
+      moreMenu.classList.add('hidden');
+    }
+  });
+
+  // دکمهٔ شناور انیمیشن (موبایل/تبلت)
+  const fab = document.createElement('button');
+  fab.className = 'viz-fab';
+  fab.id = 'viz-fab';
+  fab.innerHTML = t('fab.viz');
+  fab.addEventListener('click', () => {
+    document.body.classList.add('viz-open');
+    $('#drawer-backdrop').classList.remove('hidden');
+  });
+  document.body.appendChild(fab);
+  // در نمایش‌های باریک، دکمه انیمیشن به‌جای شناور بودن روی محتوا، داخل ردیف دکمه‌ها می‌نشیند
+  try {
+    const btnRow = document.querySelector('.editor-buttons');
+    if (btnRow) btnRow.appendChild(fab);
+  } catch { /* noop */ }
+  $('#engine-toggle').addEventListener('change', async (e) => {
+    const mode = e.target.value;
+    progress.enginePref = mode;
+    persistProgress();
+    if (mode === 'server') {
+      const ok = await serverEngine.ping();
+      if (!ok) {
+        toast(t('toast.serverDown'), 'banner');
+        e.target.value = 'wasm';
+        progress.enginePref = 'wasm';
+        return;
+      }
+      toast(t('toast.connected'));
+    } else {
+      toast(t('toast.wasmMode'));
+    }
+  });
+  $('#engine-toggle').value = progress.enginePref || 'wasm';
+}
+
+function applyTheme(themeName) {
+  document.documentElement.dataset.theme = themeName;
+}
+
+function updateHeaderStats() {
+  $('#xp-chip').innerHTML = t('hud.xp', { xp: progress.xp, level: userLevel(), inLevel: xpInLevel() });
+  const s = progress.streak;
+  $('#streak-chip').textContent = t('hud.streak', { n: s.count || 0 });
+}
+
+/* ---------- درخت ---------- */
+function renderTreeEl() {
+  renderTree($('#level-tree'), {
+    levels,
+    currentId: current?.id,
+    onSelect: (lv) => selectLevel(lv),
+    onWorldPractice: downloadWorldPractice,
+    unlockedAll: new URLSearchParams(location.search).has('unlock'),
+  });
+}
+
+/* ---------- انتخاب مرحله ---------- */
+function selectLevel(level) {
+  current = level;
+  hintIdx = 0;
+  closeOverlays();
+  $('#level-dialog').classList.remove('hidden');
+  showLevelIntro($('#level-dialog'), level, { onStart: () => { $('#level-dialog').classList.add('hidden'); editor.focus(); }, schemaNotes: schemaNotes[level.db] || null });
+  editor.setValue(level.starterSQL || '');
+  editor.refresh();
+  resetTabs();
+  buildAltSolutionsTab(level);
+  resetDb(true);
+  renderTreeEl();
+  updateHeaderStats();
+  renderVisualization($('#viz-panel'), level, engine, level.starterSQL || '', { notes: schemaNotes[level.db] || null });
+  location.hash = level.id;
+  $('#level-tabs').querySelector('[data-tab="result"]').click();
+}
+
+function resetDb(silent = false) {
+  if (!current) return;
+  const h = engine.createFresh(current.db, current.preSQL || null);
+  engine.dbs.set(current.db, h);
+  engine.currentDb = current.db;
+  setSchemaFormatter(columnTypes());
+  if (!silent) toast(t('toast.dbReset', { db: current.db }));
+  renderVisualization($('#viz-panel'), current, engine, editor.getValue(), { notes: schemaNotes[current.db] || null });
+}
+
+function columnTypes() {
+  try {
+    const h = engine.dbs.get(current.db);
+    const desc = h.ctx.registry.describe();
+    const map = {};
+    for (const tbl of desc) for (const c of tbl.columns) map[c.name.toLowerCase()] = c.type;
+    return map;
+  } catch { return null; }
+}
+
+/* ---------- اجرا و ثبت ---------- */
+async function runSQL() {
+  const text = editor.getValue();
+  if (!text.trim()) { toast(t('toast.emptyRun'), 'error'); return; }
+  resetTabs();
+  const db = current ? current.db : engine.currentDb || 'certdb';
+  let result;
+  if (progress.enginePref === 'server') {
+    result = await serverEngine.execute(text, { db });
+    if (result.error && result.error.unreachable) {
+      toast(t('toast.serverFallback'), 'banner');
+      result = engine.execute(text, { db });
+    }
+  } else {
+    result = engine.execute(text, { db });
+  }
+  renderRunResult(result);
+  renderVisualization($('#viz-panel'), current, engine, text, { notes: schemaNotes[current.db] || null });
+  renderTreeEl();
+}
+
+function renderRunResult(result) {
+  if (result.statements && result.statements.length) {
+    renderTranslation($('#tab-translation'), result.statements);
+  }
+  if (result.banners.length) {
+    const b = $('#tab-messages');
+    for (const x of result.banners) b.appendChild(msgEl('banner', x.text));
+  }
+  for (const m of result.messages) $('#tab-messages').appendChild(msgEl(m.type, m.text));
+  if (result.resultSets.length) {
+    renderGrid($('#tab-result'), lastSet(result), { title: result.resultSets.length > 1 ? t('result.multi', { n: result.resultSets.length }) : '' });
+  } else if (!result.error) {
+    renderGrid($('#tab-result'), { columns: null, rows: [] }, {});
+  }
+  if (result.error) {
+    $('#tab-messages').appendChild(msgEl('error', `${result.error.title}: ${result.error.why} ${result.error.fix}`));
+  }
+  $('#level-tabs').querySelector('[data-tab="result"]').click();
+}
+
+function lastSet(result) {
+  return result.resultSets[result.resultSets.length - 1];
+}
+
+function msgEl(type, text) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + type;
+  el.textContent = text;
+  return el;
+}
+
+function renderTranslation(container, statements) {
+  container.innerHTML = '';
+  const note = document.createElement('div');
+  note.className = 'msg info';
+  note.textContent = t('bg.note');
+  container.appendChild(note);
+  if (!statements.length) { container.innerHTML += `<div class="grid-empty">${t('bg.nothing')}</div>`; return; }
+  for (const st of statements) {
+    const box = document.createElement('div');
+    box.className = 'tr-box';
+    box.innerHTML = `
+      <div class="tr-title">${st.kind === 'sqlite' ? t('bg.executed') : t('bg.meta', { kind: st.kind })}</div>
+      <pre dir="ltr">${escapeHtml(st.translated || st.original)}</pre>
+      ${st.notes && st.notes.length ? st.notes.map(n => `<div class="tr-note">${n.text}</div>`).join('') : ''}`;
+    container.appendChild(box);
+  }
+}
+
+async function submitAnswer() {
+  if (!current) return;
+  const text = editor.getValue();
+  if (!text.trim()) { toast(t('toast.emptySubmit'), 'error'); return; }
+  resetTabs();
+  if (progress.enginePref === 'server') {
+    const ok = await confirmDialog({
+      title: t('confirm.serverTitle'),
+      text: t('confirm.serverText'),
+    });
+    if (!ok) return;
+  }
+  const v = validateLevel(current, engine, text);
+  renderComparison(v);
+  for (const m of v.messages) $('#tab-messages').appendChild(msgEl(m.type, m.text));
+  if (v.stage === 'dialect' || v.stage === 'rules') $('#level-tabs').querySelector('[data-tab="messages"]').click();
+  else $('#level-tabs').querySelector('[data-tab="compare"]').click();
+
+  if (v.pass) {
+    const sol = progress.solved[current.id];
+    const stars = computeStars();
+    const wasFirst = !sol;
+    recordSolved(current.id, { stars, usedSolution: usedSolutionFlag, hintsUsed: hintIdx, firstTry: wasFirst });
+    usedSolutionFlag = false;
+    toast(pickPassToast(stars), 'success');
+    renderTreeEl(); updateHeaderStats();
+    // پایان world؟
+    const wt = worldTitle(current.world);
+    if (worldComplete(levels, current.world) && !sessionShownWorlds.has(current.world)) {
+      sessionShownWorlds.add(current.world);
+      setTimeout(() => showWorldComplete(wt), 400);
+    }
+  } else {
+    toast(t('toast.notPassed'), 'error');
+  }
+  renderTreeEl();
+}
+
+let usedSolutionFlag = false;
+const sessionShownWorlds = new Set();
+
+function computeStars() {
+  const s = progress.solved[current.id];
+  let stars = 3;
+  if (hintIdx > 0) stars--;
+  if (usedSolutionFlag) stars--;
+  const attemptsBefore = s ? s.attempts : 0;
+  if (attemptsBefore > 0 || hintIdx > 0) stars = Math.min(stars, 2);
+  if (usedSolutionFlag) stars = Math.min(stars, 1);
+  return Math.max(1, stars);
+}
+
+function pickPassToast(stars) {
+  if (stars === 3) return t('toast.stars3');
+  if (stars === 2) return t('toast.stars2');
+  return t('toast.pass');
+}
+
+function renderComparison(v) {
+  const c = $('#tab-compare');
+  c.innerHTML = '';
+  if (v.diff && v.diff.reason) c.appendChild(Object.assign(document.createElement('div'), { className: 'diff-reason', textContent: v.diff.reason }));
+  renderDiff(c, v.diff, v.userResult?.columns, v.expected?.columns);
+  if (v.userResult && v.pass) {
+    renderGrid(c, v.userResult, { title: t('grid.yourPass') });
+  }
+}
+
+/* ---------- دکمه‌های کمکی ---------- */
+function wireButtons() {
+  $('#btn-run').addEventListener('click', runSQL);
+  $('#btn-submit').addEventListener('click', submitAnswer);
+  $('#btn-hint').addEventListener('click', () => {
+    if (!current || !current.hints || hintIdx >= current.hints.length) { toast(t('toast.noHints'), 'info'); return; }
+    const h = $('#hint-area');
+    const el = document.createElement('div');
+    el.className = 'hint-item';
+    el.textContent = t('hint.n', { n: hintIdx + 1, text: current.hints[hintIdx] });
+    h.appendChild(el);
+    hintIdx++;
+    h.classList.remove('hidden');
+  });
+  $('#btn-solution').addEventListener('click', async () => {
+    if (!current) return;
+    const ok = await confirmDialog({
+      title: t('confirm.solutionTitle'),
+      text: t('confirm.solutionText'),
+      okText: t('confirm.solutionOk'),
+    });
+    if (!ok) return;
+    usedSolutionFlag = true;
+    editor.setValue(current.solution);
+    const h = $('#hint-area');
+    h.innerHTML = `<div class="hint-item solution">${t('hint.solution')}</div>`;
+    h.classList.remove('hidden');
+  });
+  $('#btn-reset').addEventListener('click', () => resetDb(false));
+  $('#btn-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(editor.getValue());
+      toast(t('toast.copied'));
+    } catch { toast(t('toast.copyFail'), 'error'); }
+  });
+  $('#btn-download').addEventListener('click', () => {
+    downloadText(`practice-${current?.id || 'query'}.sql`, editor.getValue());
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.shiftKey) { e.preventDefault(); submitAnswer(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runSQL(); }
+  });
+  // تب‌ها
+  const tabs = $('#level-tabs');
+  tabs.querySelectorAll('button[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.querySelectorAll('button[data-tab]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      $('#tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+function downloadWorldPractice(worldId, worldLevels) {
+  const parts = [`-- practice.sql — World ${worldId}: ${worldTitle(worldId)}`,
+    t('dl.runNote') + '\n'];
+  for (const lv of worldLevels) {
+    parts.push(`-- ===========================================================`);
+    parts.push(`-- [${lv.id}] ${lv.title}`);
+    parts.push(t('dl.goal', { task: lv.task }));
+    if (lv.preSQL) {
+      parts.push(t('dl.prep'));
+      parts.push(lv.preSQL);
+    }
+    parts.push(t('dl.solution'));
+    parts.push(lv.solution);
+    parts.push('');
+  }
+  downloadText(`practice-${worldId}.sql`, parts.join('\n'));
+  toast(t('toast.practiceDl'));
+}
+
+function downloadText(name, text) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function resetTabs() {
+  $('#tab-result').innerHTML = '';
+  $('#tab-messages').innerHTML = '';
+  $('#tab-translation').innerHTML = '';
+  $('#tab-compare').innerHTML = '';
+  $('#hint-area').classList.add('hidden');
+  $('#hint-area').innerHTML = '';
+}
+
+/** تب «سه راه‌حل» برای مراحلی که altSolutions دارند (مثل مرحلهٔ اجباری زیرکوئری) */
+function buildAltSolutionsTab(level) {
+  const tabs = $('#level-tabs');
+  const old = tabs.querySelector('[data-tab="altsolutions"]');
+  if (old) old.remove();
+  const paneOld = document.getElementById('tab-altsolutions');
+  if (paneOld) paneOld.remove();
+  if (!level.altSolutions || !level.altSolutions.length) return;
+  const btn = document.createElement('button');
+  btn.dataset.tab = 'altsolutions';
+  btn.textContent = t('alts.tab');
+  tabs.appendChild(btn);
+  const pane = document.createElement('div');
+  pane.id = 'tab-altsolutions';
+  pane.className = 'tab-pane';
+  pane.innerHTML = `<div class="alts-note">${t('alts.note')}</div>`;
+  for (const alt of level.altSolutions) {
+    const box = document.createElement('div');
+    box.className = 'tr-box';
+    box.innerHTML = `
+      <div class="tr-title">${alt.title}</div>
+      <pre dir="ltr">${escapeHtml(alt.sql)}</pre>
+      ${alt.explain ? `<div class="tr-note">${alt.explain}</div>` : ''}
+      <button class="btn-mini alts-run">${t('alts.run')}</button>`;
+    box.querySelector('.alts-run').addEventListener('click', () => {
+      editor.setValue(alt.sql);
+      runSQL();
+    });
+    pane.appendChild(box);
+  }
+  document.querySelector('.tab-panes').appendChild(pane);
+  btn.addEventListener('click', () => {
+    tabs.querySelectorAll('button[data-tab]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    pane.classList.add('active');
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  const lv = levels.find(l => l.id === id);
+  if (lv && lv.id !== current?.id) selectLevel(lv);
+});
+
+boot().catch(e => {
+  const loading = $('#loading');
+  loading.innerHTML = `<div class="loading-text error">${t('boot.error', { msg: String(e.message || e) })}</div>`;
+  console.error(e);
+});

@@ -1,0 +1,657 @@
+{
+  "world": "W9",
+  "title": "12 ejercicios de trampas de examen",
+  "levels": [
+    {
+      "id": "w9-01",
+      "world": "W9",
+      "title": "Trampa 1: orden de ejecución de las cláusulas",
+      "syllabusTags": [
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "TOP",
+        "WHERE"
+      ],
+      "difficulty": 3,
+      "story": "Orden de ejecución: FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. En el panel visual que está aquí mismo, anima el orden y construye la consulta combinada completa.",
+      "task": "De Person, reúne a las personas de 25 años para arriba (WHERE) en grupos por ciudad (GROUP BY), quédate solo con los grupos con al menos 1 persona (HAVING), devuelve el conteo llamado Cnt, ordena descendente por Cnt y toma solo las 2 primeras filas con TOP.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- TOP + las columnas\nFROM Person\n-- WHERE, GROUP BY, HAVING, ORDER BY\n",
+      "hints": [
+        "El texto de la consulta va en este orden: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY (TOP dentro del SELECT).",
+        "HAVING COUNT(*) >= 1 para los grupos que no están vacíos.",
+        "SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person WHERE Age >= 25 GROUP BY City HAVING COUNT(*) >= 1 ORDER BY Cnt DESC"
+      ],
+      "solution": "SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person WHERE Age >= 25 GROUP BY City HAVING COUNT(*) >= 1 ORDER BY Cnt DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING",
+          "ORDER BY",
+          "TOP"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "¿Por qué TOP va al final? Porque corta después de ordenar. ¿Por qué el alias funciona en ORDER BY y no en WHERE? Porque ORDER BY se ejecuta después de SELECT.",
+      "trap": "Escribe Cnt en WHERE y te da error; escribe HAVING antes de GROUP BY y te da un error de sintaxis.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 1 — SQL no se ejecuta en el orden en que se escribe",
+          "d": "El orden de escritura: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY; pero el orden de 'ejecución': FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP (¡el corte es lo último de todo!). Esto explica por qué el alias no está en WHERE y por qué TOP no va primero en la línea.",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP"
+        }
+      ],
+      "steps": [
+        "Escribe todas las cláusulas en el orden correcto: SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person",
+        "WHERE Age >= 25",
+        "GROUP BY City",
+        "HAVING COUNT(*) >= 1",
+        "ORDER BY Cnt DESC; — aquí el alias es libre, porque ORDER BY se ejecuta después de SELECT.",
+        "Ejecútalo, solo deben venir las 2 primeras filas de la lista, y entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-02",
+      "world": "W9",
+      "title": "Trampa 2: los alias no se permiten en WHERE",
+      "syllabusTags": [
+        "AS",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Esta consulta da error: SELECT FullName AS Name FROM Person WHERE Name LIKE 'A%' — porque WHERE se ejecuta antes de SELECT y el alias todavía no se ha construido.",
+      "task": "Consigue el mismo resultado (las personas cuyo nombre empieza con A) y conserva el nombre de la columna de salida Name — solo arregla el WHERE.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName AS Name\nFROM Person\nWHERE Name LIKE 'A%'\n-- ¡Error! ¿Por qué? Arréglalo\n",
+      "hints": [
+        "En WHERE debes referenciar la columna real: FullName",
+        "El alias solo existe después de que SELECT se haya ejecutado.",
+        "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%'"
+      ],
+      "solution": "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "AS Name"
+        ],
+        "mustNotInclude": [
+          "WHERE Name"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "La regla: un alias de columna no se permite en WHERE, ni en GROUP BY, ni en HAVING; sí se permite en ORDER BY, porque ese se ejecuta después de SELECT.",
+      "trap": "El mismo error aparece en el examen de lectura de resultados como la opción 'la ejecución falla'.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 2 — el alias todavía no nace",
+          "d": "WHERE se ejecuta antes de SELECT; así que cuando WHERE lee, los alias que construiste en SELECT todavía 'no han nacido' → te da error. Dos formas correctas: 1) escribe la condición sobre la columna real (FullName), 2) para agregaciones usa HAVING.",
+          "x": "WHERE FullName LIKE 'A%';"
+        }
+      ],
+      "steps": [
+        "Conserva el SELECT con su alias: SELECT FullName AS Name FROM Person",
+        "Escribe la condición sobre la columna real: WHERE FullName LIKE 'A%';",
+        "Ejecútalo; el nombre de la columna de salida debe seguir siendo Name.",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-03",
+      "world": "W9",
+      "title": "Trampa 3: WHERE es para filas, HAVING es para grupos",
+      "syllabusTags": [
+        "WHERE",
+        "HAVING",
+        "GROUP BY"
+      ],
+      "difficulty": 3,
+      "story": "Queremos los países con más de un cliente; pero al conteo solo deben entrar los clientes cuya City no está vacía. Dos filtros necesitan dos sitios distintos.",
+      "task": "De Customers, con el filtro de filas City IS NOT NULL (WHERE), la agrupación por Country y el filtro de grupo COUNT(*) >= 2 (HAVING), devuelve el conteo de clientes de cada país (columna Cnt).",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, COUNT(*) AS Cnt\nFROM Customers\nGROUP BY Country\n-- pon WHERE y HAVING en su sitio correcto\n",
+      "hints": [
+        "WHERE va antes de GROUP BY y trabaja sobre filas.",
+        "HAVING va después de GROUP BY y trabaja sobre grupos.",
+        "SELECT Country, COUNT(*) AS Cnt FROM Customers WHERE City IS NOT NULL GROUP BY Country HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT Country, COUNT(*) AS Cnt FROM Customers WHERE City IS NOT NULL GROUP BY Country HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Escribe City IS NOT NULL en HAVING y te da error (no es una columna de agrupación ni una agregación). Escribe COUNT(*) >= 2 en WHERE y te da el error de agregación.",
+      "trap": "Una regla que vale la pena memorizar: una condición que tiene sentido 'antes de sumar' → WHERE; una condición que tiene sentido 'después de sumar' → HAVING.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 3 — WHERE entiende filas, HAVING entiende grupos",
+          "d": "WHERE se ejecuta para 'cada fila' y no entiende agregaciones; HAVING se ejecuta después de agrupar y solo entiende condiciones de agregación. Si escribes una condición de fila en HAVING igual responde bien, pero lento; si escribes una condición de agregación en WHERE te da error. Conoce la casa correcta de cada condición.",
+          "x": "WHERE City IS NOT NULL ... HAVING COUNT(*) >= 2"
+        }
+      ],
+      "steps": [
+        "Condición de fila en WHERE: WHERE City IS NOT NULL",
+        "Agrupación: GROUP BY Country",
+        "Condición de grupo en HAVING: HAVING COUNT(*) >= 2",
+        "SELECT: SELECT Country, COUNT(*) AS Cnt FROM Customers",
+        "Ejecútalo y entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-04",
+      "world": "W9",
+      "title": "Trampa 4: DELETE vs TRUNCATE vs DROP",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DELETE",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "La tabla WLog con IDENTITY(1,1) ya está llena. Tenemos tres herramientas de borrado, y cada una tiene una consecuencia distinta para los datos, la estructura y el contador automático.",
+      "task": "Vacía las filas de WLog con TRUNCATE, luego inserta una fila (solo Msg='after') y haz SELECT a la tabla; el ID nuevo debe ser 1.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('a1'), ('a2');",
+      "starterSQL": "-- Vacíala con TRUNCATE; luego INSERT y SELECT\n",
+      "hints": [
+        "TRUNCATE TABLE WLog — reinicia el contador del IDENTITY.",
+        "DELETE FROM WLog borra los datos pero el contador sigue avanzando.",
+        "DROP TABLE WLog elimina la tabla para siempre — ¡aquí no hace falta!"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "DELETE: fila por fila, lleva WHERE, el contador continúa. TRUNCATE: todas las filas, sin WHERE, el contador se reinicia, y es más rápido. DROP: la tabla entera y su estructura desaparecen.",
+      "trap": "TRUNCATE sobre una tabla referenciada por una FK da error; DELETE sobre la tabla padre también da error cuando hay hijos.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 4 — tres formas de borrar, tres comportamientos",
+          "d": "DELETE va fila por fila con WHERE, y el contador del IDENTITY sigue avanzando; TRUNCATE vacía rápido todas las filas y devuelve el contador a 1; DROP quita la tabla entera con su estructura. La pregunta 'vacíala, pero conserva la tabla y empieza los IDs desde el principio' = TRUNCATE.",
+          "x": "DELETE → WHERE + el ID continúa | TRUNCATE → todo + reinicio del ID | DROP → la tabla misma"
+        }
+      ],
+      "steps": [
+        "Vacíala con TRUNCATE TABLE WLog;",
+        "Inserta: INSERT INTO WLog (Msg) VALUES ('after');",
+        "Comprueba con SELECT * FROM WLog que ID = 1.",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-05",
+      "world": "W9",
+      "title": "Trampa 5: las tres formas de COUNT en acción",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "La tabla Orders en shopdb: 11 pedidos, uno no tiene ShipCity (el pedido de invitado), y varios empleados registraron los pedidos.",
+      "task": "De Orders, una fila con tres columnas: el número total de pedidos llamado AllOrders, el número de filas que tienen ciudad de envío llamado NamedCities, y el número de empleados distintos que registraron llamado DistinctEmployees.",
+      "db": "shopdb",
+      "starterSQL": "SELECT -- las tres formas de COUNT\nFROM Orders\n",
+      "hints": [
+        "COUNT(*) todas las filas; COUNT(ShipCity) solo las que no son NULL.",
+        "COUNT(DISTINCT EmployeeID) los valores distintos que no son NULL.",
+        "SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees FROM Orders"
+      ],
+      "solution": "SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "11, 10, 6 — si viste 9 o 7 como respuesta, has confundido COUNT con COUNT(*) o has tirado el DISTINCT.",
+      "trap": "En las preguntas de lectura de resultados del examen, asegúrate de quitar la fila NULL del COUNT(col).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 5 — ¿qué COUNT?",
+          "d": "COUNT(*) todas las filas; COUNT(columna) solo las filas donde esa columna no es NULL; COUNT(DISTINCT columna) los valores únicos. Tres números, tres significados — lee la pregunta con precisión: ¿cuál es 'todo', 'tiene un valor', 'distinto'?",
+          "x": "COUNT(*) / COUNT(ShipCity) / COUNT(DISTINCT EmployeeID)"
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees",
+        "FROM Orders; — una fila con tres columnas.",
+        "Ejecútalo e interpreta la diferencia entre los tres números.",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-06",
+      "world": "W9",
+      "title": "Trampa 6: AVG(int) + CAST",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 2,
+      "story": "La cantidad media de artículos pedidos en OrderDetails es un número decimal; pero el AVG sin procesar sobre int lo convierte en un int.",
+      "task": "De OrderDetails devuelve dos columnas: la media sin procesar de Quantity llamada RawAvg, y la media exacta con CAST a DECIMAL(10,2) llamada ExactAvg.",
+      "db": "shopdb",
+      "starterSQL": "SELECT -- el AVG sin y con CAST\nFROM OrderDetails\n",
+      "hints": [
+        "RawAvg = AVG(Quantity); ¡la salida sale int!",
+        "ExactAvg = CAST(AVG(Quantity) AS DECIMAL(10,2))",
+        "La media real es 10.22; sin procesar se queda en 10."
+      ],
+      "solution": "SELECT AVG(Quantity) AS RawAvg, CAST(AVG(Quantity) AS DECIMAL(10,2)) AS ExactAvg FROM OrderDetails;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST",
+          "AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int)=SUM/COUNT, o sea, división entera; para decimales debes hacer CAST a un tipo decimal antes o después del AVG. En columnas decimales esta trampa no existe.",
+      "trap": "El redondeo es hacia cero: 10.22→10 y 34.5→34.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 6 — la media de número entero",
+          "d": "AVG sobre una columna int da un resultado int y corta los decimales. El arreglo: antes del AVG, haz CAST del número a DECIMAL para que ocurra la división decimal. CAST(expr AS DECIMAL(10,2)) significa 'convertir a un número con máximo 10 dígitos, 2 de ellos después del punto'.",
+          "x": "AVG(CAST(Quantity AS DECIMAL(10,2))) AS ExactAvg"
+        }
+      ],
+      "steps": [
+        "Media sin procesar: SELECT AVG(Quantity) AS RawAvg,",
+        "Media exacta: AVG(CAST(Quantity AS DECIMAL(10,2))) AS ExactAvg",
+        "FROM OrderDetails;",
+        "Ejecútalo; compara los dos números — ¡uno no tiene decimales!",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-07",
+      "world": "W9",
+      "title": "Trampa 7: BETWEEN incluye los dos extremos",
+      "syllabusTags": [
+        "BETWEEN"
+      ],
+      "difficulty": 2,
+      "story": "En cuanto los límites aparecen en el resultado, la trampa queda desactivada: tres personas están justo en los límites 30 y 37.",
+      "task": "Devuelve a las personas cuya edad está en el rango cerrado [30, 37] (BETWEEN), ordenadas por Age ascendente para que se vean los límites.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- el rango que incluye los límites\nORDER BY Age\n",
+      "hints": [
+        "BETWEEN 30 AND 37 significa Age >= 30 AND Age <= 37.",
+        "Las filas del 30 y del 37 deben estar en la salida.",
+        "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "En preguntas de lectura de resultados, si una opción no tiene las filas de los límites, esa opción es la incorrecta. Para un rango abierto (sin límites) usa > y <.",
+      "trap": "Las fechas se comportan igual: BETWEEN '2024-01-01' AND '2024-12-31' pierde la última fila del 31 de diciembre cuando lleva hora.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 7 — BETWEEN agarra los dos extremos",
+          "d": "BETWEEN 30 AND 37 significa que 30 y 37 también quedan dentro (un rango cerrado). Si la pregunta dice 'entre 30 y 37', normalmente significa exactamente esto; si dice 'mayor que 30' (sin igual), BETWEEN agarraría también el límite y saldría mal. Antes de escribir BETWEEN, revisa el enunciado: 'desde/hasta/incluido' → BETWEEN, un simple 'mayor que' → >.",
+          "x": "WHERE Age BETWEEN 30 AND 37 ORDER BY Age ASC"
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37",
+        "Ordena para ver los límites: ORDER BY Age ASC;",
+        "Ejecútalo; la fila menor y la mayor deben ser exactamente 30 y 37.",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-08",
+      "world": "W9",
+      "title": "Trampa 8: NULL no se compara con =",
+      "syllabusTags": [
+        "IS NULL"
+      ],
+      "difficulty": 2,
+      "story": "La consulta WHERE City = NULL no devuelve ninguna fila — no porque no haya datos, sino porque comparar con = contra NULL da UNKNOWN.",
+      "task": "Devuelve a las personas sin ciudad; tu respuesta no debe escribir City = NULL.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE City = NULL\n-- esto no devuelve nada; arréglalo\n",
+      "hints": [
+        "La sintaxis correcta: IS NULL",
+        "Para lo contrario: IS NOT NULL",
+        "SELECT FullName FROM Person WHERE City IS NULL"
+      ],
+      "solution": "SELECT FullName FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Las comparaciones con NULL siempre dan UNKNOWN, y WHERE solo deja pasar TRUE. Para sustituir en la salida también se usa ISNULL — no la comparación.",
+      "trap": "En un JOIN, las filas NULL tampoco emparejan nunca con =; por eso el anti-join LEFT JOIN + IS NULL es más seguro que NOT IN.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 8 — a NULL no se le encuentra con =",
+          "d": "WHERE City = NULL siempre da una salida vacía, porque comparar contra NULL responde Unknown y WHERE solo quiere True. Las herramientas correctas: IS NULL y IS NOT NULL. En la respuesta del examen, IS NULL da la nota completa; ¡= NULL significa cero!",
+          "x": "WHERE City IS NULL"
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT * FROM Person WHERE City IS NULL;",
+        "Ejecútalo; deberían venir los que no tienen ciudad.",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-09",
+      "world": "W9",
+      "title": "Trampa 9: NOT IN con un NULL en la subconsulta",
+      "syllabusTags": [
+        "NOT IN",
+        "SUBQUERY",
+        "NOT EXISTS"
+      ],
+      "difficulty": 3,
+      "story": "Tomamos a las personas sin certificados usando NOT IN — aquí la columna PersonID en Certificate no tiene ningún NULL, así que funciona; pero si aunque sea un NULL entra en la lista, todo el resultado se queda vacío. El camino seguro: NOT EXISTS.",
+      "task": "Devuelve a las personas sin ningún certificado usando NOT IN (subconsulta: SELECT PersonID FROM Certificate).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- NOT IN con una subconsulta\n",
+      "hints": [
+        "WHERE PersonID NOT IN (SELECT PersonID FROM Certificate)",
+        "En la pestaña 'Soluciones', mira el equivalente seguro con NOT EXISTS.",
+        "Si la subconsulta devuelve aunque sea un NULL, NOT IN no da ninguna fila."
+      ],
+      "solution": "SELECT FullName FROM Person WHERE PersonID NOT IN (SELECT PersonID FROM Certificate);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "NOT IN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "¿Por qué NOT IN devuelve vacío? Porque x NOT IN (1, 2, NULL) significa x<>1 AND x<>2 AND x<>NULL, y la última comparación sale UNKNOWN. NOT EXISTS no tiene ese problema.",
+      "trap": "Si la columna de la subconsulta admite NULL, escribe siempre NOT EXISTS; en el examen esta es la opción de 'mejor respuesta'.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 9 — NOT IN y el NULL misterioso",
+          "d": "Si la lista de NOT IN guarda aunque sea un NULL, ¡no vuelve 'ninguna fila en absoluto'! Porque x NOT IN (una lista con NULL) responde Unknown para cada valor. Los datos de Certificate en las filas sin puntuación... cuidado: aquí la subconsulta es PersonID, que no tiene NULL, pero SQL Server vacía todo el resultado cuando la lista tiene un NULL. Rutas seguras: NOT EXISTS o LEFT JOIN + IS NULL.",
+          "x": "WHERE PersonID NOT IN (SELECT PersonID FROM Certificate)"
+        },
+        {
+          "t": "Tres formas de escribir 'los que no tienen'",
+          "d": "1) NOT IN, cuando estás seguro de que la lista no tiene NULL; 2) NOT EXISTS — siempre seguro; 3) LEFT JOIN + IS NULL — seguro y muy usado. En el examen, si el enunciado exige NOT IN, primero asegúrate de que la columna de la subconsulta no puede ser NULL.",
+          "x": "NOT EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID)"
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT * FROM Person p WHERE p.PersonID NOT IN (SELECT PersonID FROM Certificate);",
+        "Ejecútalo; deberían venir las personas sin certificados.",
+        "Prueba también lo mismo con NOT EXISTS en el sandbox, para ver la diferencia.",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-10",
+      "world": "W9",
+      "title": "Trampa 10: las reglas de UNION",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 2,
+      "story": "La consulta de abajo da error, porque los dos SELECT no tienen un número de columnas igual: SELECT City, Country FROM Customers UNION SELECT ShipCity FROM Orders.",
+      "task": "Arregla la combinación para que ambos lados tengan una columna (solo City / ShipCity) y el resultado quede ordenado con ORDER BY City.",
+      "db": "shopdb",
+      "starterSQL": "SELECT City, Country FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- Error: ¡el número de columnas! Arréglalo\n",
+      "hints": [
+        "Los dos SELECT deben tener el mismo número de columnas y un orden de tipos compatible.",
+        "Quita la segunda columna del primer lado.",
+        "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "Las tres reglas de UNION: número de columnas igual, orden de tipos compatible, ORDER BY solo una vez al final de toda la combinación. El nombre de la columna de salida viene del primer SELECT.",
+      "trap": "En un UNION con ORDER BY, el nombre para ordenar debe referirse a las columnas de la salida, no a las columnas de las tablas de abajo.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 10 — las reglas estrictas de UNION",
+          "d": "Tres reglas: 1) los dos SELECT deben tener un número de columnas igual; 2) los tipos de las columnas correspondientes deben ser compatibles; 3) ORDER BY solo una vez, al final de toda la combinación, sobre el nombre de la columna del primer SELECT. Si los números de columnas difieren, SQL da un error — no una respuesta incorrecta.",
+          "x": "SELECT City FROM ... UNION SELECT ShipCity FROM ... ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "Construye dos SELECT de una sola columna: SELECT City FROM Customers y SELECT ShipCity FROM Orders",
+        "Combina con UNION y al final: ORDER BY City;",
+        "Ejecútalo y entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-11",
+      "world": "W9",
+      "title": "Trampa 11: la condición del OUTER JOIN — ¿ON o WHERE?",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "WHERE"
+      ],
+      "difficulty": 4,
+      "story": "Todos los clientes + los pedidos desde 2025 en adelante. Si pones la condición del pedido en WHERE, los clientes sin pedido de 2025 se caen de la salida; porque WHERE se ejecuta después del JOIN, sobre las filas que ya quedaron con NULL.",
+      "task": "Devuelve todos los clientes con LEFT JOIN; pon la condición de fecha del pedido (o.OrderDate >= '2025-01-01') en ON, no en WHERE. Columnas: CompanyName y OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- coloca la condición de fecha, para que los clientes sin pedido de 2025 también se queden\n",
+      "hints": [
+        "ON c.CustomerID = o.CustomerID AND o.OrderDate >= '2025-01-01'",
+        "Con la condición en WHERE, las filas que quedaron con NULL se caen de la salida y el LEFT JOIN se vuelve INNER en la práctica.",
+        "Para un filtro de filas sobre la tabla de la izquierda, WHERE va perfecto."
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID AND o.OrderDate >= '2025-01-01' ORDER BY c.CompanyName, o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "ON"
+        ],
+        "mustNotInclude": [
+          "WHERE o.OrderDate"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "La regla: la condición sobre la 'tabla de la derecha del OUTER JOIN' va en ON, así los que no emparejaron se quedan con NULLs; la condición de la tabla de la izquierda va en WHERE. WHERE se ejecuta después del JOIN y mata los NULL.",
+      "trap": "Esta trampa también aparece en el examen de lectura de resultados: ¡WHERE + LEFT JOIN = INNER JOIN!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 11 — condición de la tabla derecha: ¿ON o WHERE?",
+          "d": "En un LEFT JOIN, si pones la condición de la tabla de la derecha en WHERE, las filas sin pareja (cuyas columnas derechas son NULL) no pasan WHERE y se caen → ¡en la práctica se vuelve un INNER JOIN! Regla de examen: condición sobre la tabla derecha → ON; condición sobre la tabla izquierda → WHERE va bien.",
+          "x": "LEFT JOIN Orders o ON o.CustomerID = c.CustomerID AND o.OrderDate >= '2025-01-01'"
+        },
+        {
+          "t": "¿Por qué ON es lo correcto aquí?",
+          "d": "ON solo decide el 'emparejamiento': los pedidos viejos no emparejan, pero el cliente en sí se queda con columnas NULL. WHERE después quita las 'filas finales' — y se lleva consigo al cliente que no tiene pedido nuevo."
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "LEFT JOIN Orders o ON o.CustomerID = c.CustomerID AND o.OrderDate >= '2025-01-01'",
+        "Ejecútalo; deben venir todos los clientes — sin pedido nuevo, su OrderID es NULL.",
+        "Para practicar: prueba la misma condición en WHERE también, ¡y mira cómo se caen los clientes sin pedidos!",
+        "Entrega tu respuesta."
+      ]
+    },
+    {
+      "id": "w9-12",
+      "world": "W9",
+      "title": "Trampa 12: las reglas de PK y FK",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "FOREIGN KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "La relación departamento-empleado: una PK es única y NOT NULL, y solo hay una por tabla; una FK puede ser NULL, y se permiten varias en una tabla.",
+      "task": "Construye dos tablas: Dept con DeptID como PK y DeptName NOT NULL; y Emp con EmpID como PK, Name NOT NULL, y una DeptID int que admite NULL con una FOREIGN KEY hacia Dept(DeptID).",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Dept\n(\n  DeptID int,\n  DeptName nvarchar(30)\n);\nCREATE TABLE Emp\n(\n  EmpID int,\n  Name nvarchar(30),\n  DeptID int\n-- completa las restricciones\n);\n",
+      "hints": [
+        "PK: DeptID int PRIMARY KEY (es NOT NULL por sí sola).",
+        "FK: DeptID int FOREIGN KEY REFERENCES Dept(DeptID) — sin NOT NULL, así que se queda admitiendo NULL.",
+        "PK compuesta: PRIMARY KEY (a, b) a nivel de tabla; pero solo 'una' PK por tabla."
+      ],
+      "solution": "CREATE TABLE Dept (\n  DeptID int PRIMARY KEY,\n  DeptName nvarchar(30) NOT NULL\n);\nCREATE TABLE Emp (\n  EmpID int PRIMARY KEY,\n  Name nvarchar(30) NOT NULL,\n  DeptID int FOREIGN KEY REFERENCES Dept(DeptID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Dept",
+              "columns": [
+                {
+                  "name": "DeptID",
+                  "pk": true
+                },
+                {
+                  "name": "DeptName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Emp",
+              "columns": [
+                {
+                  "name": "EmpID",
+                  "pk": true
+                },
+                {
+                  "name": "Name",
+                  "notNull": true
+                },
+                {
+                  "name": "DeptID",
+                  "references": {
+                    "table": "Dept"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY",
+          "FOREIGN KEY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "PK significa UNIQUE + NOT NULL; solo una PK por tabla (aunque abarque varias columnas). Una FK puede ser NULL (un empleado sin departamento), puede repetirse (varios empleados en un departamento), y una tabla puede tener varias FKs.",
+      "trap": "Insertar un valor de FK que no está en el padre da error; insertar NULL en la FK va bien (mientras no hayas dicho NOT NULL).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trampa 12 — las reglas de PK y FK",
+          "d": "PK: única + NOT NULL automáticamente, solo una por tabla. FK: puede aceptar NULL (significa 'sin departamento') y no debe referenciar un valor que falte en la tabla padre. La FK se define en la tabla 'hija' y REFERENCES la tabla 'padre'. Orden de creación: primero el padre, luego el hijo.",
+          "x": "DeptID int FOREIGN KEY REFERENCES Dept(DeptID)"
+        }
+      ],
+      "steps": [
+        "Tabla padre: CREATE TABLE Dept (DeptID int PRIMARY KEY, DeptName nvarchar(30) NOT NULL);",
+        "Tabla hija: CREATE TABLE Emp (EmpID int PRIMARY KEY, Name nvarchar(30) NOT NULL, DeptID int FOREIGN KEY REFERENCES Dept(DeptID));",
+        "Ejecútalo (las dos juntas) y entrega tu respuesta."
+      ]
+    }
+  ]
+}

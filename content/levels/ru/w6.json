@@ -1,0 +1,374 @@
+{
+  "world": "W6",
+  "title": "JOIN-ы",
+  "levels": [
+    {
+      "id": "w6-01",
+      "world": "W6",
+      "title": "INNER JOIN",
+      "syllabusTags": [
+        "INNER JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "INNER JOIN оставляет только строки, у которых есть совпадение в обеих таблицах. Мы хотим клиентов, которые сделали заказы, с названием компании и ID заказа.",
+      "task": "Из таблицы Customers с псевдонимом c и таблицы Orders с псевдонимом o верни столбцы c.CompanyName и o.OrderID, используя INNER JOIN по ключевым столбцам.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nINNER JOIN Orders o\nON -- совпадающие столбцы\n",
+      "hints": [
+        "Ключи: c.CustomerID = o.CustomerID",
+        "INNER JOIN — это то же самое, что простой JOIN.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INNER JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "INNER JOIN возвращает только совпадения; клиент без заказов и заказ без клиента отбрасываются. Псевдонимы таблиц в JOIN практически обязательны.",
+      "trap": "Не забудь условие ON; JOIN без ON даёт синтаксическую ошибку.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Что значит JOIN?",
+          "d": "Что делает? Ставит строки из двух таблиц рядом по «общему столбцу» — например, каждый заказ с данными его клиента. Его работа — раскрывать нормализованные данные: данные разложены по разным таблицам, а JOIN снова показывает их вместе."
+        },
+        {
+          "t": "INNER JOIN ... ON",
+          "d": "Что делает? Приносит только строки, у которых есть пара в «обеих» таблицах: клиента, у которого есть заказы, и заказ, у которого есть клиент. Как работает? FROM псевдоним первой таблицы INNER JOIN псевдоним второй таблицы ON условие пары — условие ON обычно равенство ключей. Короткие псевдонимы вроде c и o — для читаемости.",
+          "x": "FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Соедини: INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Запусти; клиенты без заказов не должны появиться (INNER!).",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w6-02",
+      "world": "W6",
+      "title": "LEFT JOIN",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "Теперь мы хотим всех клиентов — даже «Bolido Comidas», который ни разу не делал заказ. Непарная левая строка приходит с NULL-столбцами справа.",
+      "task": "Все клиенты вместе с их ID заказов (если есть) — через LEFT JOIN. Имена столбцов: CompanyName и OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- сделай тип JOIN — LEFT\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "LEFT JOIN сохраняет каждую строку левой таблицы (Customers).",
+        "У клиента без заказа o.OrderID становится NULL.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN = LEFT OUTER JOIN. Непарные левые строки приходят один раз с NULL; строки с несколькими совпадениями повторяются по разу на каждое совпадение (двойные заказы одного клиента).",
+      "trap": "Число строк, которое возвращает LEFT JOIN, может быть больше числа строк в левой таблице (из-за нескольких совпадений).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LEFT JOIN",
+          "d": "Что делает? Приносит «все» строки левой таблицы (первой в FROM) плюс всё, что совпало из правой; если у левой строки нет совпадения, правые столбцы становятся NULL. Его работа — вопрос «все X со своими Y (если были)»: все клиенты, даже без заказов.",
+          "x": "FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER или LEFT?",
+          "d": "INNER: только пары; LEFT: всё левое + пары. Если клиент без заказов всё равно должен появиться в выводе — точно LEFT. В выводе NULL в столбцах правой таблицы значит «совпадения не было»."
+        }
+      ],
+      "steps": [
+        "Напиши тот же INNER-запрос, но вместо INNER напиши: LEFT JOIN",
+        "Запусти; в этот раз клиенты без заказов тоже приходят, и их OrderID — NULL.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w6-03",
+      "world": "W6",
+      "title": "RIGHT JOIN",
+      "syllabusTags": [
+        "RIGHT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "В таблице Orders есть «гостевой заказ» без клиента (его CustomerID — NULL). RIGHT JOIN сохраняет каждую строку правой таблицы; этот заказ приходит с NULL-названием компании.",
+      "task": "Верни все заказы с названиями компаний — через RIGHT JOIN от Customers к Orders. Столбцы: CompanyName и OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nRIGHT JOIN Orders o\nON -- ключи\n",
+      "hints": [
+        "В RIGHT JOIN таблица справа от JOIN (здесь Orders) приходит целиком.",
+        "Гостевой заказ приходит с CompanyName=NULL.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "RIGHT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "RIGHT JOIN = RIGHT OUTER JOIN; тот же LEFT JOIN с поменянными ролями. Любой RIGHT JOIN можно написать как эквивалентный LEFT JOIN — просто поменяй две таблицы местами.",
+      "trap": "В ключах ответов LEFT-эквивалент RIGHT обычно тоже засчитывают; но если вопрос явно просит RIGHT JOIN — напиши именно его.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "RIGHT JOIN",
+          "d": "Что делает? Противоположность LEFT: «все» строки правой таблицы + их пары слева; непарная строка получает NULL слева. Его работа — увидеть все X второй таблицы: все заказы с именем клиента. Заметка: любой RIGHT можно написать через LEFT, поменяв две таблицы местами; на практике большинство пишет LEFT.",
+          "x": "FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Соедини: RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Запусти; все заказы должны вернуться (даже если их клиента нет в списке).",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w6-04",
+      "world": "W6",
+      "title": "FULL OUTER JOIN",
+      "syllabusTags": [
+        "FULL OUTER",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "FULL OUTER JOIN сохраняет каждую строку обеих сторон: клиента без заказов слева + гостевой заказ справа. Этот уровень — ровно та комбинация!",
+      "task": "Верни всех клиентов и все заказы через FULL OUTER JOIN; столбцы: CompanyName и OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- дополни тип JOIN: FULL OUTER JOIN\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "FULL OUTER JOIN не различает левое/правое; непарные с обеих сторон приходят с NULL.",
+        "В результате увидишь две «строки-призрака»: Bolido (без заказов) и заказ 11 (без клиента).",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "FULL OUTER JOIN = совпадения + непарные слева + непарные справа. Это эквивалент UNION результатов LEFT JOIN и RIGHT JOIN (с удалёнными дубликатами совпадений).",
+      "trap": "FULL OUTER JOIN — самый редкий вид; если спутаешь его ответ с INNER, потеряешь непарные строки.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FULL OUTER JOIN",
+          "d": "Что делает? Всё с обеих сторон: вся левая таблица + вся правая таблица + пары рядом; любая сторона без пары получает NULL в столбцах другой стороны. Его работа — искать нестыковки: у какого клиента нет заказа и у какого заказа нет клиента.",
+          "x": "FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER / LEFT / RIGHT / FULL одной строкой",
+          "d": "INNER: только пары. LEFT: всё левое. RIGHT: всё правое. FULL: всё с обеих. Экзаменационная привычка: сначала спроси «кто должен появиться даже без пары?», потом выбирай тип JOIN."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Соедини: FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Запусти; и клиенты без заказов, и заказы без клиентов должны прийти с NULL.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w6-05",
+      "world": "W6",
+      "title": "Анти-джойн: LEFT JOIN + IS NULL",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "IS NULL",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Нам нужен список клиентов, которые ещё не сделали ни одного заказа. Знаменитый паттерн анти-джойн: LEFT JOIN + фильтр на NULL.",
+      "task": "Через LEFT JOIN и условие IS NULL верни только CompanyName клиентов, у которых нет записи в Orders.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- продолжи отсюда\n",
+      "hints": [
+        "LEFT JOIN сохраняет каждую строку левой таблицы.",
+        "У непарных строк столбцы правой таблицы становятся NULL.",
+        "В WHERE напиши: o.OrderID IS NULL"
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN + IS NULL — это ровно анти-джойн; он эквивалентен NOT EXISTS, но с NOT IN остерегайся столбца условия, который может быть NULL.",
+      "trap": "Если поставишь условие правой таблицы в ON вместо WHERE, результат меняется: ON o.OrderID IS NULL значит фильтр в момент совпадения, а не после — попробуй!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Паттерн анти-джойн",
+          "d": "Вопрос «у кого их нет?» (клиент без заказов) решается через LEFT JOIN + WHERE IS NULL: LEFT JOIN приносит всех; у тех, кто без заказов, столбцы правой таблицы становятся NULL; значит WHERE o.OrderID IS NULL оставляет ровно их. Его работа — находить «отсутствующих» через JOIN.",
+          "x": "WHERE o.OrderID IS NULL"
+        },
+        {
+          "t": "Почему здесь WHERE — это нормально?",
+          "d": "В ловушке 11 ты увидишь, что условие на «правую таблицу» обычно живёт в ON; но здесь исключение: раз мы хотим саму NULL-ность, условие IS NULL должно идти после JOIN в WHERE, чтобы отфильтровать непарные строки."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT c.CompanyName FROM Customers c",
+        "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
+        "Фильтр: WHERE o.OrderID IS NULL; — только те, кто без заказов.",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w6-06",
+      "world": "W6",
+      "title": "JOIN трёх таблиц",
+      "syllabusTags": [
+        "JOIN",
+        "INNER JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Название компании + ID заказа + название продукта + количество: для этой комбинации нужно пройти от Orders к Customers и от OrderDetails к Products — классическая цепочка из трёх таблиц Northwind.",
+      "task": "Цепочкой JOIN по Orders (o), Customers (c), OrderDetails (od) и Products (p) верни столбцы c.CompanyName, o.OrderID, p.ProductName и od.Quantity; только заказы с 1 по 3.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity\nFROM Orders o\nINNER JOIN Customers c ON o.CustomerID = c.CustomerID\n-- дополни остальные два JOIN\n",
+      "hints": [
+        "Цепочка: o → od через od.OrderID = o.OrderID; od → p через p.ProductID = od.ProductID",
+        "Каждый новый JOIN имеет ту же форму ON.",
+        "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "JOIN-ы выполняются по порядку слева направо: результат каждого JOIN становится левой таблицей следующего. С INNER порядок JOIN не меняет результат, но меняет читаемость.",
+      "trap": "В JOIN трёх таблиц всегда ссылайся на одноимённые столбцы (как UnitPrice, живущий в двух таблицах) с полным псевдонимом, иначе получишь ошибку «ambiguous column» (неоднозначный столбец).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "JOIN трёх и больше таблиц",
+          "d": "Что делает? Каждый INNER JOIN прикрепляет новую таблицу к текущему результату; строится цепочка: заказ → клиент, заказ → детали, детали → продукт. Его работа — собирать полный отчёт из нескольких таблиц. Как: пиши INNER JOIN ... ON ... один за другим; каждый ON должен ссылаться на таблицы, доступные к этому моменту.",
+          "x": "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID"
+        },
+        {
+          "t": "Как писать цепочку",
+          "d": "Начни со «средней» таблицы (здесь Orders) и каждый раз спрашивай: «для следующего столбца какая таблица нужна и каким ключом она соединяется?» — если заблудишься, смотри панель JOIN-анимации."
+        }
+      ],
+      "steps": [
+        "Начало: SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o",
+        "Первый JOIN: INNER JOIN Customers c ON o.CustomerID = c.CustomerID",
+        "Второй JOIN: INNER JOIN OrderDetails od ON od.OrderID = o.OrderID",
+        "Третий JOIN: INNER JOIN Products p ON p.ProductID = od.ProductID",
+        "Фильтр и сортировка: WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w6-07",
+      "world": "W6",
+      "title": "бонус: self-join и псевдонимы",
+      "syllabusTags": [
+        "JOIN",
+        "AS"
+      ],
+      "difficulty": 4,
+      "bonus": true,
+      "story": "Таблица Employees ссылается сама на себя через столбец ManagerID. Чтобы увидеть «имя сотрудника + имя менеджера», нужно JOIN-ить таблицу с самой собой дважды под двумя разными псевдонимами — это называется self-join.",
+      "task": "Используй таблицу Employees дважды: с псевдонимом e для сотрудника и псевдонимом m для менеджера; столбцы вывода: e.FullName с именем Employee и m.FullName с именем Manager. Принеси каждого сотрудника, даже без менеджера (LEFT JOIN).",
+      "db": "shopdb",
+      "starterSQL": "SELECT e.FullName AS Employee, m.FullName AS Manager\nFROM Employees e\n-- JOIN-и вторую таблицу; условие: e.ManagerID = m.EmployeeID\n",
+      "hints": [
+        "Self-join — это JOIN таблицы с самой собой; два разных псевдонима обязательны.",
+        "У некоторых сотрудников менеджер NULL, поэтому используй LEFT JOIN, чтобы пришёл каждый сотрудник.",
+        "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+      ],
+      "solution": "SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID ORDER BY e.EmployeeID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "Без псевдонимов JOIN таблицы с самой собой невозможен, потому что ссылки становятся неоднозначными. Тот же паттерн применим в оргструктурах, древовидных категориях и таблицах родословных.",
+      "trap": "Без LEFT JOIN сотрудники без менеджера (Nancy и Andrew) исчезают из вывода.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Self-join — таблица с самой собой",
+          "d": "Что делает? Открывает «ту же таблицу» дважды в одном запросе — как будто ты поставил две копии рядом. Его работа — связи внутри одной таблицы: сотрудник ← менеджер, где оба живут в таблице Employees. Как работает? Два разных псевдонима обязательны: e для сотрудника, m для менеджера; JOIN по e.ManagerID = m.EmployeeID.",
+          "x": "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+        },
+        {
+          "t": "Почему LEFT?",
+          "d": "Не у всех есть менеджер (большой босс не подчиняется никому!) — с INNER мы бы их потеряли. LEFT приносит каждого сотрудника и ставит Manager в NULL тем, у кого нет менеджера."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e",
+        "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
+        "Запусти; те, у кого нет менеджера, с Manager=NULL тоже должны прийти.",
+        "Отправь свой ответ. (Этот уровень — бонус, дополнительная звёздочка!)"
+      ]
+    }
+  ]
+}

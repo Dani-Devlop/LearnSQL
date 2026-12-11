@@ -1,0 +1,337 @@
+{
+  "world": "W4",
+  "title": "Фильтры",
+  "levels": [
+    {
+      "id": "w4-01",
+      "world": "W4",
+      "title": "LIKE с % _ и [charlist] [^charlist]",
+      "syllabusTags": [
+        "LIKE"
+      ],
+      "difficulty": 2,
+      "story": "Четыре подстановочных знака в SQL Server: % — любое количество символов, _ — ровно один символ, [chars] — один из этих символов, [^chars] — любой, кроме них. В таблице Person есть имена и города, чтобы попробовать каждый шаблон.",
+      "task": "Верни людей, чья фамилия начинается с одной из букв A, M или H — то есть шаблон [AMH]% по столбцу FullName.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- шаблон [AMH]%\n",
+      "hints": [
+        "Вид: WHERE FullName LIKE '[AMH]%'",
+        "Для противоположного используется NOT LIKE '[AMH]%' (попробуй в песочнице).",
+        "% после скобок значит «дальше может быть что угодно»."
+      ],
+      "solution": "SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LIKE",
+          "["
+        ],
+        "mustNotInclude": [
+          "REGEXP",
+          "RLIKE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "LIKE имеет смысл только для строк. Шаблоны: 'T%' начинается с T, '%n' заканчивается на n, '%an%' содержит an, '_la' — l второй символ и a третий. [^AMH]% значит начинается не с A/M/H. Для ASCII-текста LIKE нечувствителен к регистру (коллация по умолчанию).",
+      "trap": "Скобки несут такой смысл только внутри шаблона LIKE; в SQLite их нет, но мы прогоняем шаблон через эквивалентную функцию — и тот же синтаксис работает в настоящем SQL Server.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LIKE",
+          "d": "Что он делает? Сравнивает текст «по шаблону», а не по точному равенству. Его задача — искать часть текста (начинается с данной буквы, содержит данное слово и так далее). Как он работает? WHERE столбец LIKE 'шаблон' — шаблон собирается из специальных символов ниже.",
+          "x": "WHERE FullName LIKE '[AMH]%'"
+        },
+        {
+          "t": "Символы шаблона: % _ [ ] [^]",
+          "d": "% значит любое количество (даже ноль) каких угодно символов. _ значит ровно один какой угодно символ. [AMH] значит ровно одну из этих букв. [^AMH] значит любую букву, кроме этих. Итак, '[AMH]%' значит «первая буква A или M или H, дальше что угодно»."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+        "Запусти — каждое имя должно начинаться с A, M или H.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w4-02",
+      "world": "W4",
+      "title": "IS NULL / IS NOT NULL — и NULL≠0≠''",
+      "syllabusTags": [
+        "IS NULL",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "У двух людей в таблице нет City — их значение NULL, не пустая строка и не ноль. NULL значит «неизвестное значение», и никакое сравнение с = никогда ему не совпадёт.",
+      "task": "Верни людей, чей City — NULL; затем попробуй в песочнице и увидь, что WHERE City = NULL не возвращает ничего!",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- писать City = NULL неправильно; запиши правильно\n",
+      "hints": [
+        "Сравнение с = против NULL всегда даёт UNKNOWN и не возвращает ни одной строки.",
+        "Правильный синтаксис: WHERE City IS NULL",
+        "Для наличия значения: IS NOT NULL"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "NULL не сравнивается с = или <>; сравнение даёт UNKNOWN, а WHERE пропускает только TRUE. NULL≠0≠'' — три совершенно разные вещи: неизвестное, число ноль, пустая строка.",
+      "trap": "Ловушка #8: на экзамене, если вариант ответа говорит WHERE City = NULL, вычёркивай его сразу.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Что значит NULL?",
+          "d": "NULL значит «неизвестное / не предоставленное значение». Это не ноль и не пустая строка '' — ноль это известное число, а NULL значит «мы не знаем». City человека может быть NULL — значит, мы никогда не записали его город."
+        },
+        {
+          "t": "Почему City = NULL не работает?",
+          "d": "Потому что сравнение с NULL даёт «неизвестно», ни истина ни ложь — а WHERE возвращает только строки, которые «истинны». Даже для самой строки с NULL результат неизвестен. Правильный путь: оператор IS.",
+          "x": "WHERE City IS NULL"
+        },
+        {
+          "t": "IS NULL / IS NOT NULL",
+          "d": "Оператор, созданный для проверки пустоты: IS NULL забирает строки без значения, IS NOT NULL — строки со значением. Его задача — находить неполные данные: одно из самых частых условий в реальном мире."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person WHERE City IS NULL;",
+        "Запусти — должны вернуться только люди без города.",
+        "Для практики: попробуй в песочнице и WHERE City = NULL и посмотри, как вывод окажется пустым!",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w4-03",
+      "world": "W4",
+      "title": "BETWEEN / NOT BETWEEN",
+      "syllabusTags": [
+        "BETWEEN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Мы фильтруем диапазон возраста; помни, что BETWEEN включает обе границы и работает и с датами.",
+      "task": "Верни людей, чей Age в диапазоне от 30 до 37 (включая само 30 и само 37).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- диапазон, включающий границы\n",
+      "hints": [
+        "WHERE Age BETWEEN 30 AND 37 — короткая запись для Age >= 30 AND Age <= 37.",
+        "Сортировка с ORDER BY Age сделает результат легче для чтения.",
+        "Для значений вне диапазона: NOT BETWEEN"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "BETWEEN работает с числами, текстом и датами: [Date] BETWEEN '2024-01-01' AND '2024-12-31'. Осторожно с datetime: конечную границу нужно растянуть до 23:59:59, иначе строки позднего времени суток проскользнут мимо.",
+      "trap": "Ловушка #7: between включает оба конца; в некоторых других системах по-другому, но в SQL Server и в этой песочнице включены обе границы.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "BETWEEN / NOT BETWEEN",
+          "d": "BETWEEN a AND b строит «закрытый» диапазон: само a и само b включены (a ≤ x ≤ b). Его задача — быстрая фильтрация чисел и дат. NOT BETWEEN значит «вне диапазона». Если в вопросе сказано «больше 30» (без равенства), BETWEEN — не тот инструмент, ведь он заберёт и границу.",
+          "x": "WHERE Age BETWEEN 30 AND 37"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
+        "Запусти; проверь, что человек ровно 30 лет и ровно 37 лет попали внутрь.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w4-04",
+      "world": "W4",
+      "title": "IN / NOT IN",
+      "syllabusTags": [
+        "IN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Вместо нескольких OR мы передаём список значений через IN — чище и меньше шансов ошибиться. В W7 тот же синтаксис вернётся с подзапросами.",
+      "task": "Верни людей, чей город Tehran или Isfahan (через IN, а не OR).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- список городов через IN\n",
+      "hints": [
+        "Вид: WHERE City IN ('Tehran', 'Isfahan')",
+        "IN значит равен любому одному из значений списка.",
+        "Вне списка: NOT IN"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN ("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IN превращает фиксированный список в несколько OR; NOT IN — его противоположность, но если один элемент списка NULL, NOT IN вообще не вернёт ни одной строки (ловушка #9) — для подзапросов используй вместо него NOT EXISTS.",
+      "trap": "Если подзапрос в NOT IN вернёт NULL, весь результат станет пустым; с фиксированным списком запись NULL делает то же самое.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "IN",
+          "d": "Что он делает? Проверяет, является ли значение столбца «одним из членов списка». Его задача — сократить длинную цепочку OR: City IN ('Tehran','Isfahan') — ровно то же, что City='Tehran' OR City='Isfahan', но читаемее. NOT IN значит «не в списке» — со знаменитой ловушкой NULL мы встретимся в упражнении с ловушками.",
+          "x": "WHERE City IN ('Tehran', 'Isfahan')"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+        "Запусти — без единого OR.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w4-05",
+      "world": "W4",
+      "title": "ISNULL / COALESCE",
+      "syllabusTags": [
+        "ISNULL",
+        "COALESCE"
+      ],
+      "difficulty": 2,
+      "story": "Для отчёта пустые города нужно заменить на надпись. ISNULL принимает два параметра и принадлежит T-SQL; COALESCE принимает несколько и более стандартный.",
+      "task": "Из Person верни FullName плюс столбец города, где NULL заменён на 'Unknown', и назови выходной столбец CityInfo (через AS).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, -- столбец города с заменой NULL\nFROM Person\n",
+      "hints": [
+        "ISNULL(x, y): если x — NULL, он вернёт y.",
+        "Эквивалент через COALESCE: COALESCE(City, 'Unknown')",
+        "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person"
+      ],
+      "solution": "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ISNULL"
+        ],
+        "mustNotInclude": [
+          "IFNULL",
+          "NVL("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IFNULL принадлежит MySQL, а NVL — Oracle — SQL Server отвергает оба. ISNULL(x,y) берёт тип вывода от x; COALESCE решает по всем аргументам.",
+      "trap": "Ловушка на диалект: IFNULL и NVL — неверные ответы на экзамене по SQL Server.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "ISNULL(значение, замена)",
+          "d": "Что она делает? Если первый вход NULL, она ставит на его место второе значение; иначе возвращает само первое значение. Её задача — «прикрыть» пустые данные чем-то осмысленным (например Unknown) — особенно в отчётах. Данные таблицы никогда не меняются; меняется только вывод запроса.",
+          "x": "ISNULL(City, 'Unknown') AS CityInfo"
+        },
+        {
+          "t": "COALESCE(a, b, c, ...)",
+          "d": "Что она делает? Из нескольких значений возвращает «первое не-NULL». Её задача — как у ISNULL, но более стандартная и многозначная: например COALESCE(NickName, FullName, 'No name')."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+        "Запусти — пустые места города должны стать Unknown, а столбец должен называться CityInfo.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w4-06",
+      "world": "W4",
+      "title": "GETDATE / DATEPART / DATEADD / DATEDIFF",
+      "syllabusTags": [
+        "GETDATE",
+        "DATEPART",
+        "DATEADD",
+        "DATEDIFF"
+      ],
+      "difficulty": 3,
+      "story": "У нас есть сертификаты, даты которых в будущем (зарегистрированы на более поздние годы). С функциями дат можно понять, какие ещё не получены и как далеко они впереди.",
+      "task": "Из таблицы Certificate для строк, у которых [Date] позже сегодняшнего дня (Date > GETDATE()), верни три столбца: CertID, [Date] и зазор в днях от сегодняшнего дня через DATEDIFF(DAY, GETDATE(), [Date]) с именем DaysAhead.",
+      "db": "certdb",
+      "starterSQL": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead\nFROM Certificate\nWHERE -- будущие сертификаты\n",
+      "hints": [
+        "Сегодняшняя дата: GETDATE() — эквивалент NOW() из MySQL.",
+        "Условие на будущее: [Date] > GETDATE()",
+        "DATEDIFF(DAY, start, end) считает, сколько границ дней лежит между двумя датами."
+      ],
+      "solution": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate WHERE [Date] > GETDATE();",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GETDATE",
+          "DATEDIFF"
+        ],
+        "mustNotInclude": [
+          "NOW(",
+          "DATE_FORMAT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "DATEPART(YEAR, d), DATEADD(MONTH, 3, d), DATEDIFF(DAY, a, b) — датное трио T-SQL. DATEDIFF считает количество «границ» единицы, а не весь зазор: DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1.",
+      "trap": "Первый параметр этих функций берётся без кавычек: DATEDIFF(DAY, ...), а не 'DAY'. И NOW() принадлежит MySQL.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GETDATE()",
+          "d": "Что она делает? Возвращает дату и время системы «прямо сейчас». Её задача — быть точкой отсчёта для работы со временем: сегодня, вчера, этот год и так далее всегда вычисляются относительно GETDATE.",
+          "x": "WHERE [Date] > GETDATE()"
+        },
+        {
+          "t": "DATEDIFF(part, a, b)",
+          "d": "Что она делает? Измеряет зазор между двумя датами в одной заданной единице (DAY, MONTH, YEAR и так далее). Как: DATEDIFF(DAY, GETDATE(), [Date]) значит «сколько дней от сегодняшнего дня до той даты?» — будущая дата выйдет положительной.",
+          "x": "DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead"
+        },
+        {
+          "t": "DATEADD и DATEPART",
+          "d": "DATEADD(DAY, 7, date) значит 7 дней спустя; DATEPART(YEAR, date) значит год этой даты. Задача всех трёх функций: собирать и разбирать даты."
+        },
+        {
+          "t": "Скобки [ ]",
+          "d": "Date — зарезервированное системное слово в SQL Server; скобки в [Date] говорят «я имею в виду имя столбца». Всякий раз, когда имя столбца сталкивается с зарезервированным словом, оборачивай его в скобки."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate",
+        "Условие: WHERE [Date] > GETDATE(); — только будущие сертификаты.",
+        "Запусти; столбец DaysAhead должен показывать, сколько дней осталось до каждого сертификата.",
+        "Отправь свой ответ."
+      ]
+    }
+  ]
+}

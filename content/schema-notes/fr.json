@@ -1,0 +1,68 @@
+{
+  "certdb": {
+    "intro": "certdb est un centre de délivrance de certificats : il conserve une liste de personnes et enregistre quels certificats chaque personne a obtenus. Il comporte deux tables reliées entre elles par un lien (une clé étrangère).",
+    "tables": [
+      {
+        "name": "Person",
+        "what": "La liste principale des personnes ; chaque ligne = une personne avec un nom, une ville et un âge.",
+        "keys": "PersonID est la clé primaire et IDENTITY, c'est-à-dire qu'elle se numérote automatiquement à partir de 1 et ne se répète jamais ; FullName est obligatoire (NOT NULL) ; City et Age sont facultatives et peuvent être NULL — comme Reza Karimi, dont la ville n'a jamais été enregistrée.",
+        "links": "C'est la table parente et elle n'est reliée à aucune autre table ; Certificate s'y connecte avec une clé étrangère."
+      },
+      {
+        "name": "Certificate",
+        "what": "Contient les certificats qui ont été délivrés ; chaque ligne = un certificat avec une date de délivrance et un score d'examen.",
+        "keys": "CertID est la clé primaire automatique ; PersonID est une clé étrangère (FK) qui indique à quelle personne appartient ce certificat ; Score peut être NULL — comme le dernier certificat, qui n'a pas encore de score.",
+        "links": "Elle se connecte à Person via PersonID ; une personne peut avoir plusieurs certificats (une relation un-à-plusieurs) — par exemple, Ali Rezaei a deux certificats et Mariam Ahmadi n'en a qu'un."
+      }
+    ],
+    "relations": [
+      "Certificate.PersonID ← Person.PersonID — un-à-plusieurs : chaque certificat a exactement un propriétaire, et chaque personne peut obtenir plusieurs certificats. Certaines personnes (comme Reza Karimi) n'ont aucun certificat ; pour les voir à côté des certificats, il faut un LEFT JOIN, pas un INNER JOIN."
+    ]
+  },
+  "shopdb": {
+    "intro": "shopdb est une petite boutique : les clients passent des commandes, les employés enregistrent les commandes, et chaque commande se compose de plusieurs produits. Il comporte 5 tables reliées entre elles par des clés étrangères.",
+    "tables": [
+      {
+        "name": "Customers",
+        "what": "Contient les clients ; chaque ligne = un acheteur (une entreprise ou une personne) avec une ville, un pays et un nom de contact.",
+        "keys": "CustomerID est la clé primaire automatique ; toutes les autres colonnes sont facultatives sauf CompanyName.",
+        "links": "Orders se connecte à cette table via CustomerID. Remarque : les données contiennent une commande invité avec CustomerID = NULL (une commande sans client) — parfaite pour pratiquer RIGHT/FULL JOIN."
+      },
+      {
+        "name": "Employees",
+        "what": "Contient les employés des ventes ; chaque ligne = un employé de la boutique.",
+        "keys": "EmployeeID est la clé primaire automatique ; ManagerID est une clé étrangère qui pointe vers cette même table et indique qui est le responsable de chaque employé (une structure en arbre — une auto-référence). Par exemple, Janet dépend de Nancy.",
+        "links": "Orders s'y connecte via EmployeeID ; et elle se connecte à elle-même via ManagerID — cela s'appelle un SELF JOIN."
+      },
+      {
+        "name": "Products",
+        "what": "Le catalogue des produits ; chaque ligne = un produit avec une catégorie, un prix unitaire et le stock disponible.",
+        "keys": "ProductID est la clé primaire automatique ; UnitPrice est le prix (décimal) ; UnitsInStock est le stock en entrepôt — le produit Teatime a un stock de zéro.",
+        "links": "OrderDetails s'y connecte via ProductID ; c'est ainsi que tu découvres « quel produit était dans quelle commande »."
+      },
+      {
+        "name": "Orders",
+        "what": "Contient les commandes ; chaque ligne = un événement d'achat : quel client, avec quel employé, à quelle date, expédiée vers quelle ville.",
+        "keys": "OrderID est la clé primaire automatique ; CustomerID et EmployeeID sont deux clés étrangères ; OrderDate et ShipCity peuvent être NULL.",
+        "links": "Elle se connecte à Customers et Employees, et OrderDetails s'y connecte aussi — le hub de la branche des commandes."
+      },
+      {
+        "name": "OrderDetails",
+        "what": "Contient les lignes de chaque commande ; chaque ligne = un produit à l'intérieur d'une commande, avec la quantité, le prix au moment de la vente et la remise.",
+        "keys": "Elle a deux clés étrangères : OrderID (à quelle commande appartient cette ligne) et ProductID (quel produit) ; Quantity et UnitPrice sont obligatoires ; Discount est facultatif.",
+        "links": "Elle fait le pont entre Orders et Products — une relation plusieurs-à-plusieurs : une commande contient plusieurs produits et un produit apparaît dans plusieurs commandes. Le JOIN à trois tables vient de ce pont."
+      }
+    ],
+    "relations": [
+      "Orders.CustomerID ← Customers.CustomerID — chaque commande a au plus un client, et chaque client a plusieurs commandes (un-à-plusieurs).",
+      "Orders.EmployeeID ← Employees.EmployeeID — chaque commande a été enregistrée par un employé (un-à-plusieurs).",
+      "Employees.ManagerID ← Employees.EmployeeID — auto-référence : le responsable de chaque employé est lui-même un employé ; pour voir le nom du responsable, il faut faire un JOIN de la table sur elle-même.",
+      "OrderDetails.OrderID ← Orders.OrderID et OrderDetails.ProductID ← Products.ProductID — la table OrderDetails est le pont plusieurs-à-plusieurs ; c'est pourquoi « les ventes par catégorie de produit » a besoin de trois tables."
+    ]
+  },
+  "workshopdb": {
+    "intro": "Cette base est volontairement vide : dans ces étapes, tu construis toi-même les tables avec CREATE TABLE et tu définis les colonnes. Après avoir exécuté ton code, ce schéma se remplit avec tes propres tables.",
+    "tables": [],
+    "relations": []
+  }
+}

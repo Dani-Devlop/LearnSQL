@@ -1,0 +1,657 @@
+{
+  "world": "W9",
+  "title": "12 道考试陷阱练习",
+  "levels": [
+    {
+      "id": "w9-01",
+      "world": "W9",
+      "title": "陷阱 1：子句的执行顺序",
+      "syllabusTags": [
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "TOP",
+        "WHERE"
+      ],
+      "difficulty": 3,
+      "story": "执行顺序：FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP。就在这里的动画面板中播放顺序动画，然后搭出完整的组合查询。",
+      "task": "从 Person 表出发，把 25 岁及以上的人（WHERE）按城市分组（GROUP BY），只保留至少有 1 个人的组（HAVING），返回数量并命名为 Cnt，按 Cnt 降序排序，再用 TOP 只取前 2 行。",
+      "db": "certdb",
+      "starterSQL": "SELECT -- TOP + 各列\nFROM Person\n-- WHERE、GROUP BY、HAVING、ORDER BY\n",
+      "hints": [
+        "查询文本的书写顺序是：SELECT、FROM、WHERE、GROUP BY、HAVING、ORDER BY（TOP 写在 SELECT 里面）。",
+        "非空组用 HAVING COUNT(*) >= 1。",
+        "SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person WHERE Age >= 25 GROUP BY City HAVING COUNT(*) >= 1 ORDER BY Cnt DESC"
+      ],
+      "solution": "SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person WHERE Age >= 25 GROUP BY City HAVING COUNT(*) >= 1 ORDER BY Cnt DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING",
+          "ORDER BY",
+          "TOP"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "为什么 TOP 最后执行？因为它在排序之后才裁剪。为什么别名在 ORDER BY 里能用、在 WHERE 里不能用？因为 ORDER BY 在 SELECT 之后运行。",
+      "trap": "在 WHERE 里写 Cnt 会报错；把 HAVING 写在 GROUP BY 之前会报语法错误。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 1——SQL 不按书写顺序运行",
+          "d": "书写顺序：SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY；但“执行”顺序是：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP（裁剪放在最后！）。这解释了为什么别名在 WHERE 里不存在，也解释了为什么 TOP 不在行首执行。",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP"
+        }
+      ],
+      "steps": [
+        "按正确顺序写下所有子句：SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person",
+        "WHERE Age >= 25",
+        "GROUP BY City",
+        "HAVING COUNT(*) >= 1",
+        "ORDER BY Cnt DESC;——这里别名随便用，因为 ORDER BY 在 SELECT 之后运行。",
+        "运行它，应该只回来列表的前 2 行，然后提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-02",
+      "world": "W9",
+      "title": "陷阱 2：WHERE 里不能用别名",
+      "syllabusTags": [
+        "AS",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "这个查询会报错：SELECT FullName AS Name FROM Person WHERE Name LIKE 'A%'——因为 WHERE 在 SELECT 之前运行，别名还没出生。",
+      "task": "得到同样的结果（名字以 A 开头的人），并且输出列名仍是 Name——只需要修好 WHERE。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName AS Name\nFROM Person\nWHERE Name LIKE 'A%'\n-- 报错了！为什么？修好它\n",
+      "hints": [
+        "在 WHERE 里必须引用真实的列：FullName",
+        "别名只有在 SELECT 运行之后才存在。",
+        "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%'"
+      ],
+      "solution": "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "AS Name"
+        ],
+        "mustNotInclude": [
+          "WHERE Name"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "规则：列别名在 WHERE、GROUP BY、HAVING 里都不允许；在 ORDER BY 里允许，因为它在 SELECT 之后运行。",
+      "trap": "在“读输出”类考题里，同样的错误会以“执行失败”选项的形式出现。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 2——别名还没出生",
+          "d": "WHERE 在 SELECT 之前运行；所以 WHERE 读取时，你在 SELECT 里造的别名“还没出生”→ 报错。两个正确做法：1) 把条件写在真实列上（FullName），2) 聚合的话用 HAVING。",
+          "x": "WHERE FullName LIKE 'A%';"
+        }
+      ],
+      "steps": [
+        "保留带别名的 SELECT：SELECT FullName AS Name FROM Person",
+        "把条件写在真实列上：WHERE FullName LIKE 'A%';",
+        "运行它；输出列名必须仍然是 Name。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-03",
+      "world": "W9",
+      "title": "陷阱 3：WHERE 管行，HAVING 管组",
+      "syllabusTags": [
+        "WHERE",
+        "HAVING",
+        "GROUP BY"
+      ],
+      "difficulty": 3,
+      "story": "我们想要客户数超过 1 个的国家；但只有 City 不为空的客户才该被计入。两个过滤器需要两个不同的位置。",
+      "task": "从 Customers 表出发：行过滤 City IS NOT NULL（WHERE），按 Country 分组，组过滤 COUNT(*) >= 2（HAVING），返回每个国家的客户数（列名 Cnt）。",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, COUNT(*) AS Cnt\nFROM Customers\nGROUP BY Country\n-- 把 WHERE 和 HAVING 放到正确的位置\n",
+      "hints": [
+        "WHERE 写在 GROUP BY 之前，作用于行。",
+        "HAVING 写在 GROUP BY 之后，作用于组。",
+        "SELECT Country, COUNT(*) AS Cnt FROM Customers WHERE City IS NOT NULL GROUP BY Country HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT Country, COUNT(*) AS Cnt FROM Customers WHERE City IS NOT NULL GROUP BY Country HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "把 City IS NOT NULL 写进 HAVING 会报错（它既不是分组列也不是聚合）。把 COUNT(*) >= 2 写进 WHERE 会报聚合错误。",
+      "trap": "一条值得背下来的规则：在“求和之前”说得通的条件 → WHERE；在“求和之后”才说得通的条件 → HAVING。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 3——WHERE 懂行，HAVING 懂组",
+          "d": "WHERE 对“每一行”运行，看不懂聚合；HAVING 在分组之后运行，只懂聚合条件。把行条件写进 HAVING 也能得到正确答案，只是慢；把聚合条件写进 WHERE 则直接报错。给每个条件找到它该住的地方。",
+          "x": "WHERE City IS NOT NULL ... HAVING COUNT(*) >= 2"
+        }
+      ],
+      "steps": [
+        "WHERE 里的行条件：WHERE City IS NOT NULL",
+        "分组：GROUP BY Country",
+        "HAVING 里的组条件：HAVING COUNT(*) >= 2",
+        "SELECT：SELECT Country, COUNT(*) AS Cnt FROM Customers",
+        "运行它并提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-04",
+      "world": "W9",
+      "title": "陷阱 4：DELETE vs TRUNCATE vs DROP",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DELETE",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "带 IDENTITY(1,1) 的 WLog 表已经装满了数据。我们有三件“删除工具”，它们对数据、结构和自动计数器的影响各不相同。",
+      "task": "用 TRUNCATE 清空 WLog 的行，然后插入一行（只要 Msg='after'）并 SELECT 这张表；新 ID 必须是 1。",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('a1'), ('a2');",
+      "starterSQL": "-- 用 TRUNCATE 清空；然后 INSERT 和 SELECT\n",
+      "hints": [
+        "TRUNCATE TABLE WLog——它会把 IDENTITY 计数器拨回 1。",
+        "DELETE FROM WLog 会清掉数据，但计数器继续往前走。",
+        "DROP TABLE WLog 会把表永久删除——这里用不着！"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "DELETE：一行一行删，可以带 WHERE，计数器继续。TRUNCATE：删所有行，不能带 WHERE，计数器归零，而且更快。DROP：整张表连同结构一起消失。",
+      "trap": "对被外键（FK）引用的表执行 TRUNCATE 会报错；子表还有数据时，对父表执行 DELETE 也会报错。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 4——三种删除方式，三种行为",
+          "d": "DELETE 一行一行地删，可以带 WHERE，IDENTITY 计数器继续走；TRUNCATE 快速清空所有行，并把计数器拨回 1；DROP 把整张表连同结构一起移除。“清空它，但表要留着、ID 从头开始”= TRUNCATE。",
+          "x": "DELETE → WHERE + ID continues | TRUNCATE → everything + ID reset | DROP → the table itself"
+        }
+      ],
+      "steps": [
+        "用 TRUNCATE TABLE WLog; 清空。",
+        "插入：INSERT INTO WLog (Msg) VALUES ('after');",
+        "用 SELECT * FROM WLog 检查 ID = 1。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-05",
+      "world": "W9",
+      "title": "陷阱 5：COUNT 三种形态实战",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "shopdb 里的 Orders 表：11 笔订单，其中一笔没有 ShipCity（游客订单），订单由几位员工分别录入。",
+      "task": "从 Orders 表中，返回一行三列：订单总数，命名为 AllOrders；有收货城市的行数，命名为 NamedCities；录入订单的不同员工数，命名为 DistinctEmployees。",
+      "db": "shopdb",
+      "starterSQL": "SELECT -- COUNT 的三种形态\nFROM Orders\n",
+      "hints": [
+        "COUNT(*) 数所有行；COUNT(ShipCity) 只数非 NULL 的。",
+        "COUNT(DISTINCT EmployeeID) 数不同的非 NULL 值。",
+        "SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees FROM Orders"
+      ],
+      "solution": "SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "11、10、6——如果你得出的答案是 9 或 7，说明你把 COUNT 和 COUNT(*) 搞混了，或者漏掉了 DISTINCT。",
+      "trap": "在考试的“读输出”题里，记得把 NULL 行从 COUNT(col) 里剔除。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 5——用哪个 COUNT？",
+          "d": "COUNT(*) 是所有行；COUNT(column) 只数该列不为 NULL 的行；COUNT(DISTINCT column) 是去重后的值。三个数字、三种含义——读题要精确：哪个问的是“全部”、哪个是“有值”、哪个是“去重”？",
+          "x": "COUNT(*) / COUNT(ShipCity) / COUNT(DISTINCT EmployeeID)"
+        }
+      ],
+      "steps": [
+        "写下：SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees",
+        "FROM Orders;——一行三列。",
+        "运行它，并解读三个数字之间的差别。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-06",
+      "world": "W9",
+      "title": "陷阱 6：AVG(int) + CAST",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 2,
+      "story": "OrderDetails 里订购商品的平均数量是个小数；但对 int 直接做 AVG 会把它变成整数。",
+      "task": "从 OrderDetails 返回两列：Quantity 的原始平均，命名为 RawAvg；CAST 成 DECIMAL(10,2) 的精确平均，命名为 ExactAvg。",
+      "db": "shopdb",
+      "starterSQL": "SELECT -- 原始的和 CAST 过的 AVG\nFROM OrderDetails\n",
+      "hints": [
+        "RawAvg = AVG(Quantity)；输出会是 int！",
+        "ExactAvg = CAST(AVG(Quantity) AS DECIMAL(10,2))",
+        "真实的平均值是 10.22；原始写法会变成 10。"
+      ],
+      "solution": "SELECT AVG(Quantity) AS RawAvg, CAST(AVG(Quantity) AS DECIMAL(10,2)) AS ExactAvg FROM OrderDetails;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST",
+          "AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int)=SUM/COUNT，也就是整数除法；想要小数，就得在 AVG 之前或之后 CAST 成小数类型。在 decimal 列上这个陷阱不存在。",
+      "trap": "是向零取整：10.22→10，34.5→34。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 6——变成整数的平均值",
+          "d": "对 int 列做 AVG 会得到 int 结果，小数被砍掉。补救：在 AVG 之前把数字 CAST 成 DECIMAL，让除法按小数进行。CAST(expr AS DECIMAL(10,2)) 的意思是“转换成最多 10 位数字、其中 2 位在小数点后的数”。",
+          "x": "AVG(CAST(Quantity AS DECIMAL(10,2))) AS ExactAvg"
+        }
+      ],
+      "steps": [
+        "原始平均：SELECT AVG(Quantity) AS RawAvg,",
+        "精确平均：AVG(CAST(Quantity AS DECIMAL(10,2))) AS ExactAvg",
+        "FROM OrderDetails;",
+        "运行它；对比两个数字——一个没有小数！",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-07",
+      "world": "W9",
+      "title": "陷阱 7：BETWEEN 包含两端",
+      "syllabusTags": [
+        "BETWEEN"
+      ],
+      "difficulty": 2,
+      "story": "边界值一出现在结果里，陷阱就被拆穿了：正好有三个人踩在 30 和 37 这两个边界上。",
+      "task": "返回年龄在闭区间 [30, 37] 内的人（BETWEEN），按 Age 升序排列，让边界一目了然。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- 包含边界的范围\nORDER BY Age\n",
+      "hints": [
+        "BETWEEN 30 AND 37 等价于 Age >= 30 AND Age <= 37。",
+        "30 岁和 37 岁的行必须出现在输出里。",
+        "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "在读输出题里，如果某个选项少了边界行，那个选项就是错的。要开区间（不含边界）就用 > 和 <。",
+      "trap": "日期也是同样的道理：BETWEEN '2024-01-01' AND '2024-12-31' 会漏掉 12 月 31 日带时间的最后一行！",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 7——BETWEEN 两头都抓",
+          "d": "BETWEEN 30 AND 37 意味着 30 和 37 也在里面（闭区间）。如果题目说“在 30 到 37 之间”，通常就是这个意思；如果题目说“大于 30”（不带等于），用 BETWEEN 会把边界也抓进来，答案就错了。写 BETWEEN 之前，先看清题目的措辞：“从/到/包含” → BETWEEN，单纯“大于” → >。",
+          "x": "WHERE Age BETWEEN 30 AND 37 ORDER BY Age ASC"
+        }
+      ],
+      "steps": [
+        "写下：SELECT * FROM Person WHERE Age BETWEEN 30 AND 37",
+        "排序好看清边界：ORDER BY Age ASC;",
+        "运行它；最小和最大的行必须正好是 30 和 37。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-08",
+      "world": "W9",
+      "title": "陷阱 8：NULL 不能用 = 来比较",
+      "syllabusTags": [
+        "IS NULL"
+      ],
+      "difficulty": 2,
+      "story": "查询 WHERE City = NULL 一行都不返回——不是因为没数据，而是因为用 = 和 NULL 比较的结果是 UNKNOWN。",
+      "task": "返回没有城市的人；你的答案里不能出现 City = NULL。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE City = NULL\n-- 这样什么都查不出来；修好它\n",
+      "hints": [
+        "正确的语法是：IS NULL",
+        "反过来的话：IS NOT NULL",
+        "SELECT FullName FROM Person WHERE City IS NULL"
+      ],
+      "solution": "SELECT FullName FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "和 NULL 的比较永远得到 UNKNOWN，而 WHERE 只放行 TRUE。在输出里做替换用的是 ISNULL，不是比较。",
+      "trap": "在 JOIN 里，NULL 的行用 = 也永远匹配不上；这就是 LEFT JOIN + IS NULL 的 anti-join 比 NOT IN 更安全的原因。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 8——用 = 找不到 NULL",
+          "d": "WHERE City = NULL 永远给出空结果，因为和 NULL 比较得到的答案是 Unknown，而 WHERE 只接受 True。正确的工具是：IS NULL 和 IS NOT NULL。考试答题时，IS NULL 拿满分；= NULL 直接零分！",
+          "x": "WHERE City IS NULL"
+        }
+      ],
+      "steps": [
+        "写下：SELECT * FROM Person WHERE City IS NULL;",
+        "运行它；应该回来那些没有城市的人。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-09",
+      "world": "W9",
+      "title": "陷阱 9：子查询里的 NULL 遇上 NOT IN",
+      "syllabusTags": [
+        "NOT IN",
+        "SUBQUERY",
+        "NOT EXISTS"
+      ],
+      "difficulty": 3,
+      "story": "我们用 NOT IN 找出没有证书的人——这里 Certificate 的 PersonID 列没有 NULL，所以能用；但只要列表里混进一个 NULL，整个结果就会变空。稳妥的办法：NOT EXISTS。",
+      "task": "用 NOT IN 返回完全没有证书的人（子查询：SELECT PersonID FROM Certificate）。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- 带子查询的 NOT IN\n",
+      "hints": [
+        "WHERE PersonID NOT IN (SELECT PersonID FROM Certificate)",
+        "在“解法”标签页里，看看更稳妥的等价写法 NOT EXISTS。",
+        "子查询只要返回一个 NULL，NOT IN 就一行都给不出来。"
+      ],
+      "solution": "SELECT FullName FROM Person WHERE PersonID NOT IN (SELECT PersonID FROM Certificate);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "NOT IN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "为什么 NOT IN 会返回空？因为 x NOT IN (1, 2, NULL) 相当于 x<>1 AND x<>2 AND x<>NULL，最后一个比较的结果是 UNKNOWN。NOT EXISTS 没有这种问题。",
+      "trap": "如果子查询的列可能为 NULL，永远写 NOT EXISTS；在考试里它就是那个“最佳答案”选项。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 9——NOT IN 和神秘的 NULL",
+          "d": "NOT IN 的列表里只要有一个 NULL，就会“一行都不返回”！因为 x NOT IN（含 NULL 的列表）对每个值都回答 Unknown。Certificate 数据里没分数的行……小心：这里子查询用的是 PersonID，它没有 NULL，但只要列表里有 NULL，SQL Server 就会把整个结果清空。稳妥路线：NOT EXISTS 或 LEFT JOIN + IS NULL。",
+          "x": "WHERE PersonID NOT IN (SELECT PersonID FROM Certificate)"
+        },
+        {
+          "t": "写“一无所有的人”的三种方式",
+          "d": "1) NOT IN，前提是你确定列表里没有 NULL；2) NOT EXISTS——永远安全；3) LEFT JOIN + IS NULL——安全而且用得很广。考试里如果题目要求写 NOT IN，先确认子查询的列不可能是 NULL。",
+          "x": "NOT EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID)"
+        }
+      ],
+      "steps": [
+        "写下：SELECT * FROM Person p WHERE p.PersonID NOT IN (SELECT PersonID FROM Certificate);",
+        "运行它；应该回来没有证书的人。",
+        "在沙盒里再用 NOT EXISTS 试一遍同样的需求，看看差别。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-10",
+      "world": "W9",
+      "title": "陷阱 10：UNION 的规则",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 2,
+      "story": "下面的查询会报错，因为两个 SELECT 的列数不相等：SELECT City, Country FROM Customers UNION SELECT ShipCity FROM Orders。",
+      "task": "修好这个组合，让两边都只有一列（只要 City / ShipCity），并用 ORDER BY City 给结果排序。",
+      "db": "shopdb",
+      "starterSQL": "SELECT City, Country FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- 报错：列数不对！修好它\n",
+      "hints": [
+        "两个 SELECT 的列数必须相同，对应列的类型要兼容。",
+        "把第一边的第二个列删掉。",
+        "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "UNION 三条规则：列数相等、类型顺序兼容、ORDER BY 只出现一次且在整个组合的末尾。输出列名来自第一个 SELECT。",
+      "trap": "在带 ORDER BY 的 UNION 里，排序用的名字必须指向输出列，而不是底层表的列。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 10——UNION 的严格规则",
+          "d": "三条规则：1) 两个 SELECT 的列数必须相等；2) 对应列的类型必须兼容；3) ORDER BY 只出现一次，在整个组合的末尾，用第一个 SELECT 的列名。列数不同时，SQL 会报错——而不是给出错误答案。",
+          "x": "SELECT City FROM ... UNION SELECT ShipCity FROM ... ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "搭出两个单列 SELECT：SELECT City FROM Customers 和 SELECT ShipCity FROM Orders",
+        "用 UNION 组合，最后接上：ORDER BY City;",
+        "运行它并提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-11",
+      "world": "W9",
+      "title": "陷阱 11：OUTER JOIN 的条件——ON 还是 WHERE？",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "WHERE"
+      ],
+      "difficulty": 4,
+      "story": "所有客户 + 2025 年起的订单。如果你把订单条件放进 WHERE，没有 2025 年订单的客户就会从输出里掉出去；因为 WHERE 在 JOIN 之后运行，而那时那些行已经是 NULL 了。",
+      "task": "用 LEFT JOIN 返回所有客户；把订单日期条件（o.OrderDate >= '2025-01-01'）放进 ON，而不是 WHERE。列：CompanyName 和 OrderID。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- 把日期条件安插进来，让没有 2025 年订单的客户也留下来\n",
+      "hints": [
+        "ON c.CustomerID = o.CustomerID AND o.OrderDate >= '2025-01-01'",
+        "条件放在 WHERE 里，那些变成 NULL 的行会被从输出中丢掉，LEFT JOIN 实际上就变成了 INNER。",
+        "对左表的行过滤来说，用 WHERE 完全没问题。"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID AND o.OrderDate >= '2025-01-01' ORDER BY c.CompanyName, o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "ON"
+        ],
+        "mustNotInclude": [
+          "WHERE o.OrderDate"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "规则：针对“OUTER JOIN 右表”的条件放进 ON，没匹配上的行就能带着 NULL 留下来；左表的条件放进 WHERE。WHERE 在 JOIN 之后运行，会把 NULL 行杀掉。",
+      "trap": "这个陷阱也会出现在“读输出”考题里：WHERE + LEFT JOIN = INNER JOIN！",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 11——右表条件：ON 还是 WHERE？",
+          "d": "在 LEFT JOIN 里，如果你把右表的条件放进 WHERE，那些没配成对的行（右列是 NULL）过不了 WHERE，被丢掉 → 实际上就变成了 INNER JOIN！考试规则：右表条件 → ON；左表条件 → 放 WHERE 没问题。",
+          "x": "LEFT JOIN Orders o ON o.CustomerID = c.CustomerID AND o.OrderDate >= '2025-01-01'"
+        },
+        {
+          "t": "为什么这里放 ON 才对？",
+          "d": "ON 只决定“配对”：旧订单配不上，但客户本身还在，右列是 NULL。WHERE 稍后删除的是“最终行”——它会把没有新订单的客户一起带走。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "LEFT JOIN Orders o ON o.CustomerID = c.CustomerID AND o.OrderDate >= '2025-01-01'",
+        "运行它；所有客户都要出现——没有新订单的，OrderID 是 NULL。",
+        "练习：把同样的条件放进 WHERE 再跑一次，看看没有订单的客户是怎么消失的！",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w9-12",
+      "world": "W9",
+      "title": "陷阱 12：PK 和 FK 的规则",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "FOREIGN KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "部门与员工的关系：PK 唯一且 NOT NULL，一张表只能有一个；FK 可以为 NULL，一张表里可以有好几个。",
+      "task": "建两张表：Dept，DeptID 作为 PK，DeptName NOT NULL；Emp，EmpID 作为 PK，Name NOT NULL，还有一个可为 NULL 的 int DeptID，带指向 Dept(DeptID) 的 FOREIGN KEY。",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Dept\n(\n  DeptID int,\n  DeptName nvarchar(30)\n);\nCREATE TABLE Emp\n(\n  EmpID int,\n  Name nvarchar(30),\n  DeptID int\n-- 补全约束\n);\n",
+      "hints": [
+        "PK：DeptID int PRIMARY KEY（它自带 NOT NULL）。",
+        "FK：DeptID int FOREIGN KEY REFERENCES Dept(DeptID)——不加 NOT NULL，让它保持可为空。",
+        "复合 PK：在表级写 PRIMARY KEY (a, b)；但一张表只能有“一个”PK。"
+      ],
+      "solution": "CREATE TABLE Dept (\n  DeptID int PRIMARY KEY,\n  DeptName nvarchar(30) NOT NULL\n);\nCREATE TABLE Emp (\n  EmpID int PRIMARY KEY,\n  Name nvarchar(30) NOT NULL,\n  DeptID int FOREIGN KEY REFERENCES Dept(DeptID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Dept",
+              "columns": [
+                {
+                  "name": "DeptID",
+                  "pk": true
+                },
+                {
+                  "name": "DeptName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Emp",
+              "columns": [
+                {
+                  "name": "EmpID",
+                  "pk": true
+                },
+                {
+                  "name": "Name",
+                  "notNull": true
+                },
+                {
+                  "name": "DeptID",
+                  "references": {
+                    "table": "Dept"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY",
+          "FOREIGN KEY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "PK 意味着 UNIQUE + NOT NULL；一张表只有一个 PK（即使它横跨多列）。FK 可以为 NULL（没有部门的员工），可以重复（一个部门多名员工），一张表也可以有多个 FK。",
+      "trap": "插入父表里不存在的 FK 值会报错；往 FK 里插 NULL 没问题（只要你没声明 NOT NULL）。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱 12——PK 和 FK 的规则",
+          "d": "PK：自动唯一 + NOT NULL，一张表只有一个。FK：可以接受 NULL（意思是“没有部门”），并且不能引用父表里不存在的值。FK 定义在“子”表上，REFERENCES 指向“父”表。建表顺序：先父后子。",
+          "x": "DeptID int FOREIGN KEY REFERENCES Dept(DeptID)"
+        }
+      ],
+      "steps": [
+        "父表：CREATE TABLE Dept (DeptID int PRIMARY KEY, DeptName nvarchar(30) NOT NULL);",
+        "子表：CREATE TABLE Emp (EmpID int PRIMARY KEY, Name nvarchar(30) NOT NULL, DeptID int FOREIGN KEY REFERENCES Dept(DeptID));",
+        "运行它（两条一起）并提交你的答案。"
+      ]
+    }
+  ]
+}

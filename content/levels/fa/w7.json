@@ -1,0 +1,490 @@
+{
+  "world": "W7",
+  "title": "UNION / CASE / SUBQUERY",
+  "levels": [
+    {
+      "id": "w7-01",
+      "world": "W7",
+      "title": "UNION — ترکیب و حذف تکراری",
+      "syllabusTags": [
+        "UNION",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "شهرهای مشتری‌ها (City) و شهرهای مقصد ارسال (ShipCity) دو فهرست جدا هستند؛ با UNION می‌شود آن‌ها را در یک ستون ترکیب کرد. UNION خودکار تکراری‌ها را حذف می‌کند.",
+      "task": "شهرهای یکتا را ترکیب کن: SELECT City FROM Customers و SELECT ShipCity FROM Orders با UNION (بدون ALL).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- UNION را اضافه کن\n",
+      "hints": [
+        "شکل: SELECT City FROM Customers UNION SELECT ShipCity FROM Orders",
+        "تعداد و ترتیب ستون‌های هر دو SELECT باید یکی باشد.",
+        "UNION به‌طور پیش‌فرض مثل DISTINCT رفتار می‌کند."
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION"
+        ],
+        "mustNotInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "UNION مثل یک DISTINCT روی کل نتیجهٔ ترکیبی کار می‌کند؛ NULL هم بین خودش‌ها یک‌بار می‌آید. نام ستون‌های خروجی از اولین SELECT گرفته می‌شود.",
+      "trap": "تلهٔ شمارهٔ ۱۰: تعداد ستون‌ها و ترتیب نوع‌ها باید در هر دو SELECT یکی باشد؛ ORDER BY هم فقط یک‌بار و در آخرِ آخر.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION",
+          "d": "چیکار می‌کند؟ نتیجهٔ دو SELECT را «زیرِ هم» می‌چیند (نه کنار هم!) و تکراری‌ها را حذف می‌کند. وظیفه‌اش ترکیب لیست‌های هم‌ساختار است: شهرهای مشتری‌ها + شهرهای مقصود سفارش‌ها = لیست یکتای شهرها. چطور کار می‌کند؟ دو SELECT می‌نویسی و بین‌شان UNION می‌گذاری.",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders"
+        },
+        {
+          "t": "قواعد UNION",
+          "d": "دو SELECT باید «تعداد ستون برابر» و «انواع سازگار» داشته باشند؛ نام ستون‌های خروجی از SELECT اول می‌آید؛ ORDER BY فقط در آخرِ آخر (مرحلهٔ بعد)."
+        }
+      ],
+      "steps": [
+        "SELECT اول: SELECT City FROM Customers",
+        "UNION",
+        "SELECT دوم: SELECT ShipCity FROM Orders;",
+        "اجرا کن؛ تکراری‌ها حذف شده‌اند — هر شهر یک بار.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-02",
+      "world": "W7",
+      "title": "UNION ALL — تکراری‌ها بمانند",
+      "syllabusTags": [
+        "UNION",
+        "UNION ALL"
+      ],
+      "difficulty": 2,
+      "story": "همان دو فهرست شهر، این بار بدون حذف تکرار: UNION ALL. عدد سطرها را مقایسه کن تا تفاوت UNION و UNION ALL جا بیفتد.",
+      "task": "همان دو SELECT را با UNION ALL ترکیب کن تا همهٔ سطرها (با تکرار) بیایند.",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- UNION ALL اضافه کن\n",
+      "hints": [
+        "UNION ALL هیچ فیلتر تکراری ندارد و سریع‌تر است.",
+        "سطرهای تکراری بر اساس مقدارِ کاملِ ردیف تکراری محسوب می‌شوند.",
+        "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+      ],
+      "solution": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "۸ شهر مشتری + ۱۱ شهر ارسال = ۱۹ سطر در UNION ALL؛ در UNION فقط ۸ سطر می‌ماند. اگر امتحان خواست «همهٔ موارد حتی تکراری»، جواب UNION ALL است.",
+      "trap": "UNION (بدون ALL) کندتر است چون تکراری‌ها را پاک می‌کند؛ اگر سرعت مطرح بود و تکرار مشکلی نبود، UNION ALL انتخاب بهتری است.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION ALL",
+          "d": "چیکار می‌کند؟ مثل UNION می‌چیند ولی «تکراری‌ها را نگه می‌دارد». وظیفه‌اش شمردن/نمایش همهٔ رکوردهاست؛ سریع‌تر هم هست چون بررسی تکرار ندارد. تفاوت UNION و UNION ALL تلهٔ امتحانی شمارهٔ ۱۰ است.",
+          "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+        }
+      ],
+      "steps": [
+        "همان کوئری مرحلهٔ قبل را بنویس ولی به‌جای UNION بنویس: UNION ALL",
+        "اجرا کن؛ تعداد سطرها بیشتر از قبل است چون تکرارها مانده‌اند.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-03",
+      "world": "W7",
+      "title": "UNION + ORDER BY در آخر",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 3,
+      "story": "در ترکیب UNION، مرتب‌سازی فقط یک‌بار و فقط در آخرِ کل نتیجه مجاز است — نه داخل هر SELECT.",
+      "task": "همان ترکیب شهرها را با UNION بساز و نتیجهٔ نهایی را بر اساس ستون City صعودی مرتب کن (ORDER BY فقط در پایان).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- مرتب‌سازی نهایی\n",
+      "hints": [
+        "ORDER BY بعد از آخرین SELECT و بدون تکرار در سطرهای میانی.",
+        "مرز مرتب‌سازی روی ستون‌های خروجی نهایی است (اینجا City).",
+        "... UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "در SQL Server فقط آخرین SELECT کل ترکیب می‌تواند ORDER BY داشته باشد؛ به SELECTهای میانی هم ORDER BY بدهی خطای نحو می‌گیری (مگر با TOP). نام ستون مرتب‌سازی از نام‌های خروجی نهایی استفاده می‌کند.",
+      "trap": "میان‌بر غلط: SELECT ... ORDER BY City UNION ... — چون «فقط یک‌بار و آخر»، جا و ترتیب ORDER BY مهم است.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ORDER BY فقط در آخر",
+          "d": "چیکار می‌کند؟ کل نتیجهٔ ترکیب‌شده را مرتب می‌کند. قاعده: در ترکیب UNION، ORDER BY را فقط «یک بار و بعد از آخرین SELECT» بنویس؛ ORDER BY وسطِ دو SELECT خطاست (SQL فکر می‌کند منظورت مرتب‌سازی همان SELECT بالایی است). مرتب‌سازی روی نام ستون SELECT اول اعمال می‌شود.",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "ترکیب را مثل مرحلهٔ w7-01 با UNION بساز.",
+        "در همان خط بعد از SELECT دوم بنویس: ORDER BY City;",
+        "اجرا کن؛ خروجی باید الفبایی مرتب باشد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-04",
+      "world": "W7",
+      "title": "CASE ساده",
+      "syllabusTags": [
+        "CASE"
+      ],
+      "difficulty": 2,
+      "story": "CASE ساختار شرطی داخل SQL است. حالت ساده: مقایسهٔ یک عبارت با مقادیر ثابت — مثل switch.",
+      "task": "برای هر شخص، ستونی به نام CityLabel بساز که برای City='Tehran' مقدار 'Capital'، برای 'Isfahan' مقدار 'Historic' و برای بقیه 'Other' بدهد — با CASE ساده.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE City\n    -- WHEN/THEN ها را کامل کن\n  END AS CityLabel\nFROM Person\n",
+      "hints": [
+        "شکل ساده: CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END",
+        "ELSE اختیاری است؛ بدون ELSE، مقدارهای بی‌تطبیق NULL می‌شوند.",
+        "هر CASE با END تمام می‌شود."
+      ],
+      "solution": "SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE",
+          "END"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "CASE ساده = CASE عبارت WHEN مقدار THEN نتیجه ... [ELSE نتیجه] END. مقایسه با NULL در CASE ساده هرگز TRUE نمی‌شود چون NULL با = مقایسه نمی‌شود؛ برای NULL از حالت جست‌وجوشده استفاده کن.",
+      "trap": "شهرهای NULL در ELSE می‌افتند، نه در WHEN NULL — نکتهٔ ظریف امتحان!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE — تصمیم‌گیری در SQL",
+          "d": "چیکار می‌کند؟ مثل if/switch در زبان‌های برنامه‌نویسی است: به‌ازای هر سطر، شرط‌ها را به‌ترتیب چک می‌کند و مقدار شرط اولِ درست را می‌گذارد. وظیفه‌اش ساختن ستونِ محاسبه‌شده از روی داده (برچسب‌زدن، دسته‌بندی). چطور کار می‌کند؟ CASE شروع، WHEN/THEN وسط، ELSE برای بقیه، END برای بستن — END را فراموش نکن!",
+          "x": "CASE City WHEN 'Tehran' THEN 'Capital' ELSE 'Other' END"
+        },
+        {
+          "t": "شکل سادهٔ CASE",
+          "d": "CASE نام‌ستون WHEN مقدار THEN نتیجه — مقایسهٔ «برابری» با یک ستون؛ برای هر مقدار دلخواه یک WHEN می‌گذاری؛ ELSE وقتی است که هیچ WHEN نخورد؛ اگر ELSE نگذاری و هیچ WHEN نخورد، نتیجه NULL می‌شود.",
+          "x": "CASE City WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+        "اجرا کن؛ ستون جدید برچسب هر شهر را نشان می‌دهد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-05",
+      "world": "W7",
+      "title": "CASE جست‌وجوشده",
+      "syllabusTags": [
+        "CASE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "حالت جست‌وجوشده یعنی CASE WHEN شرط THEN ... — شرایط دلخواه با مقایسهٔ بازه‌ای. سن‌ها را به گروه‌های سنی تبدیل می‌کنیم.",
+      "task": "ستونی به نام AgeGroup بساز: اگر Age>=35 مقدار 'Senior'، اگر Age>=28 مقدار 'Mid'، وگرنه 'Junior'؛ به‌همراه FullName.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE\n    WHEN -- شرط‌ها به‌ترتیب\n  END AS AgeGroup\nFROM Person\n",
+      "hints": [
+        "شکل: CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END",
+        "شرط‌ها از بالا به پایین ارزیابی می‌شوند و اولین شرط درست می‌برد؛ پس ترتیب مهم است.",
+        "اگر ترتیب را برعکس بنویسی همه ۲۸+ به 'Mid' می‌رسند!"
+      ],
+      "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE WHEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "در CASE جست‌وجوشده بعد از WHEN یک شرط کامل می‌آید (حتی چند شرط با AND/OR). وقتی Age مقدار NULL دارد، هیچ WHEN‌ای درست نمی‌شود و ELSE اجرا می‌شود.",
+      "trap": "ترتیب WHENها: شرط‌های محدودتر باید بالاتر باشند وگرنه هرگز به آن‌ها نمی‌رسی.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE جست‌وجوشده",
+          "d": "شکل دوم CASE وقتی است که «شرط» داریم نه برابری ساده: CASE WHEN شرط THEN نتیجه — برای بازه‌ها (سن)، مقایسه‌ها و شرط‌های چندتایی. هیچ ستونی بعد از CASE نمی‌آید؛ شرط کامل داخل WHEN است.",
+          "x": "CASE WHEN Age >= 35 THEN 'Senior' ELSE 'Junior' END"
+        },
+        {
+          "t": "ترتیب WHENها مهم است!",
+          "d": "SQL اولین WHEN درست را انتخاب می‌کند و بقیه را نگاه نمی‌کند. پس از «خاص/بزرگ» به «عام/کوچک» بنویس: اول Age >= 35 بعد Age >= 28 — اگر برعکس بنویسی، همهٔ ۴۰ ساله‌ها هم در گروه Mid می‌افتند و جواب غلط می‌شود."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup",
+        "FROM Person; — ترتیب WHENها را عوض نکن!",
+        "اجرا کن؛ سن‌ها را چک کن تا مطمئن شوی گروه‌ها درست‌اند.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-06",
+      "world": "W7",
+      "title": "CASE داخل تجمیع",
+      "syllabusTags": [
+        "CASE",
+        "SUM",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "الگوی معروف: SUM(CASE WHEN شرط THEN 1 ELSE 0 END) برای شمارش گروهی بدون GROUP BY — «شمارش مشروط».",
+      "task": "از جدول Certificate دو ستون برگردان در یک سطر: تعداد گواهی‌های با نمرهٔ ۱۸ به بالا با نام Passed، و کمتر از ۱۸ با نام Failed — با SUM(CASE ...) یا COUNT(CASE ...).",
+      "db": "certdb",
+      "starterSQL": "SELECT -- دو شمارش مشروط با CASE\nFROM Certificate\n",
+      "hints": [
+        "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) — نمرهٔ NULL به ELSE می‌افتد و صفر می‌شود!",
+        "اگر نمی‌خواهی NULLها شمرده شوند، شرط را tighter کن: WHEN Score >= 18 THEN 1 ELSE 0",
+        "همین کار با COUNT(CASE WHEN Score >= 18 THEN 1 END) هم می‌شود؛ NULL شمرده نمی‌شود."
+      ],
+      "solution": "SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "دو گواهی نمرهٔ ۱۸+ (۱۸٫۵ و ۱۹) و دو گواهی کمتر از ۱۸ (۱۶٫۲ و ۱۷٫۷۵)؛ گواهی بی‌نمره در هیچ‌کدام نیامده چون شرط Score>=18 برای NULL نامعلوم است و به ELSE صفر می‌رسد. همین الگو داخل GROUP BY هم pivot می‌سازد.",
+      "trap": "CASE داخل ORDER BY هم مجاز است: ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END، City",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE داخل تجمیع",
+          "d": "الگوی معروف «شمارش شرطی»: SUM(CASE WHEN شرط THEN 1 ELSE 0 END) — به‌ازای هر سطر ۱ یا ۰ می‌سازد و جمعشان = تعداد سطرهای واجد شرط. وظیفه‌اش گرفتن چند آمار متفاوت در «یک کوئری» است؛ طراحان امتحان عاشق این الگو هستند.",
+          "x": "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed"
+        },
+        {
+          "t": "شکل COUNT",
+          "d": "همان کار با COUNT: COUNT(CASE WHEN Score >= 18 THEN 1 END) — چون COUNT فقط مقدار غیر NULL را می‌شمارد، وقتی شرط نخورد NULL می‌ماند و شمرده نمی‌شود. هر دو شکل درست است."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed",
+        "FROM Certificate; — بدون GROUP BY.",
+        "اجرا کن؛ دو عدد ببین و جمع‌شان را با COUNT(*) مقایسه کن.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-07",
+      "world": "W7",
+      "title": "زیرکوئری با IN — گواهی‌های آینده",
+      "syllabusTags": [
+        "SUBQUERY",
+        "IN",
+        "GETDATE"
+      ],
+      "difficulty": 3,
+      "story": "افرادی را می‌خواهیم که در فهرست دارندگان «گواهی‌های ثبت‌شده برای آینده» هستند. اول زیرکوئری، بعد فیلتر بیرونی — پنل بصری همین دو گام را انیمیت می‌کند.",
+      "task": "این کوئری را بنویس: SELECT * FROM person p WHERE p.personid IN (SELECT personid FROM Certificate c WHERE c.[Date] > GETDATE()) — با همان شکل، فقط با جدول‌های Person و Certificate و ستون [Date] درست.",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person p\nWHERE p.PersonID\n-- IN (SELECT ... ) را کامل کن\n",
+      "hints": [
+        "زیرکوئری: (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE())",
+        "IN یک فهرست از خروجی زیرکوئری می‌گیرد؛ فقط یک ستون باید برگرداند.",
+        "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());"
+      ],
+      "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN",
+          "GETDATE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "altSolutions": [
+        {
+          "title": "معادل EXISTS",
+          "sql": "SELECT * FROM Person p WHERE EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID AND c.[Date] > GETDATE());",
+          "explain": "EXISTS به‌ازای هر سطر بیرونی چک می‌کند «حداقل یک تطابق هست؟»؛ برای جدول‌های بزرگ معمولاً سریع‌تر از IN است."
+        },
+        {
+          "title": "معادل JOIN",
+          "sql": "SELECT DISTINCT p.* FROM Person p INNER JOIN Certificate c ON c.PersonID = p.PersonID WHERE c.[Date] > GETDATE();",
+          "explain": "JOIN با DISTINCT همان افراد را می‌دهد؛ حواس‌ات باشد علی دو گواهی آینده دارد و بدون DISTINCT دو بار می‌آید."
+        }
+      ],
+      "explain": "اول زیرکوئری اجرا می‌شود و فهرست PersonIDهای «گواهی آینده‌دار» را می‌سازد (علی و سارا)، بعد سطرهای Person که در آن فهرست هستند برمی‌گردند. این سه راه (IN/EXISTS/JOIN+DISTINCT) در امتحان معادل‌اند.",
+      "trap": "زیرکوئری داخل IN باید دقیقاً یک ستون برگرداند؛ دو ستون خطا می‌دهد.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "زیرکوئری (SUBQUERY)",
+          "d": "چیکار می‌کند؟ یک SELECT کامل داخل پرانتز داخل SELECT دیگر می‌نشیند. وظیفه‌اش دو مرحله‌ای‌کردن سؤال است: «اول لیست X را بساز، بعد سطرهایی را بگیر که در آن لیست‌اند». چطور کار می‌کند؟ SQL اول زیرکوئریِ داخل پرانتز را اجرا می‌کند، لیست می‌سازد، و IN با آن لیست کار می‌کند.",
+          "x": "WHERE PersonID IN (SELECT PersonID FROM Certificate WHERE ...)"
+        },
+        {
+          "t": "سه راه معادل",
+          "d": "همین سؤال را می‌شود با IN، با EXISTS و با JOIN هم نوشت — هر سه جواب یکسان می‌دهند و در امتحان هر سه قابل قبول‌اند. بعد از ثبت، تب «سه راه‌حل» را باز کن و تفاوت‌شان را ببین."
+        }
+      ],
+      "steps": [
+        "کوئری اصلی را بنویس: SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+        "اجرا کن؛ افرادی که گواهیِ آینده دارند می‌آیند.",
+        "از تب «سه راه‌حل» دو شکل EXISTS و JOIN را هم اجرا کن و مقایسه کن.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-08",
+      "world": "W7",
+      "title": "زیرکوئری اسکالر",
+      "syllabusTags": [
+        "SUBQUERY",
+        "AVG"
+      ],
+      "difficulty": 3,
+      "story": "زیرکوئری اسکالر فقط «یک مقدار» برمی‌گرداند و می‌شود مثل یک عدد با آن مقایسه کرد. کسانی را می‌خواهیم که سن‌شان بالاتر از میانگین کل است.",
+      "task": "افرادی را برگردان که Age آن‌ها بیشتر از میانگینِ سنِ همهٔ افراد است — میانگین را با زیرکوئری در WHERE بگیر.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE Age > -- زیرکوئری اسکالر\n",
+      "hints": [
+        "شکل: WHERE Age > (SELECT AVG(Age) FROM Person)",
+        "زیرکوئری اسکالر باید حتماً یک ستون و یک سطر برگرداند.",
+        "یادآوری تلهٔ ۶: AVG روی int خروجی int می‌دهد — ۳۴."
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SELECT AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "زیرکوئری اسکالر اول اجرا می‌شود (میانگین = ۳۴)، بعد بیرونی با آن مقایسه می‌کند. اگر زیرکوئری بیش از یک سطر برگرداند خطای «subquery returned more than 1 value» می‌گیری.",
+      "trap": "می‌توانی زیرکوئری اسکالر را در SELECT هم بگذاری: SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "زیرکوئری اسکالر",
+          "d": "اسکالر یعنی «تک‌مقداری»: زیرکوئری‌ای که دقیقاً یک عدد برمی‌گرداند و می‌تواند جای یک مقدار معمولی بنشیند. وظیفه‌اش مقایسه با «میانگین/بیشترین/کمترین کل» بدون دانستن عدد است — SQL خودش عدد را می‌گیرد.",
+          "x": "WHERE Age > (SELECT AVG(Age) FROM Person)"
+        },
+        {
+          "t": "چرا پرانتز؟",
+          "d": "پرانتز می‌گوید «اول این را حساب کن». SQL یک‌بار میانگین را می‌گیرد و بعد هر سطر با همان عدد مقایسه می‌شود. اگر زیرکوئری بیشتر از یک مقدار برگرداند، در این‌جا خطا می‌گیری."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT * FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+        "اجرا کن؛ فقط بالام میانگین‌ها بیایند.",
+        "برای فهم بهتر: SELECT AVG(Age) FROM Person را جدا اجرا کن و عددش را ببین.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w7-09",
+      "world": "W7",
+      "title": "EXISTS / NOT EXISTS و correlated",
+      "syllabusTags": [
+        "SUBQUERY",
+        "EXISTS",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "زیرکوئری correlated به هر سطر جدول بیرونی «می‌چسبد» و برای آن ارزیابی می‌شود؛ EXISTS فقط می‌پرسد «هیچ سطری هست؟» و به‌محض پیدا کردن اولین تطابق متوقف می‌شود.",
+      "task": "نام شرکت مشتری‌هایی را برگردان که حداقل یک سفارش دارند — با WHERE EXISTS روی Orders که با c.CustomerID هم‌بسته است.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nWHERE -- EXISTS با زیرکوئری هم‌بسته\n",
+      "hints": [
+        "شکل: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)",
+        "SELECT 1 یک قرارداد رایج است؛ EXISTS به ستون‌ها اهمیت نمی‌دهد.",
+        "معادل‌ها: INNER JOIN DISTINCT یا IN — ولی NOT IN این‌جا NULL دردسر ندارد چون CustomerID سفارش‌ها می‌تواند NULL باشد! NOT EXISTS امن‌ترین است."
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "EXISTS"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "EXISTS correlated برای هر مشتری یک‌بار اجرا می‌شود و خروجی «موجود/نیست» است؛ بدون تطابق، سطر بیرونی حذف می‌شود. برای anti-join امن: NOT EXISTS — چون با NULL در NOT IN مشکل ندارد.",
+      "trap": "تلهٔ شمارهٔ ۹: WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) وقتی فهرست NULL داشته باشد هیچ سطری نمی‌دهد؛ NOT EXISTS نمی‌دهد.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "EXISTS",
+          "d": "چیکار می‌کند؟ فقط یک سؤال بله/نه می‌پرسد: «آیا حداقل یک سطر پیدا می‌شود؟» — پیدا شد true، نشد false؛ به محض پیدا شدن اولین سطر هم دست می‌کشد (سریع است). وظیفه‌اش چک‌کردن وجود، بدون نیاز به خواندن همهٔ سطرها.",
+          "x": "WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)"
+        },
+        {
+          "t": "زیرکوئری هم‌بسته (correlated)",
+          "d": "اینجا زیرکوئری به ستون جدول بیرونی اشاره می‌کند (c.CustomerID) — یعنی به‌ازای «هر مشتری» یک‌بار اجرا می‌شود و می‌پرسد: «برای این مشتری سفارشی هست؟». SELECT 1 یعنی مقدار مهم نیست، وجود مهم است."
+        },
+        {
+          "t": "EXISTS یا IN؟",
+          "d": "EXISTS مزیت مهمی دارد: با NULLها مشکل ندارد (تلهٔ NOT IN را یادت هست!) و در جدول‌های بزرگ معمولاً سریع‌تر است. NOT EXISTS یعنی «هیچ‌وقت پیدا نشد»."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT c.CompanyName FROM Customers c",
+        "شرط وجود: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+        "اجرا کن؛ فقط مشتری‌های سفارش‌دار بیایند.",
+        "ثبت جواب."
+      ]
+    }
+  ]
+}

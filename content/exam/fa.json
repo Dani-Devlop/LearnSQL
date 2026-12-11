@@ -1,0 +1,207 @@
+[
+  {
+    "id": "eq1", "type": "query", "db": "certdb", "tags": ["WHERE", "LIKE"],
+    "prompt": "افرادی را برگردان که شهرشان با حرف T شروع می‌شود؛ ستون‌های خروجی: FullName و City.",
+    "starter": "SELECT FullName, City\nFROM Person\nWHERE ...",
+    "solution": "SELECT FullName, City FROM Person WHERE City LIKE 'T%';",
+    "ordered": false,
+    "explanation": "الگوی 'T%' یعنی شروع با T و ادامهٔ هرچیزی. LIKE انتخاب درست جستجوی الگو در SQL Server است."
+  },
+  {
+    "id": "eq2", "type": "query", "db": "certdb", "tags": ["TOP", "ORDER BY"],
+    "prompt": "سه گواهی با بالاترین نمره را برگردان (CertID و Score) — مرتب بر اساس Score نزولی.",
+    "starter": "SELECT ...",
+    "solution": "SELECT TOP 3 CertID, Score FROM Certificate ORDER BY Score DESC;",
+    "ordered": false,
+    "explanation": "TOP بدون ORDER BY معنای «بیشترین» نمی‌دهد؛ اول مرتب بعد برش. LIMIT در SQL Server وجود ندارد."
+  },
+  {
+    "id": "eq3", "type": "query", "db": "certdb", "tags": ["COUNT", "DISTINCT"],
+    "prompt": "از جدول Certificate برگردان: تعداد کل گواهی‌ها با نام Total، تعداد نمره‌دارها با نام Scored، تعداد نفرات متمایز با نام Persons.",
+    "starter": "SELECT ...",
+    "solution": "SELECT COUNT(*) AS Total, COUNT(Score) AS Scored, COUNT(DISTINCT PersonID) AS Persons FROM Certificate;",
+    "ordered": false,
+    "explanation": "COUNT(*) همهٔ سطرها؛ COUNT(col) غیرNULLها؛ COUNT(DISTINCT col) مقدارهای یکتا. گواهی بی‌نمره فقط در COUNT(*) می‌آید."
+  },
+  {
+    "id": "eq4", "type": "query", "db": "shopdb", "tags": ["GROUP BY", "HAVING", "COUNT"],
+    "prompt": "مشتری‌هایی که دست‌کم دو سفارش دارند را برگردان: CustomerID و تعداد سفارش با نام OrderCount.",
+    "starter": "SELECT ...",
+    "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+    "ordered": false,
+    "explanation": "فیلتر بعد از گروه‌بندی فقط با HAVING ممکن است؛ WHERE روی سطرهاست و تابع تجمیعی در آن خطا می‌دهد."
+  },
+  {
+    "id": "eq5", "type": "query", "db": "shopdb", "tags": ["LEFT JOIN", "IS NULL"],
+    "prompt": "نام شرکت مشتری‌هایی را برگردان که هیچ سفارشی ثبت نکرده‌اند.",
+    "starter": "SELECT ...",
+    "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+    "ordered": false,
+    "explanation": "الگوی anti-join: LEFT JOIN + IS NULL روی ستونی از جدول راست."
+  },
+  {
+    "id": "eq6", "type": "query", "db": "shopdb", "tags": ["JOIN"],
+    "prompt": "برای سفارش‌های شمارهٔ ۱ و ۲، نام شرکت، شناسهٔ سفارش، نام محصول و تعداد را برگردان.",
+    "starter": "SELECT ...",
+    "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 2 ORDER BY o.OrderID;",
+    "ordered": false,
+    "explanation": "زنجیرهٔ JOIN: Orders→Customers، Orders→OrderDetails، OrderDetails→Products."
+  },
+  {
+    "id": "eq7", "type": "query", "db": "shopdb", "tags": ["UNION"],
+    "prompt": "شهرهای متمایز مشتری‌ها و شهرهای ارسال را در یک ستون ترکیب کن (حذف تکراری) و مرتب بر اساس شهر.",
+    "starter": "SELECT ...",
+    "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+    "ordered": false,
+    "explanation": "UNION تکراری‌ها را حذف می‌کند؛ ORDER BY فقط یک‌بار در آخر."
+  },
+  {
+    "id": "eq8", "type": "query", "db": "certdb", "tags": ["CASE"],
+    "prompt": "برای هر شخص ستونی به نام AgeGroup بساز: سن ۳۵ به بالا 'Senior'، ۲۸ تا ۳۴ 'Mid'، کمتر 'Junior'.",
+    "starter": "SELECT ...",
+    "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+    "ordered": false,
+    "explanation": "در CASE جست‌وجوشده ترتیب WHENها مهم است؛ شرط‌های محدودتر بالاتر."
+  },
+  {
+    "id": "eq9", "type": "query", "db": "certdb", "tags": ["SUBQUERY", "IN", "GETDATE"],
+    "prompt": "افرادی را برگردان که در فهرست دارندگان گواهی‌های «آینده» هستند — با زیرکوئری IN روی Certificate با شرط [Date] > GETDATE().",
+    "starter": "SELECT * FROM Person p\nWHERE p.PersonID IN (...)",
+    "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+    "ordered": false,
+    "explanation": "زیرکوئری یک ستون برمی‌گرداند؛ معادل‌های EXISTS و JOIN+DISTINCT هم درست‌اند."
+  },
+  {
+    "id": "eq10", "type": "query", "db": "workshopdb", "tags": ["CREATE", "PRIMARY KEY", "INSERT"],
+    "prompt": "جدول Product بساز (ProductID int با PRIMARY KEY، Name nvarchar(30) NOT NULL، Price decimal(10,2))، دو سطر درج کن: (1,'Chai',18.50) و (2,'Chang',19.00)، بعد کل جدول را SELECT کن.",
+    "starter": "CREATE TABLE Product (...)",
+    "solution": "CREATE TABLE Product (ProductID int PRIMARY KEY, Name nvarchar(30) NOT NULL, Price decimal(10,2));\nINSERT INTO Product VALUES (1, 'Chai', 18.50), (2, 'Chang', 19.00);\nSELECT * FROM Product;",
+    "ordered": false,
+    "explanation": "PK خودش NOT NULL هم هست؛ مقادیر اعشاری را بدون کوتیشن بده."
+  },
+  {
+    "id": "eq11", "type": "output", "db": "shopdb", "tags": ["GROUP BY"],
+    "prompt": "کدام جدول، خروجی کوئری زیر است؟",
+    "showSQL": "SELECT Country, COUNT(*) AS Cnt\nFROM Customers\nGROUP BY Country\nORDER BY Country;",
+    "options": [
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 2], ["Mexico", 2], ["Spain", 1], ["Sweden", 1], ["UK", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 2], ["Mexico", 1], ["Spain", 1], ["Sweden", 1], ["UK", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["Germany", 2], ["Mexico", 2], ["UK", 1], ["Sweden", 1], ["Spain", 1], ["France", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 3], ["Mexico", 2], ["Spain", 1], ["Sweden", 1], ["UK", 1]] }
+    ],
+    "correct": 0,
+    "explanation": "آلمان دو شهر دارد (Berlin و Mannheim) و مکزیک دو مشتری؛ مرتب‌سازی صعودی الفبایی."
+  },
+  {
+    "id": "eq12", "type": "output", "db": "shopdb", "tags": ["LEFT JOIN", "ORDER BY"],
+    "prompt": "کدام جدول، خروجی کوئری زیر است؟",
+    "showSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\nORDER BY o.OrderID;",
+    "options": [
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10], ["Bolido Comidas", null]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10], ["Bolido Comidas", null]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Bolido Comidas", null], ["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10]] }
+    ],
+    "correct": 0,
+    "explanation": "LEFT JOIN مشتری بی‌سفارش (Bolido) را با OrderID=NULL می‌آورد و در SQL Server در مرتب‌سازی ASC مقدار NULL آخر است."
+  },
+  {
+    "id": "eq13", "type": "output", "db": "shopdb", "tags": ["COUNT", "DISTINCT"],
+    "prompt": "کدام سطر، خروجی کوئری زیر است؟",
+    "showSQL": "SELECT COUNT(*) AS AllOrders,\n       COUNT(ShipCity) AS NamedCities,\n       COUNT(DISTINCT EmployeeID) AS DistinctEmployees\nFROM Orders;",
+    "options": [
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 10, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 11, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[10, 10, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 10, 7]] }
+    ],
+    "correct": 0,
+    "explanation": "۱۱ سفارش؛ سفارش مهمان ShipCity ندارد پس NamedCities=۱۰؛ کارمندان متمایز: ۶ نفر."
+  },
+  {
+    "id": "eq14", "type": "output", "db": "certdb", "tags": ["TOP", "WITH TIES", "ORDER BY"],
+    "prompt": "کدام جدول، خروجی کوئری زیر است؟",
+    "showSQL": "SELECT TOP 2 WITH TIES FullName, Age\nFROM Person\nORDER BY Age DESC;",
+    "options": [
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37]] },
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37]] },
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37], ["Ali Rezaei", 34]] },
+      { "columns": ["FullName", "Age"], "rows": [["Ali Rezaei", 34], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37], ["Reza Karimi", 41]] }
+    ],
+    "correct": 0,
+    "explanation": "TOP 2 سطرها را می‌گیرد ولی WITH TIES سطر مساوی با آخرین سطر (۳۷ سالهٔ دوم) را هم اضافه می‌کند؛ پس ۳ سطر."
+  },
+  {
+    "id": "eq15", "type": "output", "db": "certdb", "tags": ["CASE"],
+    "prompt": "کدام جدول، خروجی کوئری زیر است؟",
+    "showSQL": "SELECT FullName,\n  CASE WHEN Age >= 35 THEN 'Senior'\n       WHEN Age >= 28 THEN 'Mid'\n       ELSE 'Junior' END AS AgeGroup\nFROM Person\nORDER BY FullName;",
+    "options": [
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Senior"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Mid"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Mid"], ["Sara Mousavi", "Mid"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Junior"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] }
+    ],
+    "correct": 0,
+    "explanation": "۳۴→Mid، ۲۸→Mid (شرط دوم)، ۴۱/۳۷→Senior، ۳۰→Mid. مرتب‌سازی الفبایی نام."
+  },
+  {
+    "id": "eq16", "type": "mcq", "tags": ["BETWEEN"],
+    "prompt": "با BETWEEN 30 AND 37 روی ستون Age، کدام سطرها برگردانده می‌شوند؟",
+    "options": [
+      "فقط سطرهایی که Age اکیداً بین ۳۱ تا ۳۶ است",
+      "سطرهایی با Age از ۳۰ تا ۳۷ شامل خود ۳۰ و خود ۳۷",
+      "سطرهایی با Age از ۳۰ تا ۳۶ (۳۷ حذف می‌شود)",
+      "بستگی به تنظیمات دیتابیس دارد"
+    ],
+    "correct": 1,
+    "explanation": "BETWEEN در SQL Server دو سر بازه را شامل می‌شود؛ معادل Age >= 30 AND Age <= 37."
+  },
+  {
+    "id": "eq17", "type": "mcq", "tags": ["AS", "WHERE"],
+    "prompt": "کدام کوئری بدون خطا اجرا می‌شود؟",
+    "options": [
+      "SELECT FullName AS Name FROM Person WHERE Name LIKE 'A%';",
+      "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%' ORDER BY Name;",
+      "SELECT FullName AS Name FROM Person WHERE Name = 'Ali' GROUP BY Name;",
+      "SELECT FullName AS Name FROM Person HAVING FullName LIKE 'A%';"
+    ],
+    "correct": 1,
+    "explanation": "alias در WHERE و GROUP BY و HAVING مجاز نیست؛ در ORDER BY مجاز است چون بعد از SELECT اجرا می‌شود."
+  },
+  {
+    "id": "eq18", "type": "mcq", "tags": ["NOT IN", "SUBQUERY"],
+    "prompt": "اگر زیرکوئری داخل NOT IN حتی یک مقدار NULL برگرداند، نتیجه چه می‌شود و بهترین جایگزین چیست؟",
+    "options": [
+      "فقط سطرهای NULL حذف می‌شوند؛ NOT IN امن است",
+      "نتیجهٔ کل خالی می‌شود؛ بهترین جایگزین NOT EXISTS است",
+      "نتیجه درست می‌ماند؛ NULL مثل صفر رفتار می‌کند",
+      "خطای syntax می‌گیریم"
+    ],
+    "correct": 1,
+    "explanation": "x NOT IN (1,2,NULL) شامل مقایسهٔ x<>NULL می‌شود که UNKNOWN است؛ پس هیچ سطری TRUE نمی‌شود. NOT EXISTS این مشکل را ندارد."
+  },
+  {
+    "id": "eq19", "type": "mcq", "tags": ["DELETE", "TRUNCATE", "DROP"],
+    "prompt": "کدام گزینه دربارهٔ DELETE، TRUNCATE و DROP در SQL Server درست است؟",
+    "options": [
+      "TRUNCATE ساختار جدول را هم حذف می‌کند",
+      "DELETE شمارندهٔ IDENTITY را ریست می‌کند ولی TRUNCATE نه",
+      "TRUNCATE همهٔ سطرها را حذف و شمارندهٔ IDENTITY را به seed برمی‌گرداند؛ DROP کل جدول را حذف می‌کند",
+      "هر سه دقیقاً یک‌اند؛ فقط سرعت فرق می‌کند"
+    ],
+    "correct": 2,
+    "explanation": "DELETE سطری و شرط‌دار است و شمارنده را نگه می‌دارد؛ TRUNCATE کل داده را پاک و شمارنده را ریست می‌کند؛ DROP شیء جدول را می‌حذف."
+  },
+  {
+    "id": "eq20", "type": "mcq", "tags": ["UNION"],
+    "prompt": "دو SELECT در یک UNION هر کدام ۳ ستون دارند؛ کدام مورد دربارهٔ قواعد UNION درست است؟",
+    "options": [
+      "می‌توان داخل هر SELECT جداگانه ORDER BY گذاشت",
+      "UNION ALL سطرهای تکراری را حذف می‌کند و UNION نگه می‌دارد",
+      "تعداد و ترتیب ستون‌ها باید یکی باشد و ORDER BY فقط یک‌بار در پایان می‌آید؛ UNION تکراری‌ها را حذف می‌کند",
+      "نام ستون‌های خروجی از SELECT دوم گرفته می‌شود"
+    ],
+    "correct": 2,
+    "explanation": "قواعد: تعداد/ترتیب ستون برابر، ORDER BY فقط در آخر، UNION حذف تکراری و UNION ALL نگه‌داشتن؛ نام ستون‌ها از SELECT اول می‌آید."
+  }
+]

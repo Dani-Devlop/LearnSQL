@@ -1,0 +1,68 @@
+{
+  "certdb": {
+    "intro": "certdb es un centro que emite certificados: guarda una lista de personas y registra qué certificados ha obtenido cada persona. Tiene dos tablas conectadas entre sí por una línea (una clave foránea).",
+    "tables": [
+      {
+        "name": "Person",
+        "what": "La lista principal de personas; cada fila = una persona con un nombre, una ciudad y una edad.",
+        "keys": "PersonID es la clave primaria y es IDENTITY, es decir, se numera sola automáticamente desde 1 y nunca se repite; FullName es obligatorio (NOT NULL); City y Age son opcionales y pueden ser NULL — como Reza Karimi, cuya ciudad nunca se registró.",
+        "links": "Es la tabla padre y no está conectada con ninguna otra tabla; Certificate se conecta a ella con una clave foránea."
+      },
+      {
+        "name": "Certificate",
+        "what": "Guarda los certificados que se han emitido; cada fila = un certificado con una fecha de emisión y una calificación de examen.",
+        "keys": "CertID es la clave primaria automática; PersonID es una clave foránea (FK) que indica a qué persona pertenece este certificado; Score puede ser NULL — como el último certificado, que todavía no tiene calificación.",
+        "links": "Se conecta a Person a través de PersonID; una persona puede tener varios certificados (una relación uno a muchos) — por ejemplo, Ali Rezaei tiene dos certificados y Mariam Ahmadi tiene solo uno."
+      }
+    ],
+    "relations": [
+      "Certificate.PersonID ← Person.PersonID — uno a muchos: cada certificado tiene exactamente un dueño, y cada persona puede obtener varios certificados. Algunas personas (como Reza Karimi) no tienen ningún certificado; para verlas junto a los certificados necesitas un LEFT JOIN, no un INNER JOIN."
+    ]
+  },
+  "shopdb": {
+    "intro": "shopdb es una tienda pequeña: los clientes hacen pedidos, los empleados registran los pedidos y cada pedido se compone de varios productos. Tiene 5 tablas conectadas entre sí por líneas de clave foránea.",
+    "tables": [
+      {
+        "name": "Customers",
+        "what": "Guarda los clientes; cada fila = un comprador (una empresa o una persona) con una ciudad, un país y un nombre de contacto.",
+        "keys": "CustomerID es la clave primaria automática; todas las demás columnas son opcionales excepto CompanyName.",
+        "links": "Orders se conecta a esta tabla mediante CustomerID. Ojo: los datos contienen un pedido de invitado con CustomerID = NULL (un pedido sin cliente) — perfecto para practicar RIGHT/FULL JOIN."
+      },
+      {
+        "name": "Employees",
+        "what": "Guarda los empleados de ventas; cada fila = un empleado de la tienda.",
+        "keys": "EmployeeID es la clave primaria automática; ManagerID es una clave foránea que apunta a esta misma tabla e indica quién es el jefe de cada empleado (una estructura de árbol — una autorreferencia). Por ejemplo, Janet depende de Nancy.",
+        "links": "Orders se conecta a ella mediante EmployeeID; y ella se conecta consigo misma mediante ManagerID — eso se llama un SELF JOIN."
+      },
+      {
+        "name": "Products",
+        "what": "El catálogo de productos; cada fila = un producto con una categoría, un precio unitario y las existencias disponibles.",
+        "keys": "ProductID es la clave primaria automática; UnitPrice es el precio (decimal); UnitsInStock es el stock del almacén — el producto Teatime tiene cero existencias.",
+        "links": "OrderDetails se conecta a ella mediante ProductID; así averiguas «qué producto estaba en qué pedido»."
+      },
+      {
+        "name": "Orders",
+        "what": "Guarda los pedidos; cada fila = un evento de compra: qué cliente, con qué empleado, en qué fecha y con envío a qué ciudad.",
+        "keys": "OrderID es la clave primaria automática; CustomerID y EmployeeID son dos claves foráneas; OrderDate y ShipCity pueden ser NULL.",
+        "links": "Se conecta a Customers y a Employees, y OrderDetails también se conecta a ella — el centro de la rama de pedidos."
+      },
+      {
+        "name": "OrderDetails",
+        "what": "Guarda las líneas de cada pedido; cada fila = un producto dentro de un pedido, con la cantidad, el precio en el momento de la venta y el descuento.",
+        "keys": "Tiene dos claves foráneas: OrderID (a qué pedido pertenece esta línea) y ProductID (qué producto); Quantity y UnitPrice son obligatorios; Discount es opcional.",
+        "links": "Hace de puente entre Orders y Products — una relación muchos a muchos: un pedido tiene varios productos y un producto aparece en varios pedidos. El JOIN de tres tablas sale de este puente."
+      }
+    ],
+    "relations": [
+      "Orders.CustomerID ← Customers.CustomerID — cada pedido tiene como mucho un cliente, y cada cliente tiene varios pedidos (uno a muchos).",
+      "Orders.EmployeeID ← Employees.EmployeeID — cada pedido lo registró un empleado (uno a muchos).",
+      "Employees.ManagerID ← Employees.EmployeeID — autorreferencia: el jefe de cada empleado también es un empleado; para ver el nombre del jefe tienes que hacer un JOIN de la tabla consigo misma otra vez.",
+      "OrderDetails.OrderID ← Orders.OrderID y OrderDetails.ProductID ← Products.ProductID — la tabla OrderDetails es el puente de muchos a muchos; por eso «ventas por categoría de producto» necesita tres tablas."
+    ]
+  },
+  "workshopdb": {
+    "intro": "Esta base de datos está vacía a propósito: en estos pasos construyes tú mismo las tablas con CREATE TABLE y defines las columnas. Después de ejecutar tu código, este diagrama se llena con tus propias tablas.",
+    "tables": [],
+    "relations": []
+  }
+}

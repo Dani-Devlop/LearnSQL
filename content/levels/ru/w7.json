@@ -1,0 +1,490 @@
+{
+  "world": "W7",
+  "title": "UNION / CASE / Подзапросы",
+  "levels": [
+    {
+      "id": "w7-01",
+      "world": "W7",
+      "title": "UNION — объединение и удаление дубликатов",
+      "syllabusTags": [
+        "UNION",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "Города клиентов (City) и адреса доставки (ShipCity) — два отдельных списка; с UNION их можно объединить в один столбец. UNION автоматически убирает дубликаты.",
+      "task": "Объедини уникальные города: SELECT City FROM Customers и SELECT ShipCity FROM Orders через UNION (без ALL).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- добавь UNION\n",
+      "hints": [
+        "Шаблон: SELECT City FROM Customers UNION SELECT ShipCity FROM Orders",
+        "Оба SELECT должны иметь одинаковое число столбцов и их порядок.",
+        "По умолчанию UNION ведёт себя как DISTINCT."
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION"
+        ],
+        "mustNotInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "UNION работает как DISTINCT по всему объединённому результату; NULL-ы тоже дедуплицируются между собой. Имена столбцов вывода приходят от первого SELECT.",
+      "trap": "Ловушка номер 10: число столбцов и порядок типов должны совпадать в обоих SELECT; и ORDER BY тоже — один раз, в самом конце.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION",
+          "d": "Что делает? Ставит результаты двух SELECT «друг на друга» (не рядом!) и убирает дубликаты. Его работа — объединять списки одинаковой формы: города клиентов + адреса доставки = один уникальный список городов. Как работает? Пишешь два SELECT и ставишь UNION между ними.",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders"
+        },
+        {
+          "t": "Правила UNION",
+          "d": "Два SELECT должны иметь «равное число столбцов» и «совместимые типы»; имена столбцов вывода приходят от первого SELECT; ORDER BY только в самом конце (следующий уровень)."
+        }
+      ],
+      "steps": [
+        "Первый SELECT: SELECT City FROM Customers",
+        "UNION",
+        "Второй SELECT: SELECT ShipCity FROM Orders;",
+        "Запусти; дубликаты исчезли — каждый город по одному разу.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-02",
+      "world": "W7",
+      "title": "UNION ALL — пусть дубликаты остаются",
+      "syllabusTags": [
+        "UNION",
+        "UNION ALL"
+      ],
+      "difficulty": 2,
+      "story": "Те же два списка городов, в этот раз без удаления дубликатов: UNION ALL. Сравни число строк, чтобы разница между UNION и UNION ALL по-настоящему уложилась.",
+      "task": "Объедини те же два SELECT через UNION ALL, чтобы пришла каждая строка (включая дубликаты).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- добавь UNION ALL\n",
+      "hints": [
+        "У UNION ALL нет фильтра дубликатов, и он быстрее.",
+        "Строки считаются дубликатами по полному значению строки.",
+        "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+      ],
+      "solution": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "8 городов клиентов + 11 городов доставки = 19 строк в UNION ALL; в UNION остаётся только 8 строк. Если экзамен просит «все записи, даже дубликаты», ответ — UNION ALL.",
+      "trap": "UNION (без ALL) медленнее, потому что чистит дубликаты; если важна скорость, а дубликаты не проблема, UNION ALL — лучший выбор.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION ALL",
+          "d": "Что делает? Ставит друг на друга, как UNION, но «оставляет дубликаты». Его работа — посчитать/показать каждую запись; он ещё и быстрее, потому что нет проверки дубликатов. Разница между UNION и UNION ALL — экзаменационная ловушка номер 10.",
+          "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+        }
+      ],
+      "steps": [
+        "Напиши тот же запрос, что в прошлом уровне, но вместо UNION напиши: UNION ALL",
+        "Запусти; число строк больше, чем раньше, потому что дубликаты остались.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-03",
+      "world": "W7",
+      "title": "UNION + ORDER BY в конце",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 3,
+      "story": "В UNION-комбинации сортировка разрешена только один раз и только в самом конце всего результата — не внутри каждого SELECT.",
+      "task": "Собери ту же комбинацию городов через UNION и отсортируй итоговый результат по столбцу City по возрастанию (ORDER BY только в конце).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- финальная сортировка\n",
+      "hints": [
+        "ORDER BY после последнего SELECT; в середине его повторять нельзя.",
+        "Сортировка работает по столбцам финального вывода (здесь City).",
+        "... UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "В SQL Server только последний SELECT всей комбинации может иметь ORDER BY; дай ORDER BY средним SELECT — получишь синтаксическую ошибку (разве что с TOP). Имя столбца сортировки берётся из имён финального вывода.",
+      "trap": "Неправильный порядок: SELECT ... ORDER BY City UNION ... — раз правило «один раз и в самом конце», место и порядок ORDER BY имеют значение.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ORDER BY только в конце",
+          "d": "Что делает? Сортирует весь объединённый результат. Правило: в UNION-комбинации пиши ORDER BY только «один раз, после последнего SELECT»; ORDER BY посередине между двумя SELECT — ошибка (SQL решит, что ты хочешь отсортировать только верхний SELECT). Сортировка применяется к имени столбца первого SELECT.",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "Собери комбинацию как в уровне w7-01 с UNION.",
+        "На той же строке после второго SELECT напиши: ORDER BY City;",
+        "Запусти; вывод должен быть отсортирован по алфавиту.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-04",
+      "world": "W7",
+      "title": "Простой CASE",
+      "syllabusTags": [
+        "CASE"
+      ],
+      "difficulty": 2,
+      "story": "CASE — условная конструкция SQL. Простая форма: сравнение одного выражения с фиксированными значениями — как switch.",
+      "task": "Для каждого человека построй столбец с именем CityLabel, который даёт 'Capital' для City='Tehran', 'Historic' для 'Isfahan' и 'Other' для всех остальных — с простым CASE.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE City\n    -- дополни WHEN/THEN\n  END AS CityLabel\nFROM Person\n",
+      "hints": [
+        "Простая форма: CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END",
+        "ELSE необязателен; без ELSE несовпавшие значения становятся NULL.",
+        "Каждый CASE заканчивается END."
+      ],
+      "solution": "SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE",
+          "END"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Простой CASE = CASE выражение WHEN значение THEN результат ... [ELSE результат] END. Сравнение с NULL в простом CASE никогда не станет TRUE, потому что NULL нельзя сравнивать через =; для NULL используй форму с условиями (searched CASE).",
+      "trap": "Города NULL попадают в ELSE, а не в WHEN NULL — тонкий экзаменационный момент!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE — принятие решений в SQL",
+          "d": "Что делает? Как if/switch в языках программирования: для каждой строки проверяет условия по порядку и берёт значение первого истинного. Его работа — построить вычисляемый столбец из данных (метки, категории). Как работает? CASE открывает, WHEN/THEN в середине, ELSE для остальных, END закрывает — не забудь END!",
+          "x": "CASE City WHEN 'Tehran' THEN 'Capital' ELSE 'Other' END"
+        },
+        {
+          "t": "Простая форма CASE",
+          "d": "CASE имя-столбца WHEN значение THEN результат — сравнение на «равенство» с одним столбцом; для каждого важного значения ставишь один WHEN; ELSE — на случай, когда ничего не совпало; если пропустить ELSE и ничего не совпадёт, результат станет NULL.",
+          "x": "CASE City WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+        "Запусти; новый столбец показывает метку каждого города.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-05",
+      "world": "W7",
+      "title": "Searched CASE",
+      "syllabusTags": [
+        "CASE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Форма searched значит CASE WHEN условие THEN ... — произвольные условия со сравнениями диапазонов. Мы превратим возраст в возрастные группы.",
+      "task": "Построй столбец с именем AgeGroup: если Age>=35 — значение 'Senior', если Age>=28 — значение 'Mid', иначе 'Junior'; вместе с FullName.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE\n    WHEN -- условия, по порядку\n  END AS AgeGroup\nFROM Person\n",
+      "hints": [
+        "Шаблон: CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END",
+        "Условия проверяются сверху вниз, и первое истинное выигрывает; поэтому порядок важен.",
+        "Напиши порядок наоборот — и все 28+ попадут в 'Mid'!"
+      ],
+      "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE WHEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "В searched CASE после WHEN идёт полное условие (даже несколько, соединённых AND/OR). Когда Age равен NULL, ни один WHEN не станет истинным, и сработает ELSE.",
+      "trap": "Порядок WHEN-ов: более узкие условия должны стоять выше, иначе до них никогда не дойдёт очередь.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Searched CASE",
+          "d": "Вторая форма CASE — для случая, когда у тебя «условие», а не простое равенство: CASE WHEN условие THEN результат — для диапазонов (возраст), сравнений и нескольких условий. После CASE столбца нет; полное условие живёт внутри WHEN.",
+          "x": "CASE WHEN Age >= 35 THEN 'Senior' ELSE 'Junior' END"
+        },
+        {
+          "t": "Порядок WHEN-ов важен!",
+          "d": "SQL берёт первый истинный WHEN и никогда не смотрит на остальные. Поэтому пиши от «узкого/большого» к «широкому/малому»: сначала Age >= 35, потом Age >= 28 — напишешь наоборот, и все 40-летние тоже попадут в группу Mid, а ответ станет неверным."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup",
+        "FROM Person; — не меняй порядок WHEN-ов!",
+        "Запусти; проверь по возрастам, что группы правильные.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-06",
+      "world": "W7",
+      "title": "CASE внутри агрегатов",
+      "syllabusTags": [
+        "CASE",
+        "SUM",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "Знаменитый паттерн: SUM(CASE WHEN условие THEN 1 ELSE 0 END) для условного подсчёта без GROUP BY — «условный подсчёт».",
+      "task": "Из таблицы Certificate верни два столбца в одной строке: количество сертификатов с баллом 18 и выше с именем Passed и ниже 18 с именем Failed — через SUM(CASE ...) или COUNT(CASE ...).",
+      "db": "certdb",
+      "starterSQL": "SELECT -- два условных подсчёта с CASE\nFROM Certificate\n",
+      "hints": [
+        "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) — балл NULL попадает в ELSE и становится нулём!",
+        "Если не хочешь, чтобы NULL-ы считались, ужести условие: WHEN Score >= 18 THEN 1 ELSE 0",
+        "То же самое работает с COUNT(CASE WHEN Score >= 18 THEN 1 END); NULL не считается."
+      ],
+      "solution": "SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Два сертификата с баллом 18+ (18.5 и 19) и два ниже 18 (16.2 и 17.75); сертификат без балла не попал ни туда, ни туда, потому что условие Score>=18 для NULL неизвестно и падает в ELSE как ноль. Тот же паттерн внутри GROUP BY строит и пивоты.",
+      "trap": "CASE разрешён и внутри ORDER BY: ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE внутри агрегата",
+          "d": "Знаменитый паттерн «условного подсчёта»: SUM(CASE WHEN условие THEN 1 ELSE 0 END) — он строит 1 или 0 для каждой строки, и их сумма = число строк, подходящих под условие. Его работа — собрать несколько разных статистик в «одном запросе»; составители экзаменов обожают этот паттерн.",
+          "x": "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed"
+        },
+        {
+          "t": "Форма с COUNT",
+          "d": "Та же работа с COUNT: COUNT(CASE WHEN Score >= 18 THEN 1 END) — поскольку COUNT считает только не-NULL значения, когда условие не совпадает, остаётся NULL и не считается. Обе формы верны."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed",
+        "FROM Certificate; — без GROUP BY.",
+        "Запусти; увидь два числа и сравни их сумму с COUNT(*).",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-07",
+      "world": "W7",
+      "title": "Подзапрос с IN — будущие сертификаты",
+      "syllabusTags": [
+        "SUBQUERY",
+        "IN",
+        "GETDATE"
+      ],
+      "difficulty": 3,
+      "story": "Мы хотим людей, которые в списке владельцев «сертификатов, зарегистрированных на будущее». Сначала подзапрос, потом внешний фильтр — визуальная панель анимирует ровно эти два шага.",
+      "task": "Напиши такой запрос: SELECT * FROM person p WHERE p.personid IN (SELECT personid FROM Certificate c WHERE c.[Date] > GETDATE()) — та же форма, только с таблицами Person и Certificate и правильным столбцом [Date].",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person p\nWHERE p.PersonID\n-- дополни IN (SELECT ... )\n",
+      "hints": [
+        "Подзапрос: (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE())",
+        "IN берёт список из вывода подзапроса; он должен вернуть только один столбец.",
+        "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());"
+      ],
+      "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN",
+          "GETDATE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "altSolutions": [
+        {
+          "title": "Эквивалент с EXISTS",
+          "sql": "SELECT * FROM Person p WHERE EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID AND c.[Date] > GETDATE());",
+          "explain": "EXISTS проверяет для каждой внешней строки: «есть ли хотя бы одно совпадение?»; на больших таблицах он обычно быстрее, чем IN."
+        },
+        {
+          "title": "Эквивалент с JOIN",
+          "sql": "SELECT DISTINCT p.* FROM Person p INNER JOIN Certificate c ON c.PersonID = p.PersonID WHERE c.[Date] > GETDATE();",
+          "explain": "JOIN с DISTINCT даёт тех же людей; осторожно: у Ali два будущих сертификата, поэтому без DISTINCT он пришёл бы дважды."
+        }
+      ],
+      "explain": "Подзапрос выполняется первым и строит список PersonID с «будущими сертификатами» (Ali и Sara), потом возвращаются строки Person, которые есть в этом списке. Эти три пути (IN/EXISTS/JOIN+DISTINCT) на экзамене эквивалентны.",
+      "trap": "Подзапрос внутри IN должен вернуть ровно один столбец; два столбца дают ошибку.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Подзапрос (SUBQUERY)",
+          "d": "Что делает? Полный SELECT в скобках сидит внутри другого SELECT. Его работа — превратить вопрос в два шага: «сначала построй список X, потом возьми строки, которые есть в этом списке». Как работает? SQL сначала выполняет подзапрос в скобках, строит список, и IN работает с этим списком.",
+          "x": "WHERE PersonID IN (SELECT PersonID FROM Certificate WHERE ...)"
+        },
+        {
+          "t": "Три эквивалентных пути",
+          "d": "Тот же вопрос можно написать через IN, через EXISTS и через JOIN — все три дают одинаковый ответ, и все три принимаются на экзамене. После отправки открой вкладку «Три решения» и посмотри, чем они различаются."
+        }
+      ],
+      "steps": [
+        "Напиши главный запрос: SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+        "Запусти; вернутся люди с будущим сертификатом.",
+        "На вкладке «Три решения» запусти также формы с EXISTS и JOIN и сравни.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-08",
+      "world": "W7",
+      "title": "Скалярный подзапрос",
+      "syllabusTags": [
+        "SUBQUERY",
+        "AVG"
+      ],
+      "difficulty": 3,
+      "story": "Скалярный подзапрос возвращает только «одно значение», и его можно сравнивать как обычное число. Мы хотим людей, чей возраст выше общего среднего.",
+      "task": "Верни людей, чей Age больше среднего возраста всех — среднее возьми подзапросом в WHERE.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE Age > -- скалярный подзапрос\n",
+      "hints": [
+        "Шаблон: WHERE Age > (SELECT AVG(Age) FROM Person)",
+        "Скалярный подзапрос должен вернуть ровно один столбец и одну строку.",
+        "Напоминание о ловушке 6: AVG по int возвращает int — 34."
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SELECT AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "Скалярный подзапрос выполняется первым (среднее = 34), потом внешний запрос сравнивает с ним. Если подзапрос вернёт больше одной строки, получишь ошибку «subquery returned more than 1 value».",
+      "trap": "Скалярный подзапрос можно положить и в SELECT: SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Скалярный подзапрос",
+          "d": "Скаляр значит «однозначный»: подзапрос, который возвращает ровно одно число и может стоять на месте обычного значения. Его работа — сравнение с «общим средним/максимумом/минимумом» без знания самого числа — SQL сам достанет число.",
+          "x": "WHERE Age > (SELECT AVG(Age) FROM Person)"
+        },
+        {
+          "t": "Зачем скобки?",
+          "d": "Скобки говорят «вычисли это сначала». SQL берёт среднее один раз, а потом каждая строка сравнивается с тем же числом. Если подзапрос вернёт больше одного значения, здесь будет ошибка."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+        "Запусти; должны прийти только те, кто выше среднего.",
+        "Чтобы лучше понять: запусти отдельно SELECT AVG(Age) FROM Person и посмотри число.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w7-09",
+      "world": "W7",
+      "title": "EXISTS / NOT EXISTS и коррелированный подзапрос",
+      "syllabusTags": [
+        "SUBQUERY",
+        "EXISTS",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Коррелированный подзапрос «прилипает» к каждой строке внешней таблицы и вычисляется для неё; EXISTS просто спрашивает «есть ли хоть одна строка?» и останавливается, как только нашёл первое совпадение.",
+      "task": "Верни названия компаний клиентов, у которых есть хотя бы один заказ — через WHERE EXISTS по Orders, коррелированный с c.CustomerID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nWHERE -- EXISTS с коррелированным подзапросом\n",
+      "hints": [
+        "Шаблон: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)",
+        "SELECT 1 — обычная конвенция; EXISTS неважно, какие столбцы.",
+        "Эквиваленты: INNER JOIN DISTINCT или IN — но NOT IN здесь попадает в NULL-ловушку, потому что CustomerID заказов может быть NULL! NOT EXISTS — самый безопасный."
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "EXISTS"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "Коррелированный EXISTS выполняется один раз на каждого клиента, и его вывод — «есть/нет»; без совпадения внешняя строка отбрасывается. Для безопасного анти-джойна: NOT EXISTS — у него нет NOT IN-проблемы с NULL.",
+      "trap": "Ловушка номер 9: WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) не возвращает ни одной строки, когда в списке есть NULL; NOT EXISTS туда не проваливается.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "EXISTS",
+          "d": "Что делает? Задаёт один вопрос да/нет: «можно найти хотя бы одну строку?» — нашёл значит истина, не нашёл значит ложь; и он убирает руку в момент, когда нашёл первую строку (это быстро). Его работа — проверка существования без чтения каждой строки.",
+          "x": "WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)"
+        },
+        {
+          "t": "Коррелированный подзапрос",
+          "d": "Здесь подзапрос ссылается на столбец внешней таблицы (c.CustomerID) — значит, он выполняется «на каждого клиента» и спрашивает: «есть ли у этого клиента заказ?». SELECT 1 значит: значение неважно, важно существование."
+        },
+        {
+          "t": "EXISTS или IN?",
+          "d": "У EXISTS одно большое преимущество: у него нет проблем с NULL (помнишь ловушку с NOT IN!) и на больших таблицах он обычно быстрее. NOT EXISTS значит «так и не нашлось»."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT c.CompanyName FROM Customers c",
+        "Условие существования: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+        "Запусти; должны прийти только клиенты с заказами.",
+        "Отправь свой ответ."
+      ]
+    }
+  ]
+}

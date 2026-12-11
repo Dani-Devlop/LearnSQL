@@ -1,0 +1,119 @@
+{
+  "world": "W0",
+  "title": "Getting Started",
+  "levels": [
+    {
+      "id": "w0-01",
+      "world": "W0",
+      "title": "Your first query: USE and SELECT *",
+      "syllabusTags": [
+        "USE",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "Welcome to your workspace! The certdb database contains a Person table (people) and a Certificate table (certificates). First step: pick the database and see all the data.",
+      "task": "Run the USE certdb statement, then use SELECT * to bring back every row of the Person table.",
+      "db": "certdb",
+      "starterSQL": "-- Write two statements:\n-- 1) USE certdb\n-- 2) SELECT all columns from Person\n",
+      "hints": [
+        "To move into a database in SQL Server, you write USE database_name.",
+        "The star * means \"all columns\".",
+        "USE certdb; then SELECT * FROM Person;"
+      ],
+      "solution": "USE certdb;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "USE",
+          "SELECT"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "USE only switches the \"current database\" and has no output; SELECT * brings back every column of every row. On the exam, use * only to look at data — in real answers, name the columns.",
+      "trap": "In real environments, if you skip USE, your query runs against the wrong database and you usually get an \"object does not exist\" error.",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "What is a database and a table?",
+          "d": "A database is a big container for data — like an Excel file with several sheets. A table is like one sheet: each \"row\" is a record (say, one person) and each \"column\" is a property (name, city, age)."
+        },
+        {
+          "t": "USE",
+          "d": "What does it do? It connects your work to one specific database. Its job is choosing the \"workspace\" so the next statements know which tables to run against. How does it work? After USE you just write the database name; from then on, everything runs there until the next USE.",
+          "x": "USE certdb;"
+        },
+        {
+          "t": "SELECT ... FROM",
+          "d": "What does it do? It \"reads\" data and shows it to you — it changes nothing. Its job is asking the data questions (a query). How does it work? After SELECT you write the columns, and after FROM the table name; the star * means \"all columns\".",
+          "x": "SELECT * FROM Person;"
+        }
+      ],
+      "steps": [
+        "In the editor write: USE certdb; — that means \"go inside the certdb database\".",
+        "Below it write: SELECT * FROM Person; — that means \"show every column and every row of the Person table\".",
+        "Press the \"▶ Run\" button and look at the output in the \"Result\" tab: you should see the table of people.",
+        "If the output looks right, press the \"✔ Submit answer\" button."
+      ]
+    },
+    {
+      "id": "w0-02",
+      "world": "W0",
+      "title": "Reading code: from * to specific columns",
+      "syllabusTags": [
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "In the previous level every column came back. In the real world and on the exam, you usually need only a few columns — and reading other people's queries starts right here.",
+      "task": "From the Person table, return only the two columns FullName and City; don't use *.",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person\n-- make it bring back only FullName and City\n",
+      "hints": [
+        "Instead of *, write the column names separated by commas.",
+        "The column order in the output is exactly the order you wrote in SELECT.",
+        "SELECT FullName, City FROM Person"
+      ],
+      "solution": "SELECT FullName, City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FullName",
+          "City"
+        ],
+        "mustNotInclude": [
+          "*"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SELECT does \"projection\": from each row only the requested columns come out. The order of the names in SELECT decides the order of the output columns.",
+      "trap": "If a query gives back two columns with the same name (for example, in a JOIN where both tables return PersonID), the output ends up with two same-named columns; we'll fix that with table aliases later on.",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "Picking specific columns",
+          "d": "What does it do? Instead of *, it fetches only the columns you name. Its job is keeping the output small and readable — real tables have dozens of columns and you almost never need them all. How does it work? You list the column names separated by commas; the output column order is exactly the order you wrote, not the table's own order.",
+          "x": "SELECT FullName, City FROM Person;"
+        }
+      ],
+      "steps": [
+        "Write: SELECT, then the two column names: FullName and City (separated by a comma).",
+        "Write: FROM Person; — don't use *.",
+        "Run it; the output should have only two columns.",
+        "Submit your answer."
+      ]
+    }
+  ]
+}

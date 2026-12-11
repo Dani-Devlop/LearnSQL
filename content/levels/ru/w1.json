@@ -1,0 +1,426 @@
+{
+  "world": "W1",
+  "title": "DDL — строим объекты",
+  "levels": [
+    {
+      "id": "w1-01",
+      "world": "W1",
+      "title": "CREATE DATABASE",
+      "syllabusTags": [
+        "CREATE",
+        "USE"
+      ],
+      "difficulty": 1,
+      "story": "Прежде чем строить таблицу, нужна база данных. В SQL Server каждая база — самостоятельный контейнер для таблиц, VIEW и процедур.",
+      "task": "Создай базу данных с именем TestDB.",
+      "db": "workshopdb",
+      "starterSQL": "-- Создай базу данных TestDB\n",
+      "hints": [
+        "DDL-команда для создания базы: CREATE DATABASE имя",
+        "После создания зайди внутрь командой USE TestDB.",
+        "CREATE DATABASE TestDB"
+      ],
+      "solution": "CREATE DATABASE TestDB;",
+      "validate": {
+        "mode": "dbCreated",
+        "expect": {
+          "name": "TestDB"
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE DATABASE"
+        ],
+        "mustNotInclude": [
+          "LIMIT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "В этой песочнице CREATE DATABASE создаёт базу в памяти; в настоящем SQL Server на диске появляются файлы MDF/LDF. Чтобы переходить между базами, всегда используй USE.",
+      "trap": "CREATE DATABASE не перемещает тебя внутрь новой базы; нужно ещё выполнить и USE. Следующий уровень тренирует именно это.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "CREATE DATABASE",
+          "d": "Что она делает? Создаёт совершенно новую пустую базу. Её задача — построить «контейнер»; таблицы мы построим внутри позже. Как она работает? Просто CREATE DATABASE и любое имя на твой вкус; само создание не переносит тебя внутрь — чтобы войти, пиши USE.",
+          "x": "CREATE DATABASE TestDB;"
+        }
+      ],
+      "steps": [
+        "Напиши: CREATE DATABASE TestDB;",
+        "Запусти (на вкладке «Сообщения» появится сообщение об успехе).",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w1-02",
+      "world": "W1",
+      "title": "CREATE TABLE + типы данных",
+      "syllabusTags": [
+        "CREATE",
+        "DATA TYPES"
+      ],
+      "difficulty": 2,
+      "story": "База workshopdb пуста. Мы хотим построить таблицу студентов; правильный выбор типа данных — часть оценки за проектирование на экзамене.",
+      "task": "В текущей базе создай таблицу Student с тремя столбцами: StudentID типа int, FullName типа nvarchar(50) и Age типа int.",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  -- дополни столбцы\n)\n",
+      "hints": [
+        "Общий вид: CREATE TABLE имя ( столбец тип, ... )",
+        "nvarchar хранит юникодный текст без повреждений; целое число — это int.",
+        "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int)"
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int,\n  FullName nvarchar(50),\n  Age int\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "type": "int"
+                },
+                {
+                  "name": "FullName",
+                  "type": "nvarchar"
+                },
+                {
+                  "name": "Age",
+                  "type": "int"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE TABLE"
+        ],
+        "mustNotInclude": [
+          "AUTO_INCREMENT",
+          "ENGINE="
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "int — для целых чисел, nvarchar(n) — для юникодного текста до n символов, varchar — для не-юникодного текста, decimal(p,s) — для точных десятичных дробей, date/datetime — для дат. NVARCHAR значит, что каждый символ занимает 2 байта, поэтому юникодный текст хранится без искажений.",
+      "trap": "AUTO_INCREMENT — это из MySQL; в SQL Server автосчётчик называется IDENTITY (через несколько уровней мы до него дойдём).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CREATE TABLE",
+          "d": "Что она делает? Внутри текущей базы строит таблицу с заданными тобой столбцами. Её задача — определить «форму данных»: у каждого столбца есть имя + тип данных. Как она работает? После имени таблицы, внутри скобок, ты описываешь по одному столбцу в строке, через запятую.",
+          "x": "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int);"
+        },
+        {
+          "t": "int",
+          "d": "Тип данных для целых чисел — без дробей. Хорошо подходит для возраста, количества, идентификаторов. Дробь вроде 1.5 в int не поместится."
+        },
+        {
+          "t": "nvarchar(n)",
+          "d": "Тип данных для текста, до n символов; N означает юникод, так что текст на фарси или арабском тоже останется целым. Используй его для имён, городов и любого другого текста. (Обычный varchar портит юникодный текст.)"
+        }
+      ],
+      "steps": [
+        "Напиши: CREATE TABLE Student ( и нажми Enter.",
+        "Первая строка: StudentID int — целое число для идентификатора.",
+        "Вторая строка: FullName nvarchar(50) — текст до 50 символов.",
+        "Третья строка: Age int — затем закрой скобку в конце и закончи точкой с запятой.",
+        "Запусти, затем отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w1-03",
+      "world": "W1",
+      "title": "PRIMARY KEY и NOT NULL",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "NOT NULL",
+        "CONSTRAINTS"
+      ],
+      "difficulty": 2,
+      "story": "Таблица без первичного ключа — как тетрадь без номеров страниц. PK делает каждую строку уникальной, а NOT NULL запрещает пустые значения.",
+      "task": "Построй таблицу Student так, чтобы StudentID был одновременно PRIMARY KEY и NOT NULL, FullName тоже был NOT NULL, а City остался необязательным (допускает NULL).",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int,\n  FullName nvarchar(50),\n  City nvarchar(50)\n)\n-- добавь ограничения\n",
+      "hints": [
+        "PK гарантирует уникальность + NOT NULL сразу, и он может быть в таблице только один.",
+        "Можно написать ограничение сразу после типа столбца: StudentID int PRIMARY KEY NOT NULL",
+        "CREATE TABLE Student (StudentID int NOT NULL PRIMARY KEY, FullName nvarchar(50) NOT NULL, City nvarchar(50))",
+        "После построения поэкспериментируй: вставь строку с дублирующимся PersonID и посмотри на ошибку (в песочнице)."
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(50)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true,
+                  "notNull": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                },
+                {
+                  "name": "City"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY"
+        ],
+        "mustNotInclude": [
+          "UNIQUE (StudentID)"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "PK = UNIQUE + NOT NULL; в таблице только один PK, но несколько столбцов могут быть UNIQUE. Возможен и составной PK (два столбца уникальны вместе). NOT NULL значит, что вставка без значения для этого столбца вызовет ошибку.",
+      "trap": "PK автоматически является и UNIQUE; писать UNIQUE рядом с PK бессмысленно. Не добавляй ограничения столбцам, которые должны оставаться необязательными.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "PRIMARY KEY",
+          "d": "Что он делает? Делает столбец «первичным ключом» таблицы. Его задача — позволить каждой строке отличать себя от остальных, как номер паспорта. Как он работает? Пишешь PRIMARY KEY рядом с типом столбца; с ним бесплатно приходят два ограничения: нет дубликатов + нет пустых (NULL) значений. PK в таблице может быть только один.",
+          "x": "StudentID int PRIMARY KEY"
+        },
+        {
+          "t": "NOT NULL",
+          "d": "Что он делает? Говорит, что этот столбец не может оставаться пустым. Его задача — держать данные здоровыми: если кто-то вставит строку без значения для этого столбца, SQL остановит его ошибкой. Столбец без NOT NULL — «необязательный» и может принимать NULL.",
+          "x": "FullName nvarchar(50) NOT NULL"
+        }
+      ],
+      "steps": [
+        "Построй таблицу Student с тремя столбцами (как на прошлом уровне).",
+        "Рядом с StudentID напиши: PRIMARY KEY — он станет уникальным и NOT NULL.",
+        "Рядом с FullName напиши: NOT NULL — имя обязательно.",
+        "Оставь City без ограничений, чтобы он остался необязательным (допускает NULL).",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w1-04",
+      "world": "W1",
+      "title": "FOREIGN KEY — связь между двумя таблицами",
+      "syllabusTags": [
+        "FOREIGN KEY",
+        "PRIMARY KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "В certdb таблица Certificate ссылается на таблицу Person через столбец PersonID — ровно то, что мы строим здесь: две таблицы Student и Enrollment, связанные внешним ключом (FK).",
+      "task": "Построй две таблицы: Student со StudentID как PK и FullName NOT NULL; затем Enrollment с EnrollmentID как PK и StudentID типа int, который является FOREIGN KEY на Student(StudentID).",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment\n(\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int\n  -- определи здесь FK\n);\n",
+      "hints": [
+        "Встроенная форма: StudentID int FOREIGN KEY REFERENCES Student(StudentID)",
+        "Форма на уровне таблицы: FOREIGN KEY (StudentID) REFERENCES Student(StudentID)",
+        "FK может быть NULL — это значит, что строка ещё не привязана ни к одному студенту."
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment (\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int FOREIGN KEY REFERENCES Student(StudentID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Enrollment",
+              "columns": [
+                {
+                  "name": "EnrollmentID",
+                  "pk": true
+                },
+                {
+                  "name": "StudentID",
+                  "references": {
+                    "table": "Student"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "FOREIGN KEY",
+          "REFERENCES"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "FK значит, что значение этого столбца уже должно существовать в таблице, на которую он ссылается; иначе вставка падает с ошибкой «FOREIGN KEY constraint failed». В отличие от PK, у таблицы может быть несколько FK, и значение FK может быть NULL.",
+      "trap": "Порядок важен: таблица, на которую ссылаются (Student), должна быть построена раньше таблицы с FK; удаление происходит наоборот: сначала дочерняя, потом родительская.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FOREIGN KEY",
+          "d": "Что он делает? «Привязывает» столбец второй таблицы к PK-столбцу первой и создаёт настоящую связь между двумя таблицами. Его задача — держать данные здоровыми: SQL больше не позволит строку Enrollment для студента, которого нет в Student. Как он работает? После типа столбца пишешь: FOREIGN KEY REFERENCES имя_таблицы(имя_столбца).",
+          "x": "StudentID int FOREIGN KEY REFERENCES Student(StudentID)"
+        },
+        {
+          "t": "Порядок построения",
+          "d": "Таблица-«родитель» (Student) должна идти первой, затем таблица-«ребёнок» (Enrollment), которая на неё указывает — ведь FK не может указывать на то, чего ещё нет."
+        }
+      ],
+      "steps": [
+        "Сначала построй Student со StudentID int PRIMARY KEY и FullName nvarchar(50) NOT NULL.",
+        "Затем построй Enrollment с EnrollmentID int PRIMARY KEY.",
+        "В Enrollment определи StudentID int с FOREIGN KEY REFERENCES Student(StudentID).",
+        "Запусти (можно выполнить оба CREATE сразу) и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w1-05",
+      "world": "W1",
+      "title": "ALTER TABLE: ADD / ALTER COLUMN / DROP COLUMN",
+      "syllabusTags": [
+        "ALTER",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "Таблица Student уже существует (она создаётся в самом начале уровня). Теперь структуре нужно подстроиться под новые требования: номер телефона, более длинный текст города и удаление ненужного столбца.",
+      "task": "Сделай три дела с помощью ALTER TABLE: добавь столбец Phone типа nvarchar(20), поменяй тип столбца City на nvarchar(100) и удали столбец Age.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(30),\n  Age int\n);\nINSERT INTO Student (StudentID, FullName, City, Age) VALUES (1, 'Ali', 'Tehran', 20), (2, 'Sara', 'Qom', 22);",
+      "starterSQL": "-- Таблица Student готова; теперь:\n-- ALTER TABLE Student ...\n",
+      "hints": [
+        "Добавление: ALTER TABLE Student ADD Phone nvarchar(20)",
+        "Смена типа: ALTER TABLE Student ALTER COLUMN City nvarchar(100)",
+        "Удаление столбца: ALTER TABLE Student DROP COLUMN Age"
+      ],
+      "solution": "ALTER TABLE Student ADD Phone nvarchar(20);\nALTER TABLE Student ALTER COLUMN City nvarchar(100);\nALTER TABLE Student DROP COLUMN Age;\nSELECT * FROM Student;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER TABLE",
+          "ADD",
+          "DROP COLUMN"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "В этой песочнице ALTER COLUMN имитируется «пересборкой таблицы»; в настоящем SQL Server данные тоже преобразуются, в зависимости от типа. ADD COLUMN с NOT NULL сработает, только если задать и DEFAULT.",
+      "trap": "Нельзя аккуратно удалить столбец, который является PK или FK; сначала удали ограничение.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER TABLE",
+          "d": "Что она делает? Меняет «структуру» уже построенной таблицы — не уничтожая её данные. Её задача — постепенные правки проекта: в реальном мире после месяцев использования всегда приходится добавлять или удалять столбец. Как она работает? После ALTER TABLE имя_таблицы идёт одна из трёх подкоманд: ADD, ALTER COLUMN или DROP COLUMN.",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ADD",
+          "d": "Что она делает? Добавляет «новый» столбец в конец таблицы. Важно: существующие строки получат в этом новом столбце NULL — ведь его не было, когда они вставлялись.",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ALTER COLUMN",
+          "d": "Что она делает? Меняет «тип» или длину существующего столбца. Её задача — подогнать структуру под новые данные (например, города с более длинными названиями). Как: пишешь новый тип полностью; если существующие данные не влезают в новый формат, SQL остановит изменение ошибкой.",
+          "x": "ALTER TABLE Student ALTER COLUMN City nvarchar(100);"
+        },
+        {
+          "t": "DROP COLUMN",
+          "d": "Что она делает? Удаляет столбец «вместе со всеми его данными» навсегда — отмены нет. Предупреждение для экзамена: если столбец — PK/FK или несёт ограничение, сначала нужно убрать ограничение, иначе DROP упадёт с ошибкой.",
+          "x": "ALTER TABLE Student DROP COLUMN Age;"
+        }
+      ],
+      "steps": [
+        "Дело 1 — добавление: ALTER TABLE Student ADD Phone nvarchar(20);",
+        "Дело 2 — смена типа: ALTER TABLE Student ALTER COLUMN City nvarchar(100);",
+        "Дело 3 — удаление: ALTER TABLE Student DROP COLUMN Age;",
+        "Выполни три инструкции одну за другой (можно отправить все сразу), затем посмотри результат через SELECT * FROM Student.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w1-06",
+      "world": "W1",
+      "title": "DROP vs TRUNCATE + IDENTITY(1,1) и IDENTITY(10,5)",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DROP",
+        "IDENTITY",
+        "DELETE"
+      ],
+      "difficulty": 3,
+      "story": "Таблица WLog (журнал) со столбцом IDENTITY(1,1) полна данных. Мы хотим полностью опустошить её, но сохранить структуру, и чтобы автосчётчик начался заново — ровно это и делает TRUNCATE. Будь это IDENTITY(10,5), первое автоматическое значение было бы 10, а следующее 15; здесь мы работаем с (1,1).",
+      "task": "Используй TRUNCATE TABLE, чтобы опустошить WLog, затем вставь новую строку (только столбец Msg со значением 'after') и сделай SELECT всех строк таблицы; ты увидишь, что ID начался с 1, а не продолжился.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('first'), ('second'), ('third');",
+      "starterSQL": "-- TRUNCATE WLog, затем вставь строку и посмотри результат\n",
+      "hints": [
+        "TRUNCATE TABLE WLog — без WHERE, без условия; просто имя таблицы.",
+        "Чтобы вставить с автосчётчиком, не включай столбец ID в список INSERT.",
+        "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "Различия: DELETE удаляет строки по одной (принимает WHERE, не сбрасывает счётчик IDENTITY и может быть откачен); TRUNCATE удаляет все строки одним махом и сбрасывает счётчик до стартового значения; DROP TABLE стирает всю таблицу вместе со структурой. IDENTITY(10,5) значит, что первое значение — 10, и каждая вставка добавляет 5.",
+      "trap": "TRUNCATE падает с ошибкой на таблице, на которую указывает FK; сначала убери FK или используй DELETE. (Проверь прямо здесь: TRUNCATE TABLE Person в certdb упадёт с ошибкой, потому что на Person ссылается таблица Certificate.)",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TRUNCATE TABLE",
+          "d": "Что она делает? Опустошает «все» строки таблицы одним очень быстрым махом; сама таблица и её столбцы остаются. Ключевое отличие от DELETE: TRUNCATE ещё и сбрасывает счётчик IDENTITY до стартового значения (следующий ID снова станет 1), и он не принимает WHERE.",
+          "x": "TRUNCATE TABLE WLog;"
+        },
+        {
+          "t": "IDENTITY(seed, step)",
+          "d": "Что она делает? Превращает столбец в «автосчётчик»: при каждой вставке SQL сам записывает следующее число. Два числа в скобках говорят, с чего начать и какой шаг делать: IDENTITY(1,1) — это 1, 2, 3, ... а IDENTITY(10,5) — это 10, 15, 20, .... Её задача — чтобы никому не приходилось вбивать ID руками.",
+          "x": "ID int IDENTITY(1,1) PRIMARY KEY"
+        }
+      ],
+      "steps": [
+        "Опустоши все строки командой TRUNCATE TABLE WLog;",
+        "Вставь строку, которая заполняет только Msg: INSERT INTO WLog (Msg) VALUES ('after');",
+        "Посмотри через SELECT * FROM WLog: у новой строки ID должен быть 1, а не продолжение старых.",
+        "Отправь свой ответ."
+      ]
+    }
+  ]
+}

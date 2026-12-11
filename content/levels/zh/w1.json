@@ -1,0 +1,426 @@
+{
+  "world": "W1",
+  "title": "DDL——动手搭建",
+  "levels": [
+    {
+      "id": "w1-01",
+      "world": "W1",
+      "title": "CREATE DATABASE",
+      "syllabusTags": [
+        "CREATE",
+        "USE"
+      ],
+      "difficulty": 1,
+      "story": "在建表之前，你得先有一个数据库。在 SQL Server 里，每个数据库都是一个独立的容器，装着表、VIEW 和存储过程。",
+      "task": "创建一个名为 TestDB 的数据库。",
+      "db": "workshopdb",
+      "starterSQL": "-- 创建 TestDB 数据库\n",
+      "hints": [
+        "创建数据库的 DDL 命令：CREATE DATABASE 名称",
+        "创建之后，再用 USE TestDB 走进去。",
+        "CREATE DATABASE TestDB"
+      ],
+      "solution": "CREATE DATABASE TestDB;",
+      "validate": {
+        "mode": "dbCreated",
+        "expect": {
+          "name": "TestDB"
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE DATABASE"
+        ],
+        "mustNotInclude": [
+          "LIMIT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "在这个沙盒里，CREATE DATABASE 是在内存里建出一个数据库；在真实的 SQL Server 里，磁盘上会生成 MDF/LDF 文件。想在数据库之间切换，永远用 USE。",
+      "trap": "CREATE DATABASE 不会把你放进新数据库；你还得执行 USE。下一关练习的正是这一点。",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "CREATE DATABASE",
+          "d": "它做什么？创建一个全新的空数据库。它的职责是搭好“容器”；表我们稍后再往里面建。它怎么用？写上 CREATE DATABASE，后面跟一个你喜欢的名字就行；创建并不会让你身处其中——想进去，要写 USE。",
+          "x": "CREATE DATABASE TestDB;"
+        }
+      ],
+      "steps": [
+        "写：CREATE DATABASE TestDB;",
+        "运行它（“消息”标签页里会出现一条成功提示）。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w1-02",
+      "world": "W1",
+      "title": "CREATE TABLE 和数据类型",
+      "syllabusTags": [
+        "CREATE",
+        "DATA TYPES"
+      ],
+      "difficulty": 2,
+      "story": "workshopdb 数据库现在是空的。我们要把学生表建起来；选对数据类型，是设计题得分的一部分。",
+      "task": "在当前数据库里创建 Student 表，包含三列：StudentID 用 int，FullName 用 nvarchar(50)，Age 用 int。",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  -- 在这里补全列\n)\n",
+      "hints": [
+        "大致形状：CREATE TABLE 表名 ( 列 类型, ... )",
+        "nvarchar 能安全保存 Unicode 文本；整数用 int。",
+        "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int)"
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int,\n  FullName nvarchar(50),\n  Age int\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "type": "int"
+                },
+                {
+                  "name": "FullName",
+                  "type": "nvarchar"
+                },
+                {
+                  "name": "Age",
+                  "type": "int"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE TABLE"
+        ],
+        "mustNotInclude": [
+          "AUTO_INCREMENT",
+          "ENGINE="
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "int 存整数，nvarchar(n) 存最长 n 个字符的 Unicode 文本，varchar 存非 Unicode 文本，decimal(p,s) 存精确小数，date/datetime 存日期。NVARCHAR 意味着每个字符占 2 个字节，所以 Unicode 文本能原样保存。",
+      "trap": "AUTO_INCREMENT 是 MySQL 的东西；在 SQL Server 里，自动计数器叫 IDENTITY（几关之后就会学到）。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CREATE TABLE",
+          "d": "它做什么？在当前数据库里，按你定义的列建出一张表。它的职责是定义“数据的样子”：每一列都有名字 + 数据类型。它怎么用？表名之后、括号里面，一行定义一列，列与列之间用逗号隔开。",
+          "x": "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int);"
+        },
+        {
+          "t": "int",
+          "d": "整数类型——不带小数。年龄、数量、ID 都很合适。像 1.5 这样的小数，int 存不住。"
+        },
+        {
+          "t": "nvarchar(n)",
+          "d": "文本类型，最长 n 个字符；N 表示 Unicode，所以波斯语、阿拉伯语这类文本也能原样保存。姓名、城市和其他文字都用它。（纯 varchar 会弄坏 Unicode 文本。）"
+        }
+      ],
+      "steps": [
+        "写：CREATE TABLE Student ( 然后按回车。",
+        "第一行：StudentID int —— ID 用整数。",
+        "第二行：FullName nvarchar(50) —— 最长 50 个字符的文本。",
+        "第三行：Age int —— 然后在末尾补上右括号，以分号收尾。",
+        "运行它，然后提交答案。"
+      ]
+    },
+    {
+      "id": "w1-03",
+      "world": "W1",
+      "title": "PRIMARY KEY 和 NOT NULL",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "NOT NULL",
+        "CONSTRAINTS"
+      ],
+      "difficulty": 2,
+      "story": "没有主键的表，就像一本没有页码的笔记本。PK 保证每一行都独一无二，NOT NULL 挡住空值。",
+      "task": "建 Student 表：StudentID 既是 PRIMARY KEY 又是 NOT NULL，FullName 也要 NOT NULL，City 保持可选（可以为 NULL）。",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int,\n  FullName nvarchar(50),\n  City nvarchar(50)\n)\n-- 加上约束\n",
+      "hints": [
+        "PK 一次就带来唯一性 + NOT NULL，而且一张表只能有一个。",
+        "约束可以直接写在列类型后面：StudentID int PRIMARY KEY NOT NULL",
+        "CREATE TABLE Student (StudentID int NOT NULL PRIMARY KEY, FullName nvarchar(50) NOT NULL, City nvarchar(50))",
+        "建好之后可以试试：插入一行 PersonID 重复的数据，看看报错（在沙盒里）。"
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(50)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true,
+                  "notNull": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                },
+                {
+                  "name": "City"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY"
+        ],
+        "mustNotInclude": [
+          "UNIQUE (StudentID)"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "PK = UNIQUE + NOT NULL；一张表只有一个 PK，但可以有多个列带 UNIQUE。复合 PK 也可行（两列组合起来唯一）。NOT NULL 的意思是：插入时不给这一列值，就会报错。",
+      "trap": "PK 本身就自动带 UNIQUE；在 PK 旁边再写 UNIQUE 毫无意义。可以为 NULL 的列，不要加约束。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "PRIMARY KEY",
+          "d": "它做什么？让一列成为表的“主键”。它的职责是让每一行都能把自己和其他行区分开——就像身份证号。它怎么用？在列类型后面写 PRIMARY KEY；它会免费附赠两个约束：不允许重复值 + 不允许空（NULL）值。一张表只能有一个 PK。",
+          "x": "StudentID int PRIMARY KEY"
+        },
+        {
+          "t": "NOT NULL",
+          "d": "它做什么？声明这一列不允许留空。它的职责是保证数据健康：如果有人插入一行却没给这一列值，SQL 会用报错拦下来。没有 NOT NULL 的列是“可选”的，可以接受 NULL。",
+          "x": "FullName nvarchar(50) NOT NULL"
+        }
+      ],
+      "steps": [
+        "建 Student 表，包含三列（和上一关一样）。",
+        "在 StudentID 旁边写：PRIMARY KEY —— 它就变得唯一且 NOT NULL。",
+        "在 FullName 旁边写：NOT NULL —— 姓名是必填的。",
+        "City 不加约束，让它保持可选（可以为 NULL）。",
+        "运行它并提交答案。"
+      ]
+    },
+    {
+      "id": "w1-04",
+      "world": "W1",
+      "title": "FOREIGN KEY——两张表之间的关系",
+      "syllabusTags": [
+        "FOREIGN KEY",
+        "PRIMARY KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "在 certdb 里，Certificate 表通过 PersonID 列指向 Person 表——我们在这里要建的正是这个：用外键（FK）把 Student 和 Enrollment 两张表连起来。",
+      "task": "建两张表：Student，StudentID 是 PK，FullName 是 NOT NULL；然后 Enrollment，EnrollmentID 是 PK，StudentID 是 int，并且是指向 Student(StudentID) 的 FOREIGN KEY。",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment\n(\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int\n  -- 在这里定义外键\n);\n",
+      "hints": [
+        "行内写法：StudentID int FOREIGN KEY REFERENCES Student(StudentID)",
+        "表级写法：FOREIGN KEY (StudentID) REFERENCES Student(StudentID)",
+        "外键可以是 NULL——表示这一行还没关联到任何学生。"
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment (\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int FOREIGN KEY REFERENCES Student(StudentID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Enrollment",
+              "columns": [
+                {
+                  "name": "EnrollmentID",
+                  "pk": true
+                },
+                {
+                  "name": "StudentID",
+                  "references": {
+                    "table": "Student"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "FOREIGN KEY",
+          "REFERENCES"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "外键的意思是：这一列的值必须已经在被指向的表里存在；否则插入会失败，报“FOREIGN KEY constraint failed”。和 PK 不同，一张表可以有多个外键，外键的值也可以是 NULL。",
+      "trap": "顺序很重要：被指向的表（Student）必须先建；删除时正好反过来：先删子表，再删父表。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FOREIGN KEY",
+          "d": "它做什么？它把第二张表的一列“链接”到第一张表的主键列上，让两张表之间产生真正的关系。它的职责是保证数据健康：SQL 不再允许给 Student 里不存在的学生记 Enrollment 行。它怎么用？在列类型后面写：FOREIGN KEY REFERENCES 表名(列名)。",
+          "x": "StudentID int FOREIGN KEY REFERENCES Student(StudentID)"
+        },
+        {
+          "t": "建表顺序",
+          "d": "“父”表（Student）必须先建，然后才是指向它的“子”表（Enrollment）——因为外键不能指向还不存在的东西。"
+        }
+      ],
+      "steps": [
+        "先建 Student：StudentID int PRIMARY KEY，FullName nvarchar(50) NOT NULL。",
+        "再建 Enrollment：EnrollmentID int PRIMARY KEY。",
+        "在 Enrollment 里，把 StudentID 定义为 int，并加上 FOREIGN KEY REFERENCES Student(StudentID)。",
+        "运行它（两条 CREATE 可以一次性执行），然后提交答案。"
+      ]
+    },
+    {
+      "id": "w1-05",
+      "world": "W1",
+      "title": "ALTER TABLE：ADD / ALTER COLUMN / DROP COLUMN",
+      "syllabusTags": [
+        "ALTER",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "Student 表已经存在（关卡一开始就建好了）。现在结构要适应新需求：加电话号码、把城市文本变长，还要删掉一列用不上的。",
+      "task": "用 ALTER TABLE 完成三件事：加一列 Phone，类型 nvarchar(20)；把 City 列的类型改成 nvarchar(100)；删掉 Age 列。",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(30),\n  Age int\n);\nINSERT INTO Student (StudentID, FullName, City, Age) VALUES (1, 'Ali', 'Tehran', 20), (2, 'Sara', 'Qom', 22);",
+      "starterSQL": "-- Student 表已就绪；现在：\n-- ALTER TABLE Student ...\n",
+      "hints": [
+        "加列：ALTER TABLE Student ADD Phone nvarchar(20)",
+        "改类型：ALTER TABLE Student ALTER COLUMN City nvarchar(100)",
+        "删列：ALTER TABLE Student DROP COLUMN Age"
+      ],
+      "solution": "ALTER TABLE Student ADD Phone nvarchar(20);\nALTER TABLE Student ALTER COLUMN City nvarchar(100);\nALTER TABLE Student DROP COLUMN Age;\nSELECT * FROM Student;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER TABLE",
+          "ADD",
+          "DROP COLUMN"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "在这个沙盒里，ALTER COLUMN 是用“重建表”来模拟的；在真实 SQL Server 里，数据也会按类型做转换。ADD COLUMN 想带上 NOT NULL，就必须同时给 DEFAULT，否则行不通。",
+      "trap": "作为 PK 或 FK 的列，没法直接干净地 DROP；要先删掉约束。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER TABLE",
+          "d": "它做什么？在表建好之后修改它的“结构”——不破坏里面的数据。它的职责是做渐进式的设计调整：真实世界里，表用了几个月之后，你总会要加一列或删一列。它怎么用？ALTER TABLE 表名 之后，跟三个子命令之一：ADD、ALTER COLUMN 或 DROP COLUMN。",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ADD",
+          "d": "它做什么？在表的末尾追加一“新”列。重要提醒：已有的行在这一新列上会是 NULL——因为插入它们的时候这列还不存在。",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ALTER COLUMN",
+          "d": "它做什么？修改已有列的“类型”或长度。它的职责是让结构适应新数据（比如城市名变得更长）。怎么做：完整写下新类型；如果已有数据装不进新格式，SQL 会用报错阻止这次修改。",
+          "x": "ALTER TABLE Student ALTER COLUMN City nvarchar(100);"
+        },
+        {
+          "t": "DROP COLUMN",
+          "d": "它做什么？把这一列“连同它的所有数据”永久删除——没有撤销。考试提醒：如果这一列是 PK/FK 或带着约束，必须先移除约束，否则 DROP 会报错。",
+          "x": "ALTER TABLE Student DROP COLUMN Age;"
+        }
+      ],
+      "steps": [
+        "第 1 件事——加列：ALTER TABLE Student ADD Phone nvarchar(20);",
+        "第 2 件事——改类型：ALTER TABLE Student ALTER COLUMN City nvarchar(100);",
+        "第 3 件事——删列：ALTER TABLE Student DROP COLUMN Age;",
+        "依次运行这三条语句（也可以一次性全部发送），然后用 SELECT * FROM Student 看结果。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w1-06",
+      "world": "W1",
+      "title": "DROP 对比 TRUNCATE + IDENTITY(1,1) 和 IDENTITY(10,5)",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DROP",
+        "IDENTITY",
+        "DELETE"
+      ],
+      "difficulty": 3,
+      "story": "带 IDENTITY(1,1) 列的 WLog 表（一本日志簿）已经装满了数据。我们想把它彻底清空但保留结构，并让自动计数器从头再来——这正是 TRUNCATE 做的事。如果是 IDENTITY(10,5)，第一个自动值会是 10，下一个是 15；这里我们用的是 (1,1)。",
+      "task": "用 TRUNCATE TABLE 清空 WLog，然后插入一行新数据（只给 Msg 列，值为 'after'），再 SELECT 表的所有行；你会看到 ID 从 1 重新开始，而不是接着往下数。",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('first'), ('second'), ('third');",
+      "starterSQL": "-- 先 TRUNCATE WLog，然后插入一行并查看结果\n",
+      "hints": [
+        "TRUNCATE TABLE WLog——没有 WHERE，没有条件；只写表名。",
+        "想用自动计数器插入，就把 ID 列从 INSERT 的列表里去掉。",
+        "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "区别在这里：DELETE 一行一行地删（可以带 WHERE，不会重置 IDENTITY 计数器，还能回滚）；TRUNCATE 一次性删掉所有行，并把计数器重置回种子值；DROP TABLE 把整张表连同结构一起抹掉。IDENTITY(10,5) 的意思是第一个值是 10，每次插入加 5。",
+      "trap": "有外键指向的表，TRUNCATE 会报错；先删外键，或者改用 DELETE。（就在这里试试：在 certdb 里对 Person 执行 TRUNCATE TABLE 会报错，因为 Certificate 正指向它。）",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TRUNCATE TABLE",
+          "d": "它做什么？一次性“非常快地”清空表的“所有”行；表本身和它的列都还在。与 DELETE 的关键区别：TRUNCATE 还会把 IDENTITY 计数器重置回起点（下一个 ID 又变回 1），而且它不接受 WHERE。",
+          "x": "TRUNCATE TABLE WLog;"
+        },
+        {
+          "t": "IDENTITY(seed, step)",
+          "d": "它做什么？把一列变成“自动计数器”：每次插入，SQL 自己写下下一个数字。括号里的两个数，一个定起点，一个定步长：IDENTITY(1,1) 意思是 1, 2, 3, ...，IDENTITY(10,5) 意思是 10, 15, 20, ...。它的职责是让人不用手写 ID。",
+          "x": "ID int IDENTITY(1,1) PRIMARY KEY"
+        }
+      ],
+      "steps": [
+        "用 TRUNCATE TABLE WLog; 清空所有行。",
+        "插入一行只填 Msg 的数据：INSERT INTO WLog (Msg) VALUES ('after');",
+        "用 SELECT * FROM WLog 看看：新行的 ID 应该是 1，而不是接着原来的数。",
+        "提交答案。"
+      ]
+    }
+  ]
+}

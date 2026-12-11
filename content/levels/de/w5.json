@@ -1,0 +1,337 @@
+{
+  "world": "W5",
+  "title": "Aggregatfunktionen & Gruppierung",
+  "levels": [
+    {
+      "id": "w5-01",
+      "world": "W5",
+      "title": "SUM / AVG / MIN / MAX",
+      "syllabusTags": [
+        "SUM",
+        "AVG",
+        "MIN",
+        "MAX"
+      ],
+      "difficulty": 2,
+      "story": "Die vier Kern-Aggregatfunktionen auf den Score-Werten der Zertifikate. Achtung: Eine Zeile, deren Score NULL ist (ein Zertifikat ohne Punkte), zählt bei keiner davon mit.",
+      "task": "Gib aus der Tabelle Certificate vier Werte in einer einzigen Zeile zurück: die Summe von Score als TotalScore, den Durchschnitt als AvgScore, das Minimum als MinScore und das Maximum als MaxScore.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- die vier Aggregatfunktionen\nFROM Certificate\n",
+      "hints": [
+        "SELECT SUM(Score) AS TotalScore, ...",
+        "SUM/AVG/MIN/MAX ignorieren NULLs.",
+        "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate"
+      ],
+      "solution": "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "SUM",
+          "AVG",
+          "MIN",
+          "MAX"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Aggregatfunktionen ohne GROUP BY behandeln die ganze Tabelle als eine Gruppe – die Ausgabe ist also eine einzige Zeile. NULLs nehmen nur an COUNT(*) teil; überall sonst werden sie übersprungen.",
+      "trap": "Ein Aggregat-Ergebnis kannst du nicht in WHERE filtern; dafür benutzt du HAVING.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Was sind Aggregatfunktionen?",
+          "d": "Was machen sie? Sie machen aus „vielen Zeilen“ eine einzige Kennzahl: Summe, Durchschnitt, kleinster und größter Wert. Ihre Aufgabe ist Zusammenfassen – statt 50 einzelne Punkte zu sehen, siehst du eine einzige „Durchschnitts“-Zahl. Ihre Ausgabe ist immer genau eine Zeile."
+        },
+        {
+          "t": "SUM / AVG / MIN / MAX",
+          "d": "Was machen sie? SUM(Spalte) summiert, AVG bildet den Durchschnitt, MIN/MAX liefern den kleinsten und größten Wert. Wie: Der Name der Zahl-Spalte kommt in die Klammern, und mit AS gibst du dem Ergebnis einen Namen, damit die Ausgabe lesbar bleibt. Hinweis: NULLs bleiben in diesen Berechnungen unberücksichtigt.",
+          "x": "SELECT SUM(Score) AS Total, AVG(Score) AS Avg FROM Certificate;"
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT plus die vier Funktionen: SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore",
+        "FROM Certificate; – kein GROUP BY, also ist die ganze Tabelle eine Gruppe und die Ausgabe wird eine einzige Zeile.",
+        "Führe es aus und sieh dir die vier Zahlen an.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w5-02",
+      "world": "W5",
+      "title": "Die drei Formen von COUNT",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "Der Unterschied zwischen COUNT(*), COUNT(Spalte) und COUNT(DISTINCT Spalte) gehört zu den häufigsten Prüfungsfragen. Die Tabelle Certificate hat eine Zeile mit Score=NULL – das perfekte Messwerkzeug.",
+      "task": "Gib aus der Tabelle Certificate eine Zeile mit drei Spalten zurück: die Anzahl aller Zertifikate als AllRows, die Anzahl der Zertifikate mit Punkten als WithScore und die Anzahl der verschiedenen Personen mit Zertifikat als DistinctPersons.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- die drei Formen von COUNT\nFROM Certificate\n",
+      "hints": [
+        "COUNT(*) zählt Zeilen, selbst wenn alle ihre Spalten NULL sind.",
+        "COUNT(Score) zählt nur die Zeilen, in denen Score nicht NULL ist.",
+        "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate"
+      ],
+      "solution": "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "3 Zertifikate für Ali + 1 für Maryam + 1 für Negar = 4 verschiedene Personen; 5 Zertifikate insgesamt; 4 mit Punkten. COUNT(DISTINCT Spalte) zählt nur verschiedene Werte ungleich NULL.",
+      "trap": "Falle #5: COUNT(*) ist immer gleich der Zeilenzahl; COUNT(Spalte) kann kleiner sein.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "COUNT(*)",
+          "d": "Was macht sie? Sie zählt „die Gesamtzahl der Zeilen“, selbst wenn alle ihre Spalten NULL sind. Ihre Aufgabe ist die Frage „Wie viele Einträge haben wir?“"
+        },
+        {
+          "t": "COUNT(Spalte)",
+          "d": "Was macht sie? Sie zählt nur die Zeilen, in denen diese Spalte „nicht NULL“ ist. Ihre Aufgabe ist das Zählen der wirklich vorhandenen Daten: COUNT(Score) bedeutet „Wie viele Zertifikate haben wirklich Punkte?“ – dieser Unterschied zu COUNT(*) ist die berühmte Prüfungsfalle."
+        },
+        {
+          "t": "COUNT(DISTINCT Spalte)",
+          "d": "Was macht sie? Sie entfernt zuerst die Duplikate und zählt dann. Ihre Aufgabe ist die Frage „Wie viele verschiedene Personen?“: COUNT(DISTINCT PersonID) bedeutet, wie viele unterschiedliche Leute ein Zertifikat bekamen – jemand mit zwei Zertifikaten zählt nur einmal.",
+          "x": "COUNT(DISTINCT PersonID)"
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons",
+        "FROM Certificate;",
+        "Führe es aus; die drei Zahlen sollten unterschiedlich sein – überlege, warum sie sich unterscheiden.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w5-03",
+      "world": "W5",
+      "title": "GROUP BY mit einer und zwei Spalten",
+      "syllabusTags": [
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 2,
+      "story": "Die Shop-Datenbank (shopdb) hat eine Tabelle Customers. Gruppieren ist wie Einsortieren in Eimer: ein Eimer pro Stadt.",
+      "task": "Gib aus der Tabelle Customers für jede Kombination aus Country und City die Anzahl der Kunden zurück (mit COUNT(*) als Cnt); Ausgabespalten: Country, City, Cnt.",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, City, -- die Anzahl\nFROM Customers\nGROUP BY -- hier kommen alle rohen Spalten rein\n",
+      "hints": [
+        "Jede rohe Spalte in SELECT muss auch in GROUP BY auftauchen.",
+        "GROUP BY Country, City",
+        "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City"
+      ],
+      "solution": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Die goldene Regel: Alles in SELECT steckt entweder in einer Aggregatfunktion oder in GROUP BY. Zwei Gruppierungsspalten bedeuten Eimer nach der Kombination (Deutschland/Berlin, Deutschland/Mannheim und so weiter).",
+      "trap": "Zum Beispiel gibt SELECT Country, COUNT(*) ... GROUP BY City einen Fehler, weil Country weder in GROUP BY steht noch aggregiert wird.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GROUP BY",
+          "d": "Was macht es? Es „gruppiert“ die Zeilen, die in einer Spalte denselben Wert haben, und die Aggregatfunktion läuft für jede Gruppe extra. Seine Aufgabe sind „pro X, wie viele?“-Fragen: Wie viele Kunden pro Land? Wie funktioniert es? Nach FROM schreibst du GROUP BY und die Spaltennamen; die Ausgabe hat eine Zeile pro Wertkombination.",
+          "x": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;"
+        },
+        {
+          "t": "Die goldene Regel von GROUP BY",
+          "d": "Jede Spalte, die du in SELECT schreibst, muss entweder in GROUP BY stehen oder in einer Aggregatfunktion – sonst wirft SQL einen Fehler. Denn „die Stadt der Gruppe“ ergibt ohne Gruppierung keinen Sinn."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT Country, City, COUNT(*) AS Cnt FROM Customers",
+        "Zweispaltige Gruppierung: GROUP BY Country, City;",
+        "Führe es aus; du siehst eine Zeile mit einer Anzahl für jede Land+Stadt-Kombination.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w5-04",
+      "world": "W5",
+      "title": "HAVING – Filtern auf Gruppen",
+      "syllabusTags": [
+        "HAVING",
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "Welche Kunden haben mehr als eine Bestellung aufgegeben? COUNT allein beantwortet das nicht; wir müssen nach der Gruppierung filtern – genau das ist die Aufgabe von HAVING.",
+      "task": "Gib aus der Tabelle Orders die Kunden-ID (CustomerID) und ihre Anzahl an Bestellungen zurück – aber nur für die Kunden mit mindestens 2 Bestellungen (Spalte OrderCount).",
+      "db": "shopdb",
+      "starterSQL": "SELECT CustomerID, COUNT(*) AS OrderCount\nFROM Orders\nGROUP BY CustomerID\n-- filtere auf die Anzahl\n",
+      "hints": [
+        "HAVING kommt nach GROUP BY und arbeitet auf Gruppen.",
+        "In HAVING schreibst du COUNT(*) erneut, statt den Alias zu benutzen (in T-SQL schreibt man die Funktion üblicherweise direkt in HAVING).",
+        "HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "HAVING",
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Falle #3: WHERE filtert Zeilen vor der Gruppierung; HAVING filtert Gruppen nach der Gruppierung. Bestellungen mit NULL als CustomerID (Gast-Bestellungen) bilden eine eigene Gruppe.",
+      "trap": "Setz SUM/AVG in WHERE, gibt es einen Fehler: „Aggregatfunktionen sind in WHERE nicht erlaubt“.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "HAVING",
+          "d": "Was macht es? Nach der Gruppierung filtert es „die Gruppen selbst“. Seine Aufgabe sind Bedingungen auf Aggregat-Ergebnissen – etwa COUNT(*) >= 2, was in WHERE unmöglich ist, weil WHERE vor der Gruppierung läuft und von COUNT nichts weiß. Wie: Nach GROUP BY schreibst du HAVING und die Aggregat-Bedingung.",
+          "x": "GROUP BY CustomerID HAVING COUNT(*) >= 2"
+        },
+        {
+          "t": "WHERE oder HAVING?",
+          "d": "Die einfache Regel: eine Bedingung auf „rohen Zeilen“ → WHERE (vor der Gruppierung); eine Bedingung auf „Aggregat-Ergebnissen“ → HAVING (nach der Gruppierung). Beide dürfen in einer Abfrage zusammenleben."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders",
+        "Gruppiere: GROUP BY CustomerID",
+        "Gruppenfilter: HAVING COUNT(*) >= 2;",
+        "Führe es aus; nur die Kunden mit 2 oder mehr Bestellungen sollten zurückkommen.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w5-05",
+      "world": "W5",
+      "title": "WHERE + GROUP BY + HAVING kombinieren",
+      "syllabusTags": [
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "MAX"
+      ],
+      "difficulty": 3,
+      "story": "Das ganze Szenario: Nimm nur die Leute, die eine Stadt haben, und sieh jede Stadt mit ihrem ältesten Bewohner – aber nur die Städte, deren ältester Bewohner über 33 ist. Drei Filter-Ebenen hintereinander.",
+      "task": "Nimm aus der Tabelle Person nur die Zeilen, deren City nicht NULL ist (WHERE), gib das höchste Alter pro Stadt als Oldest zurück (GROUP BY + MAX) und behalte nur die Städte, deren Oldest größer als 33 ist (HAVING).",
+      "db": "certdb",
+      "starterSQL": "SELECT City, MAX(Age) AS Oldest\nFROM Person\n-- ordne WHERE, GROUP BY und HAVING in der richtigen Reihenfolge an\n",
+      "hints": [
+        "Reihenfolge der Klauseln im Text: zuerst WHERE, dann GROUP BY, dann HAVING.",
+        "WHERE City IS NOT NULL – ein Zeilenfilter vor der Gruppierung.",
+        "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33"
+      ],
+      "solution": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "Ausführungsreihenfolge: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. Isfahan mit dem ältesten Alter 28 fliegt raus; Tehran/Tabriz/Shiraz bleiben.",
+      "trap": "WHERE arbeitet auf „Zeilen vor der Gruppierung“; wenn du stattdessen City in HAVING filterst, ändert sich das Ergebnis.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Die logische Ausführungsreihenfolge einer Abfrage",
+          "d": "SQL führt die Abfrage nicht so aus, wie du sie schreibst; die echte Reihenfolge: FROM (Tabellen) → WHERE (Zeilenfilter) → GROUP BY (Gruppierung) → HAVING (Gruppenfilter) → SELECT (Spalten und Aliasse) → ORDER BY (Sortierung). Diese Reihenfolge zu kennen ist die Antwort auf „Warum funktioniert der Alias nicht in WHERE?“",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+        },
+        {
+          "t": "Alle drei in einer Abfrage kombinieren",
+          "d": "In diesem Level arbeiten alle drei zusammen: WHERE City IS NOT NULL wirft zuerst die Zeilen ohne Stadt weg; GROUP BY City gruppiert den Rest; MAX(Age) liefert das höchste Alter jeder Gruppe; und HAVING MAX(Age) > 33 lässt die schwachen Gruppen rausfliegen.",
+          "x": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;"
+        }
+      ],
+      "steps": [
+        "Basis: SELECT City, MAX(Age) AS Oldest FROM Person",
+        "Zeilenfilter: WHERE City IS NOT NULL",
+        "Gruppierung: GROUP BY City",
+        "Gruppenfilter: HAVING MAX(Age) > 33;",
+        "Führe es aus und schau im Tab „Hinter den Kulissen“, wo jede Klausel lief; dann schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w5-06",
+      "world": "W5",
+      "title": "Die AVG-auf-int-Falle + der CAST-Fix",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 3,
+      "story": "In SQL Server gibt AVG auf einer int-Spalte ein int zurück, und die Nachkommastellen fliegen weg! Für ein genaues Ergebnis musst du auf einen Dezimaltyp CASTen – das ist Falle #6.",
+      "task": "Gib aus der Tabelle Person zwei Spalten in einer Zeile zurück: das Durchschnittsalter ohne CAST als AvgInt und denselben Durchschnitt mit CAST auf DECIMAL(10,2) als AvgFixed. Vergleiche!",
+      "db": "certdb",
+      "starterSQL": "SELECT -- zwei Durchschnitte: roh und mit CAST\nFROM Person\n",
+      "hints": [
+        "Die CAST-Form: CAST(expr AS DECIMAL(10,2))",
+        "AvgInt = AVG(Age); AvgFixed = CAST(AVG(Age) AS DECIMAL(10,2))",
+        "Der echte Durchschnitt ist 34.5; ohne CAST siehst du 34!"
+      ],
+      "solution": "SELECT AVG(Age) AS AvgInt, CAST(AVG(Age) AS DECIMAL(10,2)) AS AvgFixed FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int) in T-SQL = SUM(int)/COUNT(int), also Ganzzahldivision mit Abschneiden Richtung null: 207/6=34.5→34. CAST auf DECIMAL(p,s) wandelt in einen genauen Dezimalwert mit s Stellen nach dem Punkt. Auf Dezimal-Spalten wie Score brauchst du kein CAST.",
+      "trap": "In der Prüfung: Fragt jemand nach dem „genauen Durchschnitt“, unbedingt CAST; fragt jemand nach dem „Standardverhalten“, wisse: Die Ausgabe ist int.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Die AVG-auf-int-Falle",
+          "d": "In SQL Server liefert AVG auf einer int-Spalte auch ein int – es „hackt“ die Nachkommastellen ab (es rundet nicht, es hackt!). Ein Durchschnittsalter von 34.8 wird zu 34. Das ist Prüfungsfalle #6, und du hast sie hier in W5 auch geübt."
+        },
+        {
+          "t": "CAST",
+          "d": "Was macht es? Es wandelt einen Wert in einen anderen Typ um. Seine Aufgabe hier: die Zahl vor dem Mitteln in DECIMAL(10,2) umzuwandeln, damit SQL eine Dezimaldivision macht: AVG(CAST(Age AS DECIMAL(10,2))) bedeutet einen Durchschnitt mit zwei Nachkommastellen.",
+          "x": "AVG(CAST(Age AS DECIMAL(10,2)))"
+        }
+      ],
+      "steps": [
+        "Rohes Mittel: SELECT AVG(Age) AS AvgInt, ... – siehst du? Keine Nachkommastellen.",
+        "Genauer Durchschnitt: füge daneben AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed hinzu.",
+        "FROM Person; – eine Zeile mit zwei Spalten, vergleiche!",
+        "Schicke deine Antwort ab."
+      ]
+    }
+  ]
+}

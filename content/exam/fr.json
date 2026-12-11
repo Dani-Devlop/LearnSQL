@@ -1,0 +1,207 @@
+[
+  {
+    "id": "eq1", "type": "query", "db": "certdb", "tags": ["WHERE", "LIKE"],
+    "prompt": "Renvoie les personnes dont la ville commence par la lettre T ; colonnes de sortie : FullName et City.",
+    "starter": "SELECT FullName, City\nFROM Person\nWHERE ...",
+    "solution": "SELECT FullName, City FROM Person WHERE City LIKE 'T%';",
+    "ordered": false,
+    "explanation": "Le motif 'T%' signifie « commence par T » suivi de n'importe quoi. LIKE est le bon outil pour la recherche par motif dans SQL Server."
+  },
+  {
+    "id": "eq2", "type": "query", "db": "certdb", "tags": ["TOP", "ORDER BY"],
+    "prompt": "Renvoie les trois certificats avec les scores les plus élevés (CertID et Score) — triés par Score décroissant.",
+    "starter": "SELECT ...",
+    "solution": "SELECT TOP 3 CertID, Score FROM Certificate ORDER BY Score DESC;",
+    "ordered": false,
+    "explanation": "TOP sans ORDER BY ne signifie pas « les plus élevés » ; trie d'abord, puis coupe. LIMIT n'existe pas dans SQL Server."
+  },
+  {
+    "id": "eq3", "type": "query", "db": "certdb", "tags": ["COUNT", "DISTINCT"],
+    "prompt": "Depuis la table Certificate, renvoie : le nombre total de certificats sous Total, le nombre de ceux qui ont un score sous Scored, et le nombre de personnes distinctes sous Persons.",
+    "starter": "SELECT ...",
+    "solution": "SELECT COUNT(*) AS Total, COUNT(Score) AS Scored, COUNT(DISTINCT PersonID) AS Persons FROM Certificate;",
+    "ordered": false,
+    "explanation": "COUNT(*) compte toutes les lignes ; COUNT(col) compte les non-NULL ; COUNT(DISTINCT col) compte les valeurs uniques. Un certificat sans score n'apparaît que dans COUNT(*)."
+  },
+  {
+    "id": "eq4", "type": "query", "db": "shopdb", "tags": ["GROUP BY", "HAVING", "COUNT"],
+    "prompt": "Renvoie les clients qui ont au moins deux commandes : CustomerID et le nombre de commandes sous OrderCount.",
+    "starter": "SELECT ...",
+    "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+    "ordered": false,
+    "explanation": "Filtrer après le regroupement n'est possible qu'avec HAVING ; WHERE agit sur les lignes, et y mettre une fonction d'agrégat provoque une erreur."
+  },
+  {
+    "id": "eq5", "type": "query", "db": "shopdb", "tags": ["LEFT JOIN", "IS NULL"],
+    "prompt": "Renvoie les noms d'entreprise des clients qui n'ont jamais passé de commande.",
+    "starter": "SELECT ...",
+    "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+    "ordered": false,
+    "explanation": "Le schéma de l'anti-jointure : LEFT JOIN + IS NULL sur une colonne de la table de droite."
+  },
+  {
+    "id": "eq6", "type": "query", "db": "shopdb", "tags": ["JOIN"],
+    "prompt": "Pour les commandes numéros 1 et 2, renvoie le nom d'entreprise, l'ID de la commande, le nom du produit et la quantité.",
+    "starter": "SELECT ...",
+    "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 2 ORDER BY o.OrderID;",
+    "ordered": false,
+    "explanation": "La chaîne de JOIN : Orders→Customers, Orders→OrderDetails, OrderDetails→Products."
+  },
+  {
+    "id": "eq7", "type": "query", "db": "shopdb", "tags": ["UNION"],
+    "prompt": "Combine les villes distinctes des clients et les villes d'expédition en une seule colonne (sans doublons) et trie par ville.",
+    "starter": "SELECT ...",
+    "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+    "ordered": false,
+    "explanation": "UNION supprime les doublons ; ORDER BY n'apparaît qu'une seule fois, tout à la fin."
+  },
+  {
+    "id": "eq8", "type": "query", "db": "certdb", "tags": ["CASE"],
+    "prompt": "Pour chaque personne, construis une colonne nommée AgeGroup : 35 ans et plus vaut 'Senior', 28 à 34 vaut 'Mid', en dessous c'est 'Junior'.",
+    "starter": "SELECT ...",
+    "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+    "ordered": false,
+    "explanation": "Dans un CASE recherché, l'ordre des WHEN compte ; mets les conditions les plus restrictives en haut."
+  },
+  {
+    "id": "eq9", "type": "query", "db": "certdb", "tags": ["SUBQUERY", "IN", "GETDATE"],
+    "prompt": "Renvoie les personnes qui figurent dans la liste des titulaires de certificats « futurs » — à l'aide d'une sous-requête IN sur Certificate avec la condition [Date] > GETDATE().",
+    "starter": "SELECT * FROM Person p\nWHERE p.PersonID IN (...)",
+    "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+    "ordered": false,
+    "explanation": "La sous-requête renvoie une seule colonne ; les équivalents avec EXISTS et JOIN+DISTINCT sont aussi corrects."
+  },
+  {
+    "id": "eq10", "type": "query", "db": "workshopdb", "tags": ["CREATE", "PRIMARY KEY", "INSERT"],
+    "prompt": "Crée une table Product (ProductID int avec PRIMARY KEY, Name nvarchar(30) NOT NULL, Price decimal(10,2)), insère deux lignes : (1,'Chai',18.50) et (2,'Chang',19.00), puis fais un SELECT de toute la table.",
+    "starter": "CREATE TABLE Product (...)",
+    "solution": "CREATE TABLE Product (ProductID int PRIMARY KEY, Name nvarchar(30) NOT NULL, Price decimal(10,2));\nINSERT INTO Product VALUES (1, 'Chai', 18.50), (2, 'Chang', 19.00);\nSELECT * FROM Product;",
+    "ordered": false,
+    "explanation": "Une PK est NOT NULL par définition aussi ; donne les valeurs décimales sans guillemets."
+  },
+  {
+    "id": "eq11", "type": "output", "db": "shopdb", "tags": ["GROUP BY"],
+    "prompt": "Quelle table est le résultat de la requête suivante ?",
+    "showSQL": "SELECT Country, COUNT(*) AS Cnt\nFROM Customers\nGROUP BY Country\nORDER BY Country;",
+    "options": [
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 2], ["Mexico", 2], ["Spain", 1], ["Sweden", 1], ["UK", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 2], ["Mexico", 1], ["Spain", 1], ["Sweden", 1], ["UK", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["Germany", 2], ["Mexico", 2], ["UK", 1], ["Sweden", 1], ["Spain", 1], ["France", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 3], ["Mexico", 2], ["Spain", 1], ["Sweden", 1], ["UK", 1]] }
+    ],
+    "correct": 0,
+    "explanation": "L'Allemagne a deux villes (Berlin et Mannheim) et le Mexique a deux clients ; trié par ordre alphabétique croissant."
+  },
+  {
+    "id": "eq12", "type": "output", "db": "shopdb", "tags": ["LEFT JOIN", "ORDER BY"],
+    "prompt": "Quelle table est le résultat de la requête suivante ?",
+    "showSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\nORDER BY o.OrderID;",
+    "options": [
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10], ["Bolido Comidas", null]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10], ["Bolido Comidas", null]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Bolido Comidas", null], ["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10]] }
+    ],
+    "correct": 0,
+    "explanation": "Le LEFT JOIN fait entrer le client sans commandes (Bolido) avec OrderID=NULL, et dans SQL Server le NULL se trie en dernier dans un ordre ASC."
+  },
+  {
+    "id": "eq13", "type": "output", "db": "shopdb", "tags": ["COUNT", "DISTINCT"],
+    "prompt": "Quelle ligne est le résultat de la requête suivante ?",
+    "showSQL": "SELECT COUNT(*) AS AllOrders,\n       COUNT(ShipCity) AS NamedCities,\n       COUNT(DISTINCT EmployeeID) AS DistinctEmployees\nFROM Orders;",
+    "options": [
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 10, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 11, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[10, 10, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 10, 7]] }
+    ],
+    "correct": 0,
+    "explanation": "11 commandes ; la commande invité n'a pas de ShipCity, donc NamedCities=10 ; employés distincts : 6."
+  },
+  {
+    "id": "eq14", "type": "output", "db": "certdb", "tags": ["TOP", "WITH TIES", "ORDER BY"],
+    "prompt": "Quelle table est le résultat de la requête suivante ?",
+    "showSQL": "SELECT TOP 2 WITH TIES FullName, Age\nFROM Person\nORDER BY Age DESC;",
+    "options": [
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37]] },
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37]] },
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37], ["Ali Rezaei", 34]] },
+      { "columns": ["FullName", "Age"], "rows": [["Ali Rezaei", 34], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37], ["Reza Karimi", 41]] }
+    ],
+    "correct": 0,
+    "explanation": "TOP 2 prend les lignes, mais WITH TIES ajoute aussi la ligne ex æquo avec la dernière (le second 37 ans) ; donc 3 lignes."
+  },
+  {
+    "id": "eq15", "type": "output", "db": "certdb", "tags": ["CASE"],
+    "prompt": "Quelle table est le résultat de la requête suivante ?",
+    "showSQL": "SELECT FullName,\n  CASE WHEN Age >= 35 THEN 'Senior'\n       WHEN Age >= 28 THEN 'Mid'\n       ELSE 'Junior' END AS AgeGroup\nFROM Person\nORDER BY FullName;",
+    "options": [
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Senior"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Mid"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Mid"], ["Sara Mousavi", "Mid"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Junior"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] }
+    ],
+    "correct": 0,
+    "explanation": "34→Mid, 28→Mid (seconde condition), 41/37→Senior, 30→Mid. Trié alphabétiquement par nom."
+  },
+  {
+    "id": "eq16", "type": "mcq", "tags": ["BETWEEN"],
+    "prompt": "Avec BETWEEN 30 AND 37 sur la colonne Age, quelles lignes reviennent ?",
+    "options": [
+      "Seulement les lignes où Age est strictement compris entre 31 et 36",
+      "Les lignes avec Age de 30 à 37, y compris 30 lui-même et 37 lui-même",
+      "Les lignes avec Age de 30 à 36 (37 est laissé de côté)",
+      "Cela dépend des réglages de la base de données"
+    ],
+    "correct": 1,
+    "explanation": "BETWEEN dans SQL Server inclut les deux bornes de l'intervalle ; c'est pareil que Age >= 30 AND Age <= 37."
+  },
+  {
+    "id": "eq17", "type": "mcq", "tags": ["AS", "WHERE"],
+    "prompt": "Quelle requête s'exécute sans erreur ?",
+    "options": [
+      "SELECT FullName AS Name FROM Person WHERE Name LIKE 'A%';",
+      "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%' ORDER BY Name;",
+      "SELECT FullName AS Name FROM Person WHERE Name = 'Ali' GROUP BY Name;",
+      "SELECT FullName AS Name FROM Person HAVING FullName LIKE 'A%';"
+    ],
+    "correct": 1,
+    "explanation": "Un alias de colonne n'est pas autorisé dans WHERE, GROUP BY ou HAVING ; il est autorisé dans ORDER BY parce que celui-ci s'exécute après SELECT."
+  },
+  {
+    "id": "eq18", "type": "mcq", "tags": ["NOT IN", "SUBQUERY"],
+    "prompt": "Si la sous-requête à l'intérieur de NOT IN renvoie ne serait-ce qu'une seule valeur NULL, que devient le résultat, et quelle est la meilleure alternative ?",
+    "options": [
+      "Seules les lignes NULL sont écartées ; NOT IN est sans risque",
+      "Tout le résultat revient vide ; la meilleure alternative est NOT EXISTS",
+      "Le résultat reste correct ; NULL se comporte comme zéro",
+      "Tu obtiens une erreur de syntaxe"
+    ],
+    "correct": 1,
+    "explanation": "x NOT IN (1,2,NULL) implique la comparaison x<>NULL, qui est UNKNOWN ; aucune ligne ne peut donc ressortir TRUE. NOT EXISTS n'a pas ce problème."
+  },
+  {
+    "id": "eq19", "type": "mcq", "tags": ["DELETE", "TRUNCATE", "DROP"],
+    "prompt": "Quelle option à propos de DELETE, TRUNCATE et DROP dans SQL Server est correcte ?",
+    "options": [
+      "TRUNCATE supprime aussi la structure de la table",
+      "DELETE réinitialise le compteur IDENTITY mais pas TRUNCATE",
+      "TRUNCATE supprime toutes les lignes et réinitialise le compteur IDENTITY à sa valeur de départ ; DROP supprime toute la table",
+      "Les trois sont exactement identiques ; seule la vitesse diffère"
+    ],
+    "correct": 2,
+    "explanation": "DELETE est ligne par ligne, fonctionne avec un WHERE et conserve le compteur ; TRUNCATE efface toutes les données et réinitialise le compteur ; DROP supprime l'objet table lui-même."
+  },
+  {
+    "id": "eq20", "type": "mcq", "tags": ["UNION"],
+    "prompt": "Les deux SELECT d'un UNION ont chacun 3 colonnes ; quelle affirmation sur les règles du UNION est correcte ?",
+    "options": [
+      "Tu peux mettre un ORDER BY séparé à l'intérieur de chaque SELECT",
+      "UNION ALL supprime les lignes en doublon et UNION les garde",
+      "Le nombre et l'ordre des colonnes doivent correspondre, et ORDER BY n'apparaît qu'une seule fois à la fin ; UNION supprime les doublons",
+      "Les noms des colonnes de sortie proviennent du second SELECT"
+    ],
+    "correct": 2,
+    "explanation": "Les règles : même nombre/ordre de colonnes, ORDER BY seulement tout à la fin, UNION supprime les doublons et UNION ALL les garde ; les noms de colonnes viennent du premier SELECT."
+  }
+]

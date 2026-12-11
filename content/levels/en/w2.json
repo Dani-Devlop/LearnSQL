@@ -1,0 +1,218 @@
+{
+  "world": "W2",
+  "title": "DML — Insert/Update/Delete",
+  "levels": [
+    {
+      "id": "w2-01",
+      "world": "W2",
+      "title": "INSERT: full, partial, and multi-row",
+      "syllabusTags": [
+        "INSERT",
+        "IDENTITY"
+      ],
+      "difficulty": 2,
+      "story": "Four new people want to sign up. The PersonID column comes automatically from IDENTITY, so we never list it in the INSERT.",
+      "task": "Make three inserts into Person: 1) a full row (Kian Farhadi, city Yazd, age 22), 2) a partial row that only has FullName=Lila Naderi, 3) a multi-row INSERT for two people: Omid Tabatabaei/Qom/33 and Parisa Jamshidi/Kerman/29. At the end, return all rows.",
+      "db": "certdb",
+      "starterSQL": "INSERT INTO Person (FullName, City, Age)\n-- write the three inserts; finish with SELECT * FROM Person\n",
+      "hints": [
+        "The full shape: INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22)",
+        "Partial insert: name only the columns you have values for; the rest become NULL.",
+        "Multi-row: VALUES (...), (...)"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22);\nINSERT INTO Person (FullName) VALUES ('Lila Naderi');\nINSERT INTO Person (FullName, City, Age) VALUES ('Omid Tabatabaei', 'Qom', 33), ('Parisa Jamshidi', 'Kerman', 29);\nSELECT * FROM Person ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INSERT INTO"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "INSERT INTO t (cols) VALUES (...); the column list is optional but writing it is both safer and more readable. A partial insert leaves NULL in the columns you skip; if a column is NOT NULL, you'll get an error.",
+      "trap": "Manually inserting into an IDENTITY column (say, PersonID=9) without SET IDENTITY_INSERT errors out — trap #13, fully practiced in W8.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "INSERT INTO ... VALUES",
+          "d": "What does it do? It adds a \"new\" row to a table. Its job is filling the table with data. How does it work? Write the column list explicitly: INSERT INTO Person (FullName, City, Age), then VALUES ('...', '...', ...); the number of values must match the number of columns exactly.",
+          "x": "INSERT INTO Person (FullName, City, Age) VALUES ('Ali', 'Tehran', 34);"
+        },
+        {
+          "t": "Partial insert",
+          "d": "If you only list some of the columns, the rest get NULL (as long as they aren't NOT NULL). Don't write the IDENTITY column at all — SQL builds the ID by itself."
+        },
+        {
+          "t": "Multi-row insert",
+          "d": "What does it do? It inserts several rows with one statement — faster than several separate ones. How: several parenthesis groups separated by commas.",
+          "x": "VALUES ('Omid', 'Qom', 33), ('Parisa', 'Kerman', 29)"
+        }
+      ],
+      "steps": [
+        "Insert 1 (full): the three columns FullName, City, Age with the values 'Kian Farhadi', 'Yazd', 22.",
+        "Insert 2 (partial): only the FullName column with the value 'Lila Naderi' — City and Age stay empty.",
+        "Insert 3 (multi-row): one INSERT for two people: 'Omid Tabatabaei'/'Qom'/33 and 'Parisa Jamshidi'/'Kerman'/29.",
+        "At the end, run SELECT * FROM Person; and see the new rows.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w2-02",
+      "world": "W2",
+      "title": "UPDATE and the danger of no WHERE",
+      "syllabusTags": [
+        "UPDATE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Mariam Ahmadi's city was recorded wrong and has to be fixed. Remember: an UPDATE without WHERE rewrites every single row — a classic disaster on exams and at work!",
+      "task": "Change the city (City) of the row whose PersonID is 2 to 'Shiraz', then SELECT the row.",
+      "db": "certdb",
+      "starterSQL": "UPDATE Person\nSET -- column and value\n-- don't forget WHERE!\n",
+      "hints": [
+        "Shape: UPDATE table SET column=value WHERE condition",
+        "Multiple columns are separated by commas: SET City='X', Age=30",
+        "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2"
+      ],
+      "solution": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;\nSELECT * FROM Person WHERE PersonID = 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UPDATE",
+          "WHERE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "UPDATE first picks the rows with WHERE, then applies SET to all of them. Look for the \"1 row updated\" message in the Messages tab; if the number is bigger than you expected, your WHERE got lost.",
+      "trap": "UPDATE without WHERE = changing the whole table! Pro habit: first run a SELECT with the same WHERE, then turn it into an UPDATE.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UPDATE ... SET",
+          "d": "What does it do? It changes the value of column(s) in \"existing\" rows — no row is added or removed. Its job is fixing data. How does it work? UPDATE table_name SET column = new value, then WHERE condition.",
+          "x": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;"
+        },
+        {
+          "t": "WHERE in UPDATE",
+          "d": "Its job is choosing \"which rows\". The most dangerous mistake on exams and in the real world: UPDATE without WHERE! Then \"every\" row of the table changes and nothing comes back. Always write the WHERE first.",
+          "x": "... WHERE PersonID = 2;"
+        }
+      ],
+      "steps": [
+        "Write: UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2; — only row number 2 changes.",
+        "Run it (a message tells you how many rows changed).",
+        "Then run SELECT * FROM Person WHERE PersonID = 2; and see the change.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w2-03",
+      "world": "W2",
+      "title": "DELETE + WHERE",
+      "syllabusTags": [
+        "DELETE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Under the new policy, people older than 40 must leave the test table. Deleting is as dangerous as updating; without WHERE it means wiping out everything.",
+      "task": "DELETE the rows of the Person table whose Age is greater than 40, then return the remaining list.",
+      "db": "certdb",
+      "starterSQL": "DELETE FROM Person\n-- complete the condition; then SELECT * FROM Person\n",
+      "hints": [
+        "Shape: DELETE FROM table WHERE condition",
+        "Only Reza Karimi, aged 41, leaves.",
+        "DELETE FROM Person WHERE Age > 40; then SELECT * FROM Person"
+      ],
+      "solution": "DELETE FROM Person WHERE Age > 40;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DELETE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "DELETE removes rows, but the table structure and the IDENTITY counter stay. Deleting a row that another table references through an FK errors out (remove the children first).",
+      "trap": "DELETE without WHERE wipes out every row — trap #4: learn to tell DELETE vs TRUNCATE vs DROP apart.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "DELETE FROM",
+          "d": "What does it do? It \"completely removes\" the rows that match the condition; the table and its structure stay. Its job is clearing out unwanted data. How does it work? DELETE FROM table_name WHERE condition; if you skip the WHERE, every row is deleted — so always check the WHERE in your head first.",
+          "x": "DELETE FROM Person WHERE Age > 40;"
+        }
+      ],
+      "steps": [
+        "Write: DELETE FROM Person WHERE Age > 40;",
+        "Run it.",
+        "See the survivors with SELECT * FROM Person; — nobody over 40 should be left.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w2-04",
+      "world": "W2",
+      "title": "SELECT INTO and INSERT..SELECT",
+      "syllabusTags": [
+        "SELECT INTO",
+        "INSERT"
+      ],
+      "difficulty": 3,
+      "story": "For a backup, we want to build a new table from the \"Tehran\" rows. SELECT INTO builds the destination table all by itself; INSERT..SELECT only pours into a table that already exists.",
+      "task": "Use SELECT INTO to create a table named PersonBackup holding the PersonID and FullName columns from the rows where City='Tehran'; then SELECT the contents of PersonBackup.",
+      "db": "certdb",
+      "starterSQL": "SELECT PersonID, FullName\n-- complete INTO and FROM; then SELECT * FROM PersonBackup\n",
+      "hints": [
+        "INTO comes exactly before FROM: SELECT ... INTO newtable FROM ...",
+        "Put the condition in WHERE.",
+        "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+      ],
+      "solution": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';\nSELECT * FROM PersonBackup;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INTO"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "SELECT INTO builds a new table with the same structure as the output columns and fills it up; perfect for a quick backup. If the table already exists, you'll get an error; that's when you use INSERT INTO ... SELECT.",
+      "trap": "INTO only belongs to SELECT INTO; in INSERT INTO it goes somewhere else. Don't mix them up.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "SELECT INTO",
+          "d": "What does it do? While reading the data, it also creates a \"brand-new\" table and pours the query result into it. Its job is taking a quick backup or turning a query result into a table. How does it work? You write INTO after the column list; the new table's name must not already exist — it builds the table itself.",
+          "x": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+        },
+        {
+          "t": "How it differs from INSERT INTO ... SELECT",
+          "d": "SELECT INTO \"builds the table itself\"; INSERT INTO ... SELECT only fills a table that was already built with data. Both copy the result of a query."
+        }
+      ],
+      "steps": [
+        "Write: SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';",
+        "Run it — the PersonBackup table is now created.",
+        "Look inside with SELECT * FROM PersonBackup; (only the Tehran folks, two columns).",
+        "Submit your answer."
+      ]
+    }
+  ]
+}

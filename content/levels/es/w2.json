@@ -1,0 +1,218 @@
+{
+  "world": "W2",
+  "title": "DML — Insertar/Actualizar/Borrar",
+  "levels": [
+    {
+      "id": "w2-01",
+      "world": "W2",
+      "title": "INSERT: completo, parcial y multifila",
+      "syllabusTags": [
+        "INSERT",
+        "IDENTITY"
+      ],
+      "difficulty": 2,
+      "story": "Cuatro personas nuevas quieren registrarse. La columna PersonID sale automáticamente de IDENTITY, así que nunca la ponemos en la lista del INSERT.",
+      "task": "Haz tres INSERT en Person: 1) una fila completa (Kian Farhadi, ciudad Yazd, edad 22), 2) una fila parcial que solo lleva FullName=Lila Naderi, 3) un INSERT multifila para dos personas: Omid Tabatabaei/Qom/33 y Parisa Jamshidi/Kerman/29. Al final, devuelve todas las filas.",
+      "db": "certdb",
+      "starterSQL": "INSERT INTO Person (FullName, City, Age)\n-- escribe los tres INSERT; termina con SELECT * FROM Person\n",
+      "hints": [
+        "La forma completa: INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22)",
+        "Insert parcial: nombra solo las columnas de las que tienes valores; las demás se quedan NULL.",
+        "Multifila: VALUES (...), (...)"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22);\nINSERT INTO Person (FullName) VALUES ('Lila Naderi');\nINSERT INTO Person (FullName, City, Age) VALUES ('Omid Tabatabaei', 'Qom', 33), ('Parisa Jamshidi', 'Kerman', 29);\nSELECT * FROM Person ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INSERT INTO"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "INSERT INTO t (cols) VALUES (...); la lista de columnas es opcional, pero escribirla es más seguro y más legible. Un insert parcial deja NULL en las columnas que te saltas; si una columna es NOT NULL, te sale un error.",
+      "trap": "Insertar a mano en una columna IDENTITY (digamos, PersonID=9) sin SET IDENTITY_INSERT da error — la trampa #13, que se practica a fondo en W8.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "INSERT INTO ... VALUES",
+          "d": "¿Qué hace? Añade una fila \"nueva\" a una tabla. Su trabajo es llenar la tabla de datos. ¿Cómo funciona? Escribe la lista de columnas de forma explícita: INSERT INTO Person (FullName, City, Age) y luego VALUES ('...', '...', ...); el número de valores debe coincidir exactamente con el número de columnas.",
+          "x": "INSERT INTO Person (FullName, City, Age) VALUES ('Ali', 'Tehran', 34);"
+        },
+        {
+          "t": "Insert parcial",
+          "d": "Si solo pones algunas columnas, las demás se quedan con NULL (siempre que no sean NOT NULL). La columna IDENTITY no la escribas para nada — SQL construye el ID por su cuenta."
+        },
+        {
+          "t": "Insert multifila",
+          "d": "¿Qué hace? Inserta varias filas con una sola instrucción — más rápido que varias separadas. Cómo: varios grupos de paréntesis separados por comas.",
+          "x": "VALUES ('Omid', 'Qom', 33), ('Parisa', 'Kerman', 29)"
+        }
+      ],
+      "steps": [
+        "Insert 1 (completo): las tres columnas FullName, City, Age con los valores 'Kian Farhadi', 'Yazd', 22.",
+        "Insert 2 (parcial): solo la columna FullName con el valor 'Lila Naderi' — City y Age se quedan vacías.",
+        "Insert 3 (multifila): un INSERT para dos personas: 'Omid Tabatabaei'/'Qom'/33 y 'Parisa Jamshidi'/'Kerman'/29.",
+        "Al final, ejecuta SELECT * FROM Person; y mira las filas nuevas.",
+        "Envía tu respuesta."
+      ]
+    },
+    {
+      "id": "w2-02",
+      "world": "W2",
+      "title": "UPDATE y el peligro de no llevar WHERE",
+      "syllabusTags": [
+        "UPDATE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "La ciudad de Mariam Ahmadi se registró mal y hay que arreglarla. Recuerda: un UPDATE sin WHERE reescribe todas las filas sin excepción — ¡un desastre clásico en los exámenes y en el trabajo!",
+      "task": "Cambia la ciudad (City) de la fila cuyo PersonID es 2 a 'Shiraz' y luego haz un SELECT de la fila.",
+      "db": "certdb",
+      "starterSQL": "UPDATE Person\nSET -- columna y valor\n-- ¡no olvides el WHERE!\n",
+      "hints": [
+        "Forma: UPDATE tabla SET columna=valor WHERE condición",
+        "Varias columnas se separan con comas: SET City='X', Age=30",
+        "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2"
+      ],
+      "solution": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;\nSELECT * FROM Person WHERE PersonID = 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UPDATE",
+          "WHERE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "UPDATE primero elige las filas con el WHERE y luego aplica el SET a todas ellas. Busca el mensaje \"1 fila actualizada\" en la pestaña Mensajes; si el número es mayor de lo que esperabas, tu WHERE se perdió por el camino.",
+      "trap": "¡UPDATE sin WHERE = cambiar la tabla entera! Costumbre de profesional: primero ejecuta un SELECT con el mismo WHERE y luego conviértelo en UPDATE.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UPDATE ... SET",
+          "d": "¿Qué hace? Cambia el valor de una o varias columnas en filas \"existentes\" — no se añade ni se quita ninguna fila. Su trabajo es corregir datos. ¿Cómo funciona? UPDATE nombre_tabla SET columna = valor nuevo y luego WHERE condición.",
+          "x": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;"
+        },
+        {
+          "t": "WHERE en UPDATE",
+          "d": "Su trabajo es elegir \"qué filas\". El error más peligroso en los exámenes y en el mundo real: ¡UPDATE sin WHERE! Entonces cambian \"todas\" las filas de la tabla y nada vuelve atrás. Escribe siempre el WHERE primero.",
+          "x": "... WHERE PersonID = 2;"
+        }
+      ],
+      "steps": [
+        "Escribe: UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2; — solo cambia la fila número 2.",
+        "Ejecútalo (un mensaje te dice cuántas filas cambiaron).",
+        "Luego ejecuta SELECT * FROM Person WHERE PersonID = 2; y mira el cambio.",
+        "Envía tu respuesta."
+      ]
+    },
+    {
+      "id": "w2-03",
+      "world": "W2",
+      "title": "DELETE + WHERE",
+      "syllabusTags": [
+        "DELETE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Con la nueva política, las personas mayores de 40 deben salir de la tabla de pruebas. Borrar es tan peligroso como actualizar; sin WHERE significa arrasarlo todo.",
+      "task": "Haz DELETE de las filas de la tabla Person cuya Age es mayor que 40 y luego devuelve la lista restante.",
+      "db": "certdb",
+      "starterSQL": "DELETE FROM Person\n-- completa la condición; después SELECT * FROM Person\n",
+      "hints": [
+        "Forma: DELETE FROM tabla WHERE condición",
+        "Solo se va Reza Karimi, de 41 años.",
+        "DELETE FROM Person WHERE Age > 40; después SELECT * FROM Person"
+      ],
+      "solution": "DELETE FROM Person WHERE Age > 40;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DELETE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "DELETE quita filas, pero la estructura de la tabla y el contador IDENTITY se quedan. Borrar una fila que otra tabla referencia mediante una FK da error (quita primero a las hijas).",
+      "trap": "DELETE sin WHERE arrasa todas las filas — la trampa #4: aprende a distinguir DELETE vs TRUNCATE vs DROP.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "DELETE FROM",
+          "d": "¿Qué hace? \"Quita por completo\" las filas que cumplen la condición; la tabla y su estructura se quedan. Su trabajo es limpiar los datos que no quieres. ¿Cómo funciona? DELETE FROM nombre_tabla WHERE condición; si te saltas el WHERE, se borra cada fila — así que repasa el WHERE en tu cabeza antes.",
+          "x": "DELETE FROM Person WHERE Age > 40;"
+        }
+      ],
+      "steps": [
+        "Escribe: DELETE FROM Person WHERE Age > 40;",
+        "Ejecútalo.",
+        "Mira a los supervivientes con SELECT * FROM Person; — no debería quedar nadie mayor de 40.",
+        "Envía tu respuesta."
+      ]
+    },
+    {
+      "id": "w2-04",
+      "world": "W2",
+      "title": "SELECT INTO e INSERT..SELECT",
+      "syllabusTags": [
+        "SELECT INTO",
+        "INSERT"
+      ],
+      "difficulty": 3,
+      "story": "Para una copia de seguridad, queremos construir una tabla nueva a partir de las filas de Tehran. SELECT INTO construye la tabla destino él solito; INSERT..SELECT solo vierte en una tabla que ya existe.",
+      "task": "Usa SELECT INTO para crear una tabla llamada PersonBackup con las columnas PersonID y FullName de las filas donde City='Tehran'; luego haz un SELECT del contenido de PersonBackup.",
+      "db": "certdb",
+      "starterSQL": "SELECT PersonID, FullName\n-- completa INTO y FROM; después SELECT * FROM PersonBackup\n",
+      "hints": [
+        "INTO va justo antes de FROM: SELECT ... INTO tablanueva FROM ...",
+        "La condición va en el WHERE.",
+        "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+      ],
+      "solution": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';\nSELECT * FROM PersonBackup;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INTO"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "SELECT INTO construye una tabla nueva con la misma estructura que las columnas de la salida y la llena; perfecto para una copia de seguridad rápida. Si la tabla ya existe, te sale un error; para eso se usa INSERT INTO ... SELECT.",
+      "trap": "INTO solo pertenece al SELECT INTO; en INSERT INTO va en otro sitio. No los mezcles.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "SELECT INTO",
+          "d": "¿Qué hace? Mientras lee los datos, además crea una tabla \"recién hecha\" y vierte el resultado de la consulta dentro. Su trabajo es hacer una copia de seguridad rápida o convertir el resultado de una consulta en una tabla. ¿Cómo funciona? Escribes INTO después de la lista de columnas; el nombre de la tabla nueva no debe existir ya — la tabla la construye él solo.",
+          "x": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+        },
+        {
+          "t": "En qué se diferencia de INSERT INTO ... SELECT",
+          "d": "SELECT INTO \"construye la tabla él solo\"; INSERT INTO ... SELECT solo llena de datos una tabla que ya estaba construida. Los dos copian el resultado de una consulta."
+        }
+      ],
+      "steps": [
+        "Escribe: SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';",
+        "Ejecútalo — la tabla PersonBackup ya está creada.",
+        "Mira dentro con SELECT * FROM PersonBackup; (solo los de Tehran, dos columnas).",
+        "Envía tu respuesta."
+      ]
+    }
+  ]
+}

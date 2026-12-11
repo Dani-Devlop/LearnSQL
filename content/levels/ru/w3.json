@@ -1,0 +1,426 @@
+{
+  "world": "W3",
+  "title": "Основы DQL — SELECT",
+  "levels": [
+    {
+      "id": "w3-01",
+      "world": "W3",
+      "title": "DISTINCT — уникальные значения",
+      "syllabusTags": [
+        "DISTINCT",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "Мы хотим знать, какие города встречаются в таблице Person — без повторов. Города дублируются, а у некоторых строк города нет вовсе (NULL).",
+      "task": "Верни только уникальные значения столбца City из таблицы Person. Внимание: NULL тоже считается «уникальным значением» и появляется в выводе один раз.",
+      "db": "certdb",
+      "starterSQL": "SELECT City FROM Person\n-- убери дубликаты\n",
+      "hints": [
+        "Ключевое слово DISTINCT ставится сразу после SELECT.",
+        "SELECT DISTINCT City FROM Person",
+        "В выводе строка NULL, которая дублировалась дважды, появится только один раз."
+      ],
+      "solution": "SELECT DISTINCT City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "DISTINCT применяется к «всей выходной строке»; если взять два столбца, правилом уникальности становится сочетание обоих. NULL тоже считаются дубликатами друг друга.",
+      "trap": "DISTINCT имеет цену (сортировка/хеширование); не используй его на больших таблицах без причины.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "DISTINCT",
+          "d": "Что он делает? Убирает дублирующиеся строки из вывода и показывает каждое значение только один раз. Его задача — ответить «какие у нас есть города?», а не «кто в каком городе?». Как он работает? Ставится сразу после SELECT и применяется к «всей выходной строке»; NULL тоже считается «значением» и появляется один раз.",
+          "x": "SELECT DISTINCT City FROM Person;"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT DISTINCT City FROM Person;",
+        "Запусти — каждый город должен появиться только один раз; NULL — тоже одна строка.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-02",
+      "world": "W3",
+      "title": "AS — псевдоним столбца",
+      "syllabusTags": [
+        "AS",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "В выводе на экзамене обычно нужны столбцы с понятными именами. С помощью AS можно дать любому столбцу имя на твой выбор.",
+      "task": "Верни столбец FullName как Name и столбец Age как AgeYears (используй AS).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\n-- переименуй столбцы через AS\n",
+      "hints": [
+        "Вид: столбец AS новое_имя (AS нужен только для читаемости — можно и опустить)",
+        "Если в псевдониме есть пробел, оберни его в скобки: AS [Full Name]",
+        "SELECT FullName AS Name, Age AS AgeYears FROM Person"
+      ],
+      "solution": "SELECT FullName AS Name, Age AS AgeYears FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "AS"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "AS меняет имя выходного столбца, но сам столбец остаётся FullName. Псевдоним, созданный в SELECT, существует только после выполнения SELECT; поэтому его нельзя использовать в WHERE (ловушка #2).",
+      "trap": "Не используй псевдоним, созданный в том же SELECT, внутри WHERE этого SELECT — получишь ошибку «invalid column name».",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "AS для столбцов",
+          "d": "Что он делает? Меняет «подпись» столбца в выводе. Его задача — сделать результат читаемым: настоящие данные и настоящее имя столбца никогда не меняются; это только отображаемое имя. Как он работает? После имени столбца пишешь AS новое_имя (он стоит и после функций вроде COUNT).",
+          "x": "SELECT FullName AS Name, Age AS AgeYears FROM Person;"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT FullName AS Name, Age AS AgeYears FROM Person;",
+        "Запусти — заголовки столбцов должны быть Name и AgeYears.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-03",
+      "world": "W3",
+      "title": "AS — псевдоним таблицы",
+      "syllabusTags": [
+        "AS",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "В запросах с JOIN писать полное имя таблицы при каждом обращении утомительно. Псевдоним таблицы (например, p) держит код коротким и читаемым.",
+      "task": "Используй таблицу Person с псевдонимом p и через этот псевдоним верни столбцы FullName и City; только для строк, у которых Age 30 или больше.",
+      "db": "certdb",
+      "starterSQL": "SELECT p.FullName, p.City\nFROM Person -- дай таблице псевдоним здесь\n",
+      "hints": [
+        "Вид: FROM Person AS p, или короче: FROM Person p",
+        "Дальше каждое обращение начинается с p.",
+        "SELECT p.FullName, p.City FROM Person AS p WHERE p.Age >= 30"
+      ],
+      "solution": "SELECT p.FullName, p.City FROM Person AS p WHERE p.Age >= 30;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "p."
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "Псевдоним таблицы заменяет имя таблицы во всём запросе; как только ты дал псевдоним, обращение по полному имени таблицы упадёт с ошибкой. Этот навык жизненно важен в JOIN трёх таблиц.",
+      "trap": "Если ты дал таблице псевдоним, то и в WHERE ссылаться на столбцы нужно через псевдоним; смешать Person.FullName и p.Age в одном запросе нельзя — будет ошибка.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "AS для таблиц (псевдоним)",
+          "d": "Что он делает? Даёт таблице «короткую кличку» на весь запрос. Его задача — сэкономить набор; в JOIN двух таблиц он практически становится обязательным. Как он работает? После FROM пишешь: Person p (AS там не нужен) и дальше обращаешься к столбцам как p.FullName.",
+          "x": "SELECT p.FullName, p.City FROM Person p WHERE p.Age >= 30;"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT p.FullName, p.City FROM Person p",
+        "Условие: WHERE p.Age >= 30;",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-04",
+      "world": "W3",
+      "title": "TOP n",
+      "syllabusTags": [
+        "TOP",
+        "ORDER BY"
+      ],
+      "difficulty": 2,
+      "story": "Мы хотим увидеть трёх самых старших людей. В SQL Server отрезание нескольких строк делается через TOP; LIMIT принадлежит MySQL.",
+      "task": "Верни первые три строки Person с самым большим Age (сортировка по Age по убыванию + TOP 3).",
+      "db": "certdb",
+      "starterSQL": "SELECT TOP 3 FullName, Age\nFROM Person\n-- добавь сортировку, чтобы «самые старшие» имели смысл\n",
+      "hints": [
+        "TOP без ORDER BY даёт «первые» три строки таблицы, а не три самых больших!",
+        "Сортировка по убыванию — это ORDER BY Age DESC",
+        "SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC"
+      ],
+      "solution": "SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP 3"
+        ],
+        "mustNotInclude": [
+          "LIMIT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "TOP выполняется последним: сначала выполняются FROM/WHERE/GROUP BY/ORDER BY, потом происходит срез TOP. Поэтому TOP без ORDER BY даёт неопределённый результат (по физическому порядку).",
+      "trap": "LIMIT не существует в SQL Server; написать его — значит получить отклонённый ответ (ловушка на диалект MySQL).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TOP n",
+          "d": "Что он делает? Возвращает только «первые n строк» вывода и отрезает остальные. Его задача — вопросы вроде «кто три самых старших?». Как он работает? TOP n пишется в начале SELECT; но осторожно: «первые» имеют смысл только после сортировки, поэтому почти всегда рядом идёт ORDER BY — SQL сначала сортирует, потом отрезает.",
+          "x": "SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;"
+        },
+        {
+          "t": "DESC",
+          "d": "Это по убыванию: от большого к малому. Нужно для «самых больших»; ASC (по возрастанию) — по умолчанию, и его можно не писать."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT TOP 3 FullName, Age FROM Person",
+        "Сортировка: ORDER BY Age DESC; — самые старшие сверху.",
+        "Запусти; должно вернуться ровно 3 строки.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-05",
+      "world": "W3",
+      "title": "TOP 50 PERCENT и TOP 2 WITH TIES",
+      "syllabusTags": [
+        "TOP",
+        "PERCENT",
+        "WITH TIES",
+        "ORDER BY"
+      ],
+      "difficulty": 3,
+      "story": "Ещё два инструмента TOP: процент от строк (PERCENT, с округлением вверх) и «строки, сравнявшиеся с последней» (WITH TIES). В этой таблице два человека по 37 лет — идеальный шанс увидеть разницу!",
+      "task": "Из Person верни строки, отсортированные по Age по убыванию, так, чтобы вернулось 3 строки — используя любую одну из трёх форм: TOP 3, или TOP 50 PERCENT, или TOP 2 WITH TIES. (Все три дают одни и те же 3 строки!)",
+      "db": "certdb",
+      "starterSQL": "SELECT -- TOP 3 или TOP 50 PERCENT или TOP 2 WITH TIES\nFullName, Age\nFROM Person\nORDER BY Age DESC\n",
+      "hints": [
+        "TOP 50 PERCENT от 6 строк — это с округлением вверх 3 строки.",
+        "TOP 2 WITH TIES значит 2 строки + любую строку, чей Age совпадает со второй строкой (раз два человека по 37, придёт и третья строка).",
+        "SELECT TOP 2 WITH TIES FullName, Age FROM Person ORDER BY Age DESC"
+      ],
+      "solution": "SELECT TOP 2 WITH TIES FullName, Age FROM Person ORDER BY Age DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "PERCENT округляет вверх: 6×0.5=3. WITH TIES имеет смысл только с ORDER BY и приносит строки, сравнявшиеся на «границе»; без него один из двух 37-летних выпадет.",
+      "trap": "WITH TIES без ORDER BY — это по сути обычный TOP, и «ничьи» ничего не значат; на экзамене, увидев WITH TIES, всегда ищи рядом и ORDER BY.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TOP 50 PERCENT",
+          "d": "Что он делает? Вместо фиксированного количества берёт «процент от строк»: 50% — половина таблицы (с округлением вверх, если число нечётное). Его задача — пропорциональный срез; смысл имеет только с ORDER BY.",
+          "x": "SELECT TOP 50 PERCENT ... ORDER BY Age DESC;"
+        },
+        {
+          "t": "TOP n WITH TIES",
+          "d": "Что он делает? Кроме первых n строк приносит ещё каждую строку, чьё значение сортировки равно «последней строке» (ничья). Его задача — справедливость: если 2-е и 3-е место с одинаковым возрастом, придут оба. Действителен только с ORDER BY.",
+          "x": "SELECT TOP 2 WITH TIES ... ORDER BY Age DESC;"
+        },
+        {
+          "t": "Почему все три ответа одинаковы?",
+          "d": "Данные этого уровня — 6 человек: TOP 3 = три строки; 50% от 6 = 3 строки; TOP 2 WITH TIES, раз 2-е и 3-е место сравнялись по возрасту, = 3 строки. Три формы, один результат — и это уже само по себе экзаменационная ловушка."
+        }
+      ],
+      "steps": [
+        "Напиши самую простую форму: SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
+        "Запусти и увидь 3 строки (заодно попробуй в песочнице формы PERCENT и WITH TIES).",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-06",
+      "world": "W3",
+      "title": "ORDER BY: несколько столбцов и поведение NULL",
+      "syllabusTags": [
+        "ORDER BY",
+        "ASC",
+        "DESC"
+      ],
+      "difficulty": 2,
+      "story": "Сортировка в реальном мире обычно по нескольким столбцам: сначала город, потом возраст. Важный факт для экзамена: в SQL Server NULL — «самое маленькое» значение; значит, в ASC он в конце, а в DESC — в начале.",
+      "task": "Из Person верни столбцы FullName, City и Age, отсортировав сначала по City по возрастанию, а затем по Age по убыванию. Проследи, чтобы строки без города (NULL) оказались в конце.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- два ключа сортировки\n",
+      "hints": [
+        "Несколько ключей через запятую: ORDER BY City, Age DESC — только первый столбец по умолчанию ASC; направление пиши отдельно для каждого ключа.",
+        "В SQL Server NULL идёт последним в ASC и первым в DESC — здесь нам нужен ASC, чтобы NULL оказались в конце.",
+        "SELECT FullName, City, Age FROM Person ORDER BY City ASC, Age DESC"
+      ],
+      "solution": "SELECT FullName, City, Age FROM Person ORDER BY City ASC, Age DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "ASC — по умолчанию, его писать не нужно; DESC надо указать явно. Здесь города NULL идут после всех настоящих городов (поведение SQL Server). Псевдоним столбца в ORDER BY разрешён, потому что SELECT уже выполнен к моменту ORDER BY.",
+      "trap": "Порядок ключей важен: ORDER BY Age DESC, City ASC даёт другой результат, чем ORDER BY City ASC, Age DESC.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Многостолбцовый ORDER BY",
+          "d": "Что он делает? Сортирует вывод по нескольким критериям по очереди. Его задача — «вторая сортировка»: когда несколько строк сравнялись по первому критерию, второй решает, куда они встанут. Как он работает? Перечисляешь столбцы через запятую; ASC или DESC — отдельно для каждого; приоритет идёт слева направо.",
+          "x": "ORDER BY City ASC, Age DESC"
+        },
+        {
+          "t": "Поведение NULL при сортировке",
+          "d": "В SQL Server строки с NULL ведут себя как «самое маленькое значение»: они попадают в конец списков ASC и в начало DESC. Движок этой песочницы ведёт себя точно как SQL Server, поэтому при ASC строки без города уходят в конец вывода."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT FullName, City, Age FROM Person",
+        "Двухэтапная сортировка: ORDER BY City ASC, Age DESC;",
+        "Запусти; строки без города должны оказаться в конце, а внутри каждого города возраст должен идти по убыванию.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-07",
+      "world": "W3",
+      "title": "WHERE + AND/OR/NOT и скобки",
+      "syllabusTags": [
+        "WHERE",
+        "AND",
+        "OR",
+        "NOT"
+      ],
+      "difficulty": 2,
+      "story": "Составные фильтры: без скобок AND и OR дают неожиданные результаты. AND работает как умножение, а OR — как сложение; скобки меняют порядок.",
+      "task": "Верни людей, чей город Tehran или Tabriz и чей возраст 30 или больше. Не забудь скобки.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City, Age\nFROM Person\nWHERE -- составное условие со скобками\n",
+      "hints": [
+        "«Город Tehran или Tabriz» идёт в скобках: (City = 'Tehran' OR City = 'Tabriz')",
+        "Второе условие соединяется через AND: AND Age >= 30",
+        "SELECT FullName, City, Age FROM Person WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30"
+      ],
+      "solution": "SELECT FullName, City, Age FROM Person WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "OR",
+          "AND"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Без скобок AND связывает крепче, чем OR: City='Tehran' OR City='Tabriz' AND Age>=30 значит (Tehran) или (Tabriz и старше 30) — другой результат! Порядок вычисления: сначала NOT, потом AND, потом OR.",
+      "trap": "Есть ещё NOT BETWEEN и NOT IN; NOT сначала берёт условие и потом переворачивает результат — остерегайся NULL в NOT IN (W7).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "AND / OR / NOT",
+          "d": "Их задача — соединять условия. AND: каждое условие должно быть истинным (сужает результат). OR: истинным должно быть хотя бы одно (расширяет). NOT: переворачивает условие. Когда ты оборачиваешь каждое условие в скобки, запрос становится гораздо легче читать.",
+          "x": "WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30"
+        },
+        {
+          "t": "Зачем скобки?",
+          "d": "Потому что AND «сильнее» OR, и SQL сначала выполняет AND. Без скобок получится City='Tehran' OR (City='Tabriz' AND Age>=30) — молодые жители Tehran незаметно просочатся, и ответ будет неверным. Скобки значат «сначала реши эту группу, потом соединяй её с остальным»."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person",
+        "Условие со скобками: WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
+        "Запусти и проверь, что каждая строка — Tehran/Tabriz и каждый возраст ≥ 30.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w3-08",
+      "world": "W3",
+      "title": "WHERE + операторы сравнения",
+      "syllabusTags": [
+        "WHERE",
+        "BETWEEN"
+      ],
+      "difficulty": 2,
+      "story": "Базовые операторы: =, <>, >, >= и простые шаблоны. Текстовые значения — в одинарных кавычках, числа — без кавычек: классическая ошибка на экзамене!",
+      "task": "Верни людей в возрасте от 28 до 37 (границы включены), чьё имя не начинается с 'Mariam' или 'Sara' — используй BETWEEN и <>.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- соедини BETWEEN и <>\n",
+      "hints": [
+        "BETWEEN 28 AND 37 включает само 28 и само 37.",
+        "Не равно в SQL Server: <> или !=",
+        "SELECT FullName, Age FROM Person WHERE Age BETWEEN 28 AND 37 AND FullName <> 'Mariam Ahmadi'"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 28 AND 37 AND FullName <> 'Mariam Ahmadi';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN",
+          "<>"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Текстовые значения — в 'одинарных кавычках', а числа — без кавычек; Age='30' — это сравнение строк, и в некоторых местах оно даст ошибку или неверный результат. <> и != оба допустимы в T-SQL, но <> более стандартный.",
+      "trap": "BETWEEN включает оба конца диапазона (ловушка #7); если просят «строго между», сдвинь границы сам на единицу.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Операторы сравнения",
+          "d": "= равно, <> не равно (в SQL Server «не равно» — это <>, а не !=), плюс > и < и >= и <=. Их задача — строить условия WHERE; каждое сравнение выдаёт истина/ложь."
+        },
+        {
+          "t": "BETWEEN",
+          "d": "Что он делает? Строит условие «между двумя значениями». Его задача — короткая запись диапазона. Важный факт для экзамена: диапазон «закрытый» — обе границы включены: BETWEEN 28 AND 37 значит 28 ≤ возраст ≤ 37 (то же, что Age >= 28 AND Age <= 37).",
+          "x": "WHERE Age BETWEEN 28 AND 37"
+        },
+        {
+          "t": "NOT LIKE",
+          "d": "Противоположность LIKE: забирает строки, которые «не подходят» под шаблон; для «имя, не начинающееся с ...» мы используем NOT LIKE 'Mariam%'.",
+          "x": "WHERE FullName NOT LIKE 'Mariam%'"
+        }
+      ],
+      "steps": [
+        "Условие по возрасту: WHERE Age BETWEEN 28 AND 37 — заметь, сами 28 и 37 внутри диапазона.",
+        "Условие по имени через AND: AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
+        "Запусти и проверь, что границы 28 и 37 попали внутрь, а Mariam/Sara исчезли.",
+        "Отправь свой ответ."
+      ]
+    }
+  ]
+}

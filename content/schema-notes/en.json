@@ -1,0 +1,68 @@
+{
+  "certdb": {
+    "intro": "certdb is a certificate-issuing center: it keeps a list of people and records which certificates each person has earned. It has two tables connected to each other by a line (a foreign key).",
+    "tables": [
+      {
+        "name": "Person",
+        "what": "The main list of people; each row = one person with a name, a city, and an age.",
+        "keys": "PersonID is the primary key and IDENTITY, meaning it numbers itself automatically from 1 and never repeats; FullName is required (NOT NULL); City and Age are optional and can be NULL — like Reza Karimi, whose city was never recorded.",
+        "links": "It's the parent table and isn't connected to any other table; Certificate connects to it with a foreign key."
+      },
+      {
+        "name": "Certificate",
+        "what": "Holds the certificates that have been issued; each row = one certificate with an issue date and an exam score.",
+        "keys": "CertID is the automatic primary key; PersonID is a foreign key (FK) that says which person this certificate belongs to; Score can be NULL — like the last certificate, which doesn't have a score yet.",
+        "links": "It connects to Person through PersonID; one person can have several certificates (a one-to-many relationship) — for example, Ali Rezaei has two certificates and Mariam Ahmadi has just one."
+      }
+    ],
+    "relations": [
+      "Certificate.PersonID ← Person.PersonID — one-to-many: every certificate has exactly one owner, and each person can earn several certificates. Some people (like Reza Karimi) have no certificates at all; to see them alongside the certificates you need a LEFT JOIN, not an INNER JOIN."
+    ]
+  },
+  "shopdb": {
+    "intro": "shopdb is a small store: customers place orders, employees record the orders, and every order is made up of several products. It has 5 tables connected to each other by foreign key lines.",
+    "tables": [
+      {
+        "name": "Customers",
+        "what": "Holds the customers; each row = one buyer (a company or a person) with a city, a country, and a contact name.",
+        "keys": "CustomerID is the automatic primary key; all the other columns are optional except CompanyName.",
+        "links": "Orders connects to this table through CustomerID. Note: the data contains one guest order with CustomerID = NULL (an order with no customer) — great for practicing RIGHT/FULL JOIN."
+      },
+      {
+        "name": "Employees",
+        "what": "Holds the sales employees; each row = one store employee.",
+        "keys": "EmployeeID is the automatic primary key; ManagerID is a foreign key pointing to this same table, saying who each employee's manager is (a tree structure — a self-reference). For example, Janet reports to Nancy.",
+        "links": "Orders connects to it through EmployeeID; and it connects to itself through ManagerID — that's called a SELF JOIN."
+      },
+      {
+        "name": "Products",
+        "what": "The product catalog; each row = one product with a category, a unit price, and stock on hand.",
+        "keys": "ProductID is the automatic primary key; UnitPrice is the price (decimal); UnitsInStock is the warehouse stock — the Teatime product has zero stock.",
+        "links": "OrderDetails connects to it through ProductID; that's how you find out “which product was in which order”."
+      },
+      {
+        "name": "Orders",
+        "what": "Holds the orders; each row = one purchase event: which customer, with which employee, on what date, shipping to which city.",
+        "keys": "OrderID is the automatic primary key; CustomerID and EmployeeID are two foreign keys; OrderDate and ShipCity can be NULL.",
+        "links": "It connects to Customers and Employees, and OrderDetails connects to it too — the hub of the orders branch."
+      },
+      {
+        "name": "OrderDetails",
+        "what": "Holds the line items of each order; each row = one product inside one order, with the quantity, the price at sale time, and the discount.",
+        "keys": "It has two foreign keys: OrderID (which order this item belongs to) and ProductID (which product); Quantity and UnitPrice are required; Discount is optional.",
+        "links": "It bridges Orders and Products — a many-to-many relationship: one order has several products and one product shows up in several orders. The three-table JOIN comes from this bridge."
+      }
+    ],
+    "relations": [
+      "Orders.CustomerID ← Customers.CustomerID — each order has at most one customer, and each customer has several orders (one-to-many).",
+      "Orders.EmployeeID ← Employees.EmployeeID — each order was recorded by one employee (one-to-many).",
+      "Employees.ManagerID ← Employees.EmployeeID — self-reference: each employee's manager is an employee too; to see the manager's name you have to JOIN the table to itself again.",
+      "OrderDetails.OrderID ← Orders.OrderID and OrderDetails.ProductID ← Products.ProductID — the OrderDetails table is the many-to-many bridge; that's why “sales per product category” needs three tables."
+    ]
+  },
+  "workshopdb": {
+    "intro": "This database is intentionally empty: in these steps you build the tables yourself with CREATE TABLE and define the columns. After you run your code, this diagram fills up with your own tables.",
+    "tables": [],
+    "relations": []
+  }
+}

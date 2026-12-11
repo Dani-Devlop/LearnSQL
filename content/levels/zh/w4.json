@@ -1,0 +1,337 @@
+{
+  "world": "W4",
+  "title": "筛选数据",
+  "levels": [
+    {
+      "id": "w4-01",
+      "world": "W4",
+      "title": "LIKE 的 % _ 和 [charlist] [^charlist]",
+      "syllabusTags": [
+        "LIKE"
+      ],
+      "difficulty": 2,
+      "story": "SQL Server 里有四个通配符：% 代表任意多个字符，_ 代表恰好一个字符，[chars] 是其中某一个字符，[^chars] 是除它们之外的字符。Person 表里有姓名和城市，够你把每种模式都试一遍。",
+      "task": "返回姓氏以字母 A、M 或 H 开头的人——也就是在 FullName 列上用 [AMH]% 模式。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- [AMH]% 模式\n",
+      "hints": [
+        "形状：WHERE FullName LIKE '[AMH]%'",
+        "相反的情况用 NOT LIKE '[AMH]%'（在沙盒里试试）。",
+        "方括号后面的 % 表示“后面跟什么都可以”。"
+      ],
+      "solution": "SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LIKE",
+          "["
+        ],
+        "mustNotInclude": [
+          "REGEXP",
+          "RLIKE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "LIKE 只对字符串有意义。模式：'T%' 以 T 开头，'%n' 以 n 结尾，'%an%' 含有 an，'_la' 第二个字母是 l、第三个是 a。[^AMH]% 表示不以 A/M/H 中任何一个开头。对 ASCII 文本，LIKE 不区分大小写（默认排序规则）。",
+      "trap": "方括号只在 LIKE 模式里才有这个含义；SQLite 没有它，但我们用一个等价函数来实现这个模式——同样的语法在真实 SQL Server 里也有效。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LIKE",
+          "d": "它做什么？按“模式”比较文本，而不是按完全相等。它的职责是搜索文本的一部分（以某个字母开头、包含某个词等等）。它怎么用？WHERE 列 LIKE '模式'——模式由下面的特殊字符构成。",
+          "x": "WHERE FullName LIKE '[AMH]%'"
+        },
+        {
+          "t": "模式字符：% _ [ ] [^]",
+          "d": "% 表示任意多个（可以是零个）任意字符。_ 表示恰好一个任意字符。[AMH] 表示这三个字母中的恰好一个。[^AMH] 表示除这些之外的任何字母。所以 '[AMH]%' 意思是“第一个字母是 A、M 或 H，后面随便”。"
+        }
+      ],
+      "steps": [
+        "写：SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+        "运行它——每个名字都应该以 A、M 或 H 开头。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w4-02",
+      "world": "W4",
+      "title": "IS NULL / IS NOT NULL——以及 NULL≠0≠''",
+      "syllabusTags": [
+        "IS NULL",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "表里有两个人没有 City——他们的值是 NULL，不是空字符串，也不是零。NULL 的意思是“值未知”，任何 = 比较都匹配不到它。",
+      "task": "返回 City 为 NULL 的人；然后在沙盒里试一试，看看 WHERE City = NULL 什么也返回不了！",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- 写 City = NULL 是错的；用正确的方式写\n",
+      "hints": [
+        "用 = 去和 NULL 比较，结果永远是 UNKNOWN，一行都不会返回。",
+        "正确的语法：WHERE City IS NULL",
+        "想找有值的：IS NOT NULL"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "NULL 不能用 = 或 <> 来比较；比较结果是 UNKNOWN，而 WHERE 只放行 TRUE。NULL≠0≠''——三件完全不同的事：未知、数字零、空字符串。",
+      "trap": "陷阱 #8：考试里如果某个选项写着 WHERE City = NULL，当场把它划掉。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "NULL 是什么意思？",
+          "d": "NULL 表示“一个未知的 / 没有提供的值”。它不是零，也不是空字符串 ''——零是一个已知的数字，而 NULL 表示“我们不知道”。一个人的 City 可以是 NULL，意思是我们从没登记过他住哪个城市。"
+        },
+        {
+          "t": "为什么 City = NULL 不行？",
+          "d": "因为和 NULL 的比较结果是“未知”，既不是真也不是假——而 WHERE 只返回“真”的行。就连 NULL 那一行自己，结果也是未知。正确的做法：IS 运算符。",
+          "x": "WHERE City IS NULL"
+        },
+        {
+          "t": "IS NULL / IS NOT NULL",
+          "d": "专门用来检查空值的运算符：IS NULL 抓没有值的行，IS NOT NULL 抓有值的行。它的职责是找出不完整的数据——现实世界最常见的条件之一。"
+        }
+      ],
+      "steps": [
+        "写：SELECT * FROM Person WHERE City IS NULL;",
+        "运行它——应该只回来没有城市的人。",
+        "练习一下：在沙盒里也试试 WHERE City = NULL，看看输出空空如也！",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w4-03",
+      "world": "W4",
+      "title": "BETWEEN / NOT BETWEEN",
+      "syllabusTags": [
+        "BETWEEN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "我们在筛选一个年龄区间；记住 BETWEEN 包含两端，对日期也适用。",
+      "task": "返回 Age 在 30 到 37 区间内（包含 30 本身和 37 本身）的人。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- 包含边界的范围\n",
+      "hints": [
+        "WHERE Age BETWEEN 30 AND 37——Age >= 30 AND Age <= 37 的简写。",
+        "加上 ORDER BY Age 排序，结果更好读。",
+        "范围之外用：NOT BETWEEN"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "BETWEEN 对数字、文本和日期都适用：[Date] BETWEEN '2024-01-01' AND '2024-12-31'。小心 datetime：要把结束边界延到 23:59:59，否则当天晚些时候的行会漏掉。",
+      "trap": "陷阱 #7：between 包含两端；有些系统的行为不同，但在 SQL Server 和这个沙盒里，两端都包含。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "BETWEEN / NOT BETWEEN",
+          "d": "BETWEEN a AND b 构造一个“闭”区间：a 本身和 b 本身都包含在内（a ≤ x ≤ b）。它的职责是快速做数字和日期筛选。NOT BETWEEN 的意思是“在范围之外”。如果题目说“大于 30”（没有等于），BETWEEN 就不是合适的工具，因为它会把边界也抓进来。",
+          "x": "WHERE Age BETWEEN 30 AND 37"
+        }
+      ],
+      "steps": [
+        "写：SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
+        "运行它；检查恰好 30 岁和恰好 37 岁的人都在结果里。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w4-04",
+      "world": "W4",
+      "title": "IN / NOT IN",
+      "syllabusTags": [
+        "IN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "不用写一长串 OR，我们把一组值用 IN 交出去——更干净，也更不容易出错。到 W7，同样的语法会随子查询再回来。",
+      "task": "返回城市是 Tehran 或 Isfahan 的人（用 IN，不用 OR）。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- 用 IN 写城市列表\n",
+      "hints": [
+        "形状：WHERE City IN ('Tehran', 'Isfahan')",
+        "IN 的意思是：等于列表里的任意一个值。",
+        "在列表之外用：NOT IN"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN ("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IN 把一个固定列表变成若干个 OR；NOT IN 是它的反面，但如果列表里有任何一个元素是 NULL，NOT IN 就一行都不返回（陷阱 #9）——遇到子查询，请改用 NOT EXISTS。",
+      "trap": "如果 NOT IN 的子查询返回 NULL，整个结果就会变空；固定列表里写一个 NULL 也是同样的下场。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "IN",
+          "d": "它做什么？检查这一列的值是不是“列表成员之一”。它的职责是把一长串 OR 收短：City IN ('Tehran','Isfahan') 和 City='Tehran' OR City='Isfahan' 完全等价，但更好读。NOT IN 的意思是“不在列表任何一个里”——它那个著名的 NULL 陷阱，我们会在陷阱练习里遇到。",
+          "x": "WHERE City IN ('Tehran', 'Isfahan')"
+        }
+      ],
+      "steps": [
+        "写：SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+        "运行它——全程没有一个 OR。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w4-05",
+      "world": "W4",
+      "title": "ISNULL / COALESCE",
+      "syllabusTags": [
+        "ISNULL",
+        "COALESCE"
+      ],
+      "difficulty": 2,
+      "story": "做报表时，空着的城市要换成一段说明文字。ISNULL 接两个参数，属于 T-SQL；COALESCE 可以接多个，而且更标准。",
+      "task": "从 Person 返回 FullName，外加一列城市，其中 NULL 被替换成 'Unknown'，并把输出列命名为 CityInfo（用 AS）。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, -- 带 NULL 替换的城市列\nFROM Person\n",
+      "hints": [
+        "ISNULL(x, y)：如果 x 是 NULL，就返回 y。",
+        "COALESCE 的等价写法：COALESCE(City, 'Unknown')",
+        "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person"
+      ],
+      "solution": "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ISNULL"
+        ],
+        "mustNotInclude": [
+          "IFNULL",
+          "NVL("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IFNULL 属于 MySQL，NVL 属于 Oracle——SQL Server 对两个都不认。ISNULL(x,y) 的输出类型跟 x 走；COALESCE 根据所有参数来决定。",
+      "trap": "方言陷阱：IFNULL 和 NVL 在 SQL Server 考试里都是错的。",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "ISNULL(值, 替换值)",
+          "d": "它做什么？如果第一个输入是 NULL，就把第二个值放到它的位置；否则原样返回第一个值。它的职责是用一个说得过去的东西（比如 Unknown）“盖住”空数据——做报表时尤其常用。表里的数据永远不变，变的只是查询输出。",
+          "x": "ISNULL(City, 'Unknown') AS CityInfo"
+        },
+        {
+          "t": "COALESCE(a, b, c, ...)",
+          "d": "它做什么？从多个值里返回“第一个非 NULL 的”。它的职责和 ISNULL 类似，但更标准、支持多个值：比如 COALESCE(NickName, FullName, 'No name')。"
+        }
+      ],
+      "steps": [
+        "写：SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+        "运行它——空的城市位置应该变成 Unknown，列名应该是 CityInfo。",
+        "提交答案。"
+      ]
+    },
+    {
+      "id": "w4-06",
+      "world": "W4",
+      "title": "GETDATE / DATEPART / DATEADD / DATEDIFF",
+      "syllabusTags": [
+        "GETDATE",
+        "DATEPART",
+        "DATEADD",
+        "DATEDIFF"
+      ],
+      "difficulty": 3,
+      "story": "我们有一些证书的日期在未来（登记到了以后的年份）。用日期函数，我们就能分辨哪些还没拿到，离现在还有多远。",
+      "task": "从 Certificate 表里，把 [Date] 在今天之后（Date > GETDATE()）的行挑出来，返回三列：CertID、[Date]，以及用 DATEDIFF(DAY, GETDATE(), [Date]) 算出的距今天数，命名为 DaysAhead。",
+      "db": "certdb",
+      "starterSQL": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead\nFROM Certificate\nWHERE -- 未来的证书\n",
+      "hints": [
+        "今天的日期：GETDATE()——相当于 MySQL 里的 NOW()。",
+        "未来的条件：[Date] > GETDATE()",
+        "DATEDIFF(DAY, start, end) 数的是两个日期之间隔了多少个“天边界”。"
+      ],
+      "solution": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate WHERE [Date] > GETDATE();",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GETDATE",
+          "DATEDIFF"
+        ],
+        "mustNotInclude": [
+          "NOW(",
+          "DATE_FORMAT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "DATEPART(YEAR, d)、DATEADD(MONTH, 3, d)、DATEDIFF(DAY, a, b) 是 T-SQL 的日期三件套。DATEDIFF 数的是“单位边界”的个数，不是完整的间隔：DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1。",
+      "trap": "这些函数的第一个参数不加引号：DATEDIFF(DAY, ...)，而不是 'DAY'。还有，NOW() 属于 MySQL。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GETDATE()",
+          "d": "它做什么？返回“此刻”的系统日期和时间。它的职责是充当时间工作的基准点：今天、昨天、今年等等，都是相对于 GETDATE 来算的。",
+          "x": "WHERE [Date] > GETDATE()"
+        },
+        {
+          "t": "DATEDIFF(part, a, b)",
+          "d": "它做什么？用一个给定的单位（DAY、MONTH、YEAR 等等）度量两个日期之间的间隔。怎么做：DATEDIFF(DAY, GETDATE(), [Date]) 的意思是“从今天到那个日期有多少天？”——未来的日期会得到正数。",
+          "x": "DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead"
+        },
+        {
+          "t": "DATEADD 和 DATEPART",
+          "d": "DATEADD(DAY, 7, date) 的意思是 7 天后；DATEPART(YEAR, date) 的意思是那个日期的年份。三个函数共同的职责：把日期拼起来、拆开来。"
+        },
+        {
+          "t": "方括号 [ ]",
+          "d": "Date 在 SQL Server 里是一个系统保留字；加上方括号写成 [Date]，意思就是“我说的是这个列名”。每当列名撞上保留字，就用方括号包起来。"
+        }
+      ],
+      "steps": [
+        "写：SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate",
+        "条件：WHERE [Date] > GETDATE(); ——只要未来的证书。",
+        "运行它；DaysAhead 列应该是离每张证书还剩的天数。",
+        "提交答案。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "world": "W8",
+  "title": "VIEW / PROC / IDENTITY",
+  "levels": [
+    {
+      "id": "w8-01",
+      "world": "W8",
+      "title": "CREATE VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "CREATE"
+      ],
+      "difficulty": 2,
+      "story": "VIEW 是一张“虚拟表”：一条被保存起来的查询，每次运行都会展示底层表的最新数据。用 CREATE VIEW 来创建视图。",
+      "task": "运行两条语句：先创建一个叫 TehranPersons 的 CREATE VIEW，返回 Tehran 人的 PersonID、FullName 和 Age；然后 SELECT * FROM TehranPersons。",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW TehranPersons AS\nSELECT -- 列和城市条件\n;\n\nSELECT * FROM TehranPersons;\n",
+      "hints": [
+        "写法：CREATE VIEW 名字 AS SELECT ...",
+        "VIEW 的主体是一条带 WHERE City = 'Tehran' 条件的 SELECT。",
+        "建好之后，你就可以像查表一样从 VIEW 里 SELECT。"
+      ],
+      "solution": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE VIEW"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "VIEW 不存数据；它存的是定义。如果插入一行 City='Tehran' 的新数据，VIEW 也会显示它（这一点和 SELECT INTO 生成的表不一样）。",
+      "trap": "不带 TOP 却自带 ORDER BY 的 VIEW 连创建都过不去——见 w8-04 关。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "VIEW 是什么？",
+          "d": "它是做什么的？它把一条查询起个名字存起来。它的职责是让你把复杂查询写一次，之后永远用一个简单的 SELECT 来调用——就像存了一个快捷方式。重要：VIEW“不是表，也不存数据”；每次调用它，底层查询都会重新跑一遍，你看到的是此时此刻的最新结果。",
+          "x": "CREATE VIEW TehranPersons AS SELECT ..."
+        },
+        {
+          "t": "CREATE VIEW",
+          "d": "怎么用：CREATE VIEW 名字 AS，然后接一条完整的查询。之后你就可以像查真表一样从 TehranPersons 里 SELECT。"
+        }
+      ],
+      "steps": [
+        "写下：CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+        "接着在同一次运行里：SELECT * FROM TehranPersons;",
+        "运行它；先创建 VIEW，然后返回它的内容。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w8-02",
+      "world": "W8",
+      "title": "查询 VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "VIEW 已经建好了（还是那个 TehranPersons）。现在我们在它上面过滤和排序——就像查一张普通的表。",
+      "task": "从现成的 TehranPersons VIEW 中，只返回 Age 在 35 及以上的人的 FullName 和 Age。",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "SELECT -- 在现有 VIEW 上过滤\nFROM TehranPersons\n",
+      "hints": [
+        "VIEW 像表一样放进 FROM：FROM TehranPersons",
+        "年龄过滤用 WHERE Age >= 35",
+        "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35"
+      ],
+      "solution": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FROM TehranPersons"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SQL 引擎会把你对 VIEW 的查询和它内部的查询“合并”，再到基表上运行；也就是说，你的 WHERE 会被叠加到 VIEW 定义里的 WHERE 上。",
+      "trap": "VIEW 里没选出来的列（这里是 City），不能在对 VIEW 的查询里使用。",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "查询 VIEW",
+          "d": "它是做什么的？你操作 VIEW 和操作表一模一样：WHERE、ORDER BY、JOIN 等等。它的职责是化繁为简：SQL 会把你的条件接到底层查询上，只取需要的数据。它和表的差别：数据是从基表“实时”来的。",
+          "x": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;"
+        }
+      ],
+      "steps": [
+        "这一关带 preSQL：VIEW 已经建好了。",
+        "写下：SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+        "运行它并提交你的答案。"
+      ]
+    },
+    {
+      "id": "w8-03",
+      "world": "W8",
+      "title": "ALTER VIEW 和 DROP VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "ALTER",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "VIEW 的定义要改了：现在只要 30 岁及以上的 Tehran 人。我们用 ALTER VIEW 来替换定义（CREATE OR REPLACE 是 MySQL 的玩法！）。",
+      "task": "修改现有的 TehranPersons VIEW，让它的 WHERE 变成 City='Tehran' AND Age >= 30；然后运行 SELECT * FROM TehranPersons。",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "-- 用 ALTER 修改 VIEW 的定义；然后 SELECT * FROM TehranPersons\n",
+      "hints": [
+        "写法：ALTER VIEW TehranPersons AS SELECT ...",
+        "ALTER VIEW 会完全替换掉之前的定义。",
+        "要彻底删除的话：DROP VIEW TehranPersons"
+      ],
+      "solution": "ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER VIEW"
+        ],
+        "mustNotInclude": [
+          "CREATE OR REPLACE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "ALTER VIEW = 移除旧定义 + 建立新定义；底层数据纹丝不动。DROP VIEW 把对象彻底删除，但表安然无恙。",
+      "trap": "SQL Server 里没有 CREATE OR REPLACE VIEW；那样写会被判错（方言陷阱）。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER VIEW",
+          "d": "它是做什么的？它修改现有 VIEW 的定义——不用先删再建。它的职责是编辑那条被保存的查询。考点：有些数据库有 CREATE OR REPLACE VIEW，但 SQL Server 里没有这个语法——正确的做法是 ALTER VIEW。",
+          "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
+        },
+        {
+          "t": "DROP VIEW",
+          "d": "它是做什么的？它删除 VIEW 的定义。不会丢任何数据，因为 VIEW 本来就没有数据——被删掉的只是那条保存的查询。"
+        }
+      ],
+      "steps": [
+        "写下新定义：ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;",
+        "然后：SELECT * FROM TehranPersons;",
+        "运行它；输出应该比之前少。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w8-04",
+      "world": "W8",
+      "title": "VIEW 里 ORDER BY 陷阱 + TOP 补救",
+      "syllabusTags": [
+        "VIEW",
+        "ORDER BY",
+        "TOP"
+      ],
+      "difficulty": 3,
+      "story": "第 14 号陷阱：在 SQL Server 里，VIEW 不带 TOP 就不能用 ORDER BY。官方允许的补救：TOP 100 PERCENT。这一关我们就来搭这个官方补救，让 VIEW 里的顺序得以保留。",
+      "task": "创建一个叫 PersonsByAge 的 VIEW，返回所有人的 FullName 和 Age，并且在 VIEW 内部就保证按 Age 降序——用 TOP 100 PERCENT 和 ORDER BY。然后运行 SELECT * FROM PersonsByAge。",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW PersonsByAge AS\nSELECT -- TOP 100 PERCENT 和各列\nFROM Person\nORDER BY Age DESC;\n\nSELECT * FROM PersonsByAge;\n",
+      "hints": [
+        "允许的写法：SELECT TOP 100 PERCENT ... FROM ... ORDER BY ...",
+        "TOP 100 PERCENT 的意思是“所有行”，但正因为有了它，ORDER BY 才拿到许可证。",
+        "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;"
+      ],
+      "solution": "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;\nSELECT * FROM PersonsByAge;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP",
+          "ORDER BY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": "execution-order-animation",
+      "explain": "如果不带 TOP 写同样的 ORDER BY，会得到“The ORDER BY clause is invalid in views...”的报错——在沙盒里试试！技术原因：VIEW 是一个集合，本身没有顺序；TOP 把顺序和查询绑在一起。",
+      "trap": "VIEW 里不带 TOP 的 ORDER BY 会报错；但在存储过程和普通查询里就随便用。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "陷阱：VIEW 里的 ORDER BY",
+          "d": "SQL Server 不允许在 VIEW 里不带 TOP 地写 ORDER BY（著名的报错：The ORDER BY clause is invalid in views...）。为什么？因为 VIEW 是一个“集合”，不是有序的东西；顺序必须在读取时才决定。"
+        },
+        {
+          "t": "补救办法：TOP 100 PERCENT",
+          "d": "用 TOP 100 PERCENT，你拿的是“全部行”（100%！），SQL 也就顺手批准了 ORDER BY。这是在 VIEW 里保证顺序的官方办法——考试陷阱第 14 号。",
+          "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
+        }
+      ],
+      "steps": [
+        "写下：CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;",
+        "然后：SELECT * FROM PersonsByAge;",
+        "运行它；输出必须按 Age 降序。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w8-05",
+      "world": "W8",
+      "title": "CREATE PROCEDURE + 带参数的 EXEC",
+      "syllabusTags": [
+        "STORED PROCEDURE",
+        "EXEC"
+      ],
+      "difficulty": 3,
+      "story": "存储过程是一条带参数的保存查询：逻辑放在服务器上，我们只管 EXEC 调用。两种调用风格：带参数名，或按位置传。",
+      "task": "运行两条语句：一条 CREATE PROCEDURE，叫 GetCertsByPerson，带一个参数 @PersonID int，返回这个人证书的 CertID 和 Score；然后用 EXEC 调用它，查 1 号人（@PersonID = 1）。",
+      "db": "certdb",
+      "starterSQL": "CREATE PROCEDURE GetCertsByPerson\n  @PersonID int\nAS\nBEGIN\n  SELECT CertID, Score\n  FROM Certificate\n  WHERE -- 用上参数\nEND;\n\nEXEC -- 发起调用\n",
+      "hints": [
+        "参数以 @ 开头：@PersonID int",
+        "在过程体里，参数像列一样被引用：WHERE PersonID = @PersonID",
+        "EXEC GetCertsByPerson @PersonID = 1; 或者 EXEC GetCertsByPerson 1;"
+      ],
+      "solution": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS BEGIN SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID END;\nEXEC GetCertsByPerson @PersonID = 1;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE PROCEDURE",
+          "EXEC",
+          "@PersonID"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "过程被保存下来，每次 EXEC 都带着参数值运行过程体（在这个环境里通过替换参数实现）。每次数据库重新初始化时，PROCEDURE 定义都要重新执行一遍。",
+      "trap": "别不带参数值就运行；会报“未提供参数”（parameter was not supplied）的错误。默认参数这样定义：@pid int = 0。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "PROCEDURE 是什么？",
+          "d": "它是做什么的？它在数据库里存一个“小程序”：几条带逻辑和参数的语句。它的职责是把重复操作打包——你不用每次发一长串查询，直接调用就行。它和 VIEW 的差别：VIEW 只有一条 SELECT，而 PROC 可以有多条语句、参数和逻辑。",
+          "x": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT ..."
+        },
+        {
+          "t": "参数与 EXEC",
+          "d": "参数用 @ 定义（@PersonID int），在过程体里像变量一样使用。用 EXEC 过程名 值 来运行：EXEC GetCertsByPerson @PersonID = 1——SQL 把值放进查询里再运行。"
+        }
+      ],
+      "steps": [
+        "搭建过程：CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID;",
+        "调用它：EXEC GetCertsByPerson @PersonID = 1;",
+        "运行它；1 号人的证书会回来。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w8-06",
+      "world": "W8",
+      "title": "IDENTITY、SCOPE_IDENTITY 和 IDENTITY_INSERT",
+      "syllabusTags": [
+        "IDENTITY",
+        "INSERT"
+      ],
+      "difficulty": 4,
+      "story": "三个 IDENTITY 要点：自动插入会生成值；SCOPE_IDENTITY() 给出这个作用域里最后生成的值；要手动插入就必须打开 SET IDENTITY_INSERT（第 13 号陷阱）。",
+      "task": "运行四条语句：1) INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20)；2) SELECT SCOPE_IDENTITY() AS NewID；3) SET IDENTITY_INSERT Person ON；一次 PersonID=100、FullName='Manual Person' 的手动插入；以及 SET IDENTITY_INSERT Person OFF；4) 最后 SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID。",
+      "db": "certdb",
+      "starterSQL": "-- 1) 自动插入\n-- 2) SCOPE_IDENTITY()\n-- 3) IDENTITY_INSERT ON/OFF + 手动插入 100\n-- 4) 最后的 SELECT\n",
+      "hints": [
+        "SCOPE_IDENTITY() 不带参数，紧跟在插入之后。",
+        "手动插入的写法：SET IDENTITY_INSERT Person ON; INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person'); SET IDENTITY_INSERT Person OFF;",
+        "跳过打开 IDENTITY_INSERT 这一步，手动插入就会报“Cannot insert explicit value for identity column”错误。"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);\nSELECT SCOPE_IDENTITY() AS NewID;\nSET IDENTITY_INSERT Person ON;\nINSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');\nSET IDENTITY_INSERT Person OFF;\nSELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SCOPE_IDENTITY",
+          "IDENTITY_INSERT"
+        ],
+        "maxStatements": 7
+      },
+      "visual": null,
+      "explain": "SCOPE_IDENTITY 给出 7（IDENTITY 继续往下走）。@@IDENTITY 类似，但还会受触发器影响；在现代 T-SQL 里 SCOPE_IDENTITY 更安全。手动插入 100 之后，自动计数器会跳到 100 以上。",
+      "trap": "每个会话里 IDENTITY_INSERT 一次只能对一张表保持 ON，干完活必须关掉（OFF）；不涉及 IDENTITY 列的插入不需要 ON。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "SCOPE_IDENTITY()",
+          "d": "它是做什么的？它返回“当前这个作用域里最后自动生成的那个 ID”。它的职责：插入之后，让你知道 SQL 刚才生成了哪个 ID——没有它你根本无从知道 IDENTITY，因为那是 SQL 自己生成的。",
+          "x": "INSERT INTO Person (FullName) VALUES ('X'); SELECT SCOPE_IDENTITY() AS NewID;"
+        },
+        {
+          "t": "SET IDENTITY_INSERT ON/OFF",
+          "d": "它是做什么的？它开关“向 IDENTITY 列手动插入”这个闸门。它的职责是带着原始 ID 迁移旧数据（比如数据迁移）。考试规则：只有 ON 的时候才能给 ID 手动赋值，用完之后一定要 OFF。",
+          "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
+        }
+      ],
+      "steps": [
+        "普通插入：INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);",
+        "看新 ID：SELECT SCOPE_IDENTITY() AS NewID;",
+        "打开闸门：SET IDENTITY_INSERT Person ON;",
+        "手动插入：INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
+        "关上闸门：SET IDENTITY_INSERT Person OFF;",
+        "最后：SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; 然后提交你的答案。"
+      ]
+    }
+  ]
+}

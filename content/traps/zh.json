@@ -1,0 +1,100 @@
+[
+  {
+    "n": 1,
+    "title": "子句的执行顺序",
+    "front": "一条查询里同时有 TOP、ORDER BY 和 HAVING，谁先运行？",
+    "back": "逻辑执行顺序：FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP。这就是为什么列别名在 ORDER BY 里能用、在 WHERE 里会报错，而 TOP 总是最后才截取。",
+    "code": "FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP"
+  },
+  {
+    "n": 2,
+    "title": "WHERE 里的别名",
+    "front": "SELECT FullName AS Name ... WHERE Name LIKE 'A%' —— 为什么会报错？",
+    "back": "列别名不允许用在 WHERE、GROUP BY 或 HAVING 中，因为那时它还没被构建出来。它允许用在 ORDER BY 里。修复方法：在 WHERE 中使用原始列名（FullName）。",
+    "code": "WHERE FullName LIKE 'A%' ORDER BY Name"
+  },
+  {
+    "n": 3,
+    "title": "WHERE 还是 HAVING？",
+    "front": "“年龄大于 30”和“组内数量 >= 2”这两个条件，分别该放在哪里？",
+    "back": "行级条件（聚合之前）→ WHERE。组级条件（GROUP BY 之后）→ HAVING。把聚合函数写进 WHERE 会报“误用聚合函数”的错误。",
+    "code": "WHERE Age > 30 ... HAVING COUNT(*) >= 2"
+  },
+  {
+    "n": 4,
+    "title": "DELETE 与 TRUNCATE 与 DROP",
+    "front": "三种删除工具；它们对数据、结构和 IDENTITY 计数器分别做什么？",
+    "back": "DELETE：逐行删除，可带 WHERE，计数器继续走，速度较慢。TRUNCATE：删除所有行，不能带 WHERE，计数器重置，速度快，对被 FK 引用的表会报错。DROP：整张表连同结构一起删除。",
+    "code": "TRUNCATE TABLE t; — DELETE FROM t WHERE ...; — DROP TABLE t;"
+  },
+  {
+    "n": 5,
+    "title": "COUNT 的三种形态",
+    "front": "COUNT(*)、COUNT(col) 和 COUNT(DISTINCT col) 有什么区别？",
+    "back": "COUNT(*) 统计每一行；COUNT(col) 只统计 col 不为 NULL 的行；COUNT(DISTINCT col) 统计非 NULL 的唯一值。含 NULL 的行只有 COUNT(*) 才会统计到。",
+    "code": "COUNT(*) / COUNT(Score) / COUNT(DISTINCT PersonID)"
+  },
+  {
+    "n": 6,
+    "title": "对 int 用 AVG",
+    "front": "平均年龄明明是 34.5，查询却返回 34，为什么？",
+    "back": "在 SQL Server 中，对 int 列使用 AVG 会返回 int（向零取整）。修复方法：CAST(AVG(Age) AS DECIMAL(10,2))。对 decimal 列则不需要 CAST。",
+    "code": "CAST(AVG(Age) AS DECIMAL(10,2))"
+  },
+  {
+    "n": 7,
+    "title": "BETWEEN 包含边界",
+    "front": "BETWEEN 30 AND 37 能查到 37 这个数吗？",
+    "back": "能；在 SQL Server 中，范围的两侧边界都包含（等同于 >= 和 <=）。要开区间就用 > 和 <。对 datetime，把结束边界延伸到 23:59:59。",
+    "code": "BETWEEN 30 AND 37 ≡ Age >= 30 AND Age <= 37"
+  },
+  {
+    "n": 8,
+    "title": "NULL 不能用 = 比较",
+    "front": "WHERE City = NULL 会返回多少行？",
+    "back": "零行！用 = 与 NULL 比较得到的是 UNKNOWN，而 WHERE 只放行 TRUE。正确的语法是 IS NULL / IS NOT NULL。NULL、0 和 '' 是三种不同的东西。",
+    "code": "WHERE City IS NULL"
+  },
+  {
+    "n": 9,
+    "title": "NOT IN 遇上 NULL",
+    "front": "NOT IN 的子查询返回了一个 NULL，结果会怎样？",
+    "back": "整个结果变空；因为 x<>NULL 永远是 UNKNOWN。安全的替代方案：NOT EXISTS。在反连接中，LEFT JOIN + IS NULL 同样安全。",
+    "code": "WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.x = a.x)"
+  },
+  {
+    "n": 10,
+    "title": "UNION 规则",
+    "front": "考试中 UNION 题目的三条规则是什么？",
+    "back": "1) 两个 SELECT 的列数必须相同；2) 类型必须按位置兼容；3) ORDER BY 只出现一次，位于整个组合的末尾。UNION 去除重复；UNION ALL 保留重复。列名取自第一个 SELECT。",
+    "code": "SELECT ... UNION [ALL] SELECT ... ORDER BY col"
+  },
+  {
+    "n": 11,
+    "title": "OUTER JOIN 中的 ON 与 WHERE",
+    "front": "LEFT JOIN 右表的条件应该放在哪里，才能让未匹配的行存活下来？",
+    "back": "放在 ON 里。如果放进 WHERE，被 NULL 补齐的行会被过滤掉，LEFT JOIN 就悄悄变成了 INNER JOIN。左表的条件可以放在 WHERE 里。",
+    "code": "ON a.x = b.x AND b.y > 10 — (not WHERE b.y > 10)"
+  },
+  {
+    "n": 12,
+    "title": "PK 与 FK 规则",
+    "front": "一张表能有多少个 PK 和 FK？它们可以为 NULL 吗？",
+    "back": "PK = UNIQUE + NOT NULL；每张表只能有一个（即使是复合主键）。FK 可以为 NULL（关系未知）、可以重复，而且一张表可以有好几个 FK。",
+    "code": "PK: UNIQUE + NOT NULL — FK: nullable, repeatable"
+  },
+  {
+    "n": 13,
+    "title": "IDENTITY_INSERT",
+    "front": "用 INSERT INTO Person (PersonID, ...) 手动给值——需要满足什么条件？",
+    "back": "向 IDENTITY 列手动插值，必须先 SET IDENTITY_INSERT 表名 ON；用完后再 OFF。否则会报错“Cannot insert explicit value for identity column”。普通插入只要不点名 IDENTITY 列，值就会自动生成。",
+    "code": "SET IDENTITY_INSERT t ON; INSERT ...; SET IDENTITY_INSERT t OFF;"
+  },
+  {
+    "n": 14,
+    "title": "VIEW 里的 ORDER BY",
+    "front": "CREATE VIEW v AS SELECT ... ORDER BY x —— 问题出在哪里？",
+    "back": "在 SQL Server 中，VIEW 里没有 TOP 就不能使用 ORDER BY，会报错（VIEW 是集合，本身没有内在顺序）。官方的变通写法：SELECT TOP 100 PERCENT ... ORDER BY ...",
+    "code": "SELECT TOP 100 PERCENT ... ORDER BY ..."
+  }
+]

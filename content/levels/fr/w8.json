@@ -1,0 +1,327 @@
+{
+  "world": "W8",
+  "title": "VIEW / PROC / IDENTITY",
+  "levels": [
+    {
+      "id": "w8-01",
+      "world": "W8",
+      "title": "CREATE VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "CREATE"
+      ],
+      "difficulty": 2,
+      "story": "Un VIEW est une « table virtuelle » : une requête stockée qui s'exécute à chaque fois et montre les données à jour des tables sous-jacentes. Tu crées des vues avec CREATE VIEW.",
+      "task": "Exécute deux instructions : d'abord un CREATE VIEW nommé TehranPersons qui renvoie le PersonID, le FullName et l'Age des personnes de Tehran ; puis SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW TehranPersons AS\nSELECT -- les colonnes et la condition sur la ville\n;\n\nSELECT * FROM TehranPersons;\n",
+      "hints": [
+        "La forme : CREATE VIEW nom AS SELECT ...",
+        "Le corps du VIEW est un SELECT qui porte la condition WHERE City = 'Tehran'.",
+        "Après l'avoir construit, tu fais un SELECT sur le VIEW comme sur une table."
+      ],
+      "solution": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE VIEW"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "Un VIEW ne stocke pas de données ; il stocke la définition. Si une nouvelle ligne avec City='Tehran' est insérée, le VIEW la montre aussi (contrairement à une table créée avec SELECT INTO).",
+      "trap": "Un VIEW qui porte son propre ORDER BY sans TOP ne se crée même pas — niveau w8-04.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "C'est quoi, un VIEW ?",
+          "d": "Que fait-il ? Il sauvegarde une requête sous un nom. Son rôle : te laisser écrire des requêtes compliquées une seule fois, puis les appeler toujours avec un simple SELECT — comme enregistrer un raccourci. Important : un VIEW « n'est pas une table, il ne contient aucune donnée » ; chaque fois que tu l'appelles, la requête sous-jacente s'exécute à neuf et tu vois le résultat à l'instant présent.",
+          "x": "CREATE VIEW TehranPersons AS SELECT ..."
+        },
+        {
+          "t": "CREATE VIEW",
+          "d": "Comment ça marche ? CREATE VIEW nom AS, puis une requête complète. Ensuite tu fais un SELECT sur TehranPersons comme sur une vraie table."
+        }
+      ],
+      "steps": [
+        "Écris : CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+        "Puis dans la même exécution : SELECT * FROM TehranPersons;",
+        "Exécute ; d'abord le VIEW est créé, puis son contenu revient.",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w8-02",
+      "world": "W8",
+      "title": "Interroger un VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Le VIEW a déjà été créé (le même TehranPersons). Maintenant nous filtrons et trions dessus — comme sur une table ordinaire.",
+      "task": "Depuis le VIEW déjà prêt TehranPersons, renvoie seulement le FullName et l'Age des personnes dont l'Age est 35 ou plus.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "SELECT -- filtre le VIEW existant\nFROM TehranPersons\n",
+      "hints": [
+        "Tu mets un VIEW dans FROM comme une table : FROM TehranPersons",
+        "Le filtre d'âge avec WHERE Age >= 35",
+        "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35"
+      ],
+      "solution": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FROM TehranPersons"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "Le moteur SQL « fusionne » ta requête sur le VIEW avec la requête à l'intérieur et l'exécute sur la table de base ; ça veut dire que ton WHERE vient s'ajouter au WHERE de la définition du VIEW.",
+      "trap": "Une colonne non sélectionnée dans le VIEW (ici City) ne peut pas être utilisée dans une requête sur le VIEW.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Interroger un VIEW",
+          "d": "Que fait-il ? Tu travailles sur un VIEW exactement comme sur une table : WHERE, ORDER BY, JOIN, etc. Son rôle : la simplification : SQL attache ta condition à la requête sous-jacente et ne va chercher que les données nécessaires. La différence avec une table : les données arrivent « en direct » de la table de base.",
+          "x": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;"
+        }
+      ],
+      "steps": [
+        "Ce niveau a un preSQL : le VIEW a déjà été créé.",
+        "Écris : SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+        "Exécute et soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w8-03",
+      "world": "W8",
+      "title": "ALTER VIEW et DROP VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "ALTER",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "La définition du VIEW doit changer : maintenant seulement les Tehraniens de 30 ans et plus. Nous allons remplacer la définition avec ALTER VIEW (CREATE OR REPLACE, c'est l'affaire de MySQL !).",
+      "task": "Modifie le VIEW TehranPersons existant pour que son WHERE soit City='Tehran' AND Age >= 30 ; puis exécute SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "-- Modifie (ALTER) la définition du VIEW ; puis SELECT * FROM TehranPersons\n",
+      "hints": [
+        "La forme : ALTER VIEW TehranPersons AS SELECT ...",
+        "ALTER VIEW remplace complètement la définition précédente.",
+        "Pour une suppression complète : DROP VIEW TehranPersons"
+      ],
+      "solution": "ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER VIEW"
+        ],
+        "mustNotInclude": [
+          "CREATE OR REPLACE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "ALTER VIEW = retirer l'ancienne définition + construire la nouvelle ; les données des tables sous-jacentes restent intactes. DROP VIEW supprime complètement l'objet, mais les tables restent saines.",
+      "trap": "CREATE OR REPLACE VIEW n'existe pas dans SQL Server ; cette réponse est rejetée (le piège du dialecte).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER VIEW",
+          "d": "Que fait-il ? Il change la définition d'un VIEW existant — sans le supprimer et le reconstruire. Son rôle : éditer la requête stockée. Point d'examen : certaines bases de données ont CREATE OR REPLACE VIEW, mais dans SQL Server cette syntaxe n'existe pas — la bonne façon, c'est ALTER VIEW.",
+          "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
+        },
+        {
+          "t": "DROP VIEW",
+          "d": "Que fait-il ? Il supprime la définition du VIEW. Aucune donnée n'est perdue, parce qu'un VIEW n'a pas de données au départ — seule la requête stockée est retirée."
+        }
+      ],
+      "steps": [
+        "Écris la nouvelle définition : ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;",
+        "Puis : SELECT * FROM TehranPersons;",
+        "Exécute ; la sortie doit être plus petite qu'avant.",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w8-04",
+      "world": "W8",
+      "title": "Le piège du ORDER BY dans un VIEW + la solution avec TOP",
+      "syllabusTags": [
+        "VIEW",
+        "ORDER BY",
+        "TOP"
+      ],
+      "difficulty": 3,
+      "story": "Piège numéro 14 : dans SQL Server, tu ne peux pas utiliser ORDER BY dans un VIEW sans TOP. Le correctif autorisé : TOP 100 PERCENT. Ici nous construisons ce correctif officiel pour que l'ordre à l'intérieur du VIEW soit préservé.",
+      "task": "Crée un VIEW nommé PersonsByAge qui renvoie le FullName et l'Age de tout le monde, avec l'ordre décroissant sur Age garanti à l'intérieur du VIEW lui-même — avec TOP 100 PERCENT et ORDER BY. Puis exécute SELECT * FROM PersonsByAge.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW PersonsByAge AS\nSELECT -- TOP 100 PERCENT et les colonnes\nFROM Person\nORDER BY Age DESC;\n\nSELECT * FROM PersonsByAge;\n",
+      "hints": [
+        "Le modèle autorisé : SELECT TOP 100 PERCENT ... FROM ... ORDER BY ...",
+        "TOP 100 PERCENT signifie « toutes les lignes », mais il accorde le permis ORDER BY.",
+        "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;"
+      ],
+      "solution": "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;\nSELECT * FROM PersonsByAge;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP",
+          "ORDER BY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": "execution-order-animation",
+      "explain": "Si tu écris le même ORDER BY sans TOP, tu obtiens l'erreur 'The ORDER BY clause is invalid in views...' — essaie dans le bac à sable ! La raison technique : un VIEW est un ensemble et n'a pas d'ordre propre ; TOP relie l'ordre à la requête.",
+      "trap": "ORDER BY sans TOP dans un VIEW donne une erreur ; mais dans une procédure et une requête ordinaire, c'est libre.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Piège : ORDER BY dans un VIEW",
+          "d": "SQL Server ne te laisse pas écrire ORDER BY dans un VIEW sans TOP (l'erreur célèbre : The ORDER BY clause is invalid in views...). Pourquoi ? Parce qu'un VIEW est un « ensemble », pas quelque chose d'ordonné ; l'ordre doit être décidé au moment de la lecture."
+        },
+        {
+          "t": "Le correctif : TOP 100 PERCENT",
+          "d": "Avec TOP 100 PERCENT tu prends « toutes les lignes » (100 % !) et SQL t'accorde aussi le ORDER BY. C'est la façon officielle de garantir l'ordre à l'intérieur d'un VIEW — piège d'examen numéro 14.",
+          "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
+        }
+      ],
+      "steps": [
+        "Écris : CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;",
+        "Puis : SELECT * FROM PersonsByAge;",
+        "Exécute ; la sortie doit être décroissante par Age.",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w8-05",
+      "world": "W8",
+      "title": "CREATE PROCEDURE + EXEC avec un paramètre",
+      "syllabusTags": [
+        "STORED PROCEDURE",
+        "EXEC"
+      ],
+      "difficulty": 3,
+      "story": "Une procédure stockée est une requête stockée paramétrable : le serveur garde la logique et nous, on fait juste un EXEC. Deux styles d'appel : avec le nom du paramètre ou par position.",
+      "task": "Exécute deux instructions : un CREATE PROCEDURE nommé GetCertsByPerson avec un paramètre @PersonID int qui renvoie le CertID et le Score des certificats de cette personne ; puis appelle-la avec EXEC pour la personne 1 (@PersonID = 1).",
+      "db": "certdb",
+      "starterSQL": "CREATE PROCEDURE GetCertsByPerson\n  @PersonID int\nAS\nBEGIN\n  SELECT CertID, Score\n  FROM Certificate\n  WHERE -- le paramètre\nEND;\n\nEXEC -- fais l'appel\n",
+      "hints": [
+        "Les paramètres commencent par @ : @PersonID int",
+        "Dans le corps, référence le paramètre comme tu références une colonne : WHERE PersonID = @PersonID",
+        "EXEC GetCertsByPerson @PersonID = 1; ou EXEC GetCertsByPerson 1;"
+      ],
+      "solution": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS BEGIN SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID END;\nEXEC GetCertsByPerson @PersonID = 1;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE PROCEDURE",
+          "EXEC",
+          "@PersonID"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "La procédure est stockée, et chaque EXEC exécute le corps avec les valeurs des paramètres (dans cet environnement, en substituant les paramètres). À chaque nouvelle exécution de la base, la définition de la PROCEDURE doit être exécutée à nouveau.",
+      "trap": "Ne l'exécute pas sans valeur de paramètre ; tu obtiendras l'erreur 'parameter was not supplied'. Les paramètres par défaut se définissent comme @pid int = 0.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "C'est quoi, une PROCEDURE ?",
+          "d": "Que fait-elle ? Elle stocke un « petit programme » dans la base : plusieurs instructions avec de la logique et des paramètres. Son rôle : empaqueter les opérations répétitives — au lieu d'envoyer une longue requête, tu l'appelles simplement. Sa différence avec un VIEW : un VIEW n'est qu'un seul SELECT, mais un PROC peut avoir plusieurs instructions, des paramètres et de la logique.",
+          "x": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT ..."
+        },
+        {
+          "t": "Les paramètres et EXEC",
+          "d": "Un paramètre se définit avec @ (@PersonID int) et s'utilise dans le corps comme une variable. Exécute avec EXEC nom-de-procédure valeur : EXEC GetCertsByPerson @PersonID = 1 — SQL met la valeur dans la requête et l'exécute."
+        }
+      ],
+      "steps": [
+        "Construis la procédure : CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID;",
+        "Appelle-la : EXEC GetCertsByPerson @PersonID = 1;",
+        "Exécute ; les certificats de la personne 1 reviennent.",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w8-06",
+      "world": "W8",
+      "title": "IDENTITY, SCOPE_IDENTITY et IDENTITY_INSERT",
+      "syllabusTags": [
+        "IDENTITY",
+        "INSERT"
+      ],
+      "difficulty": 4,
+      "story": "Trois points IDENTITY : un insert automatique génère la valeur ; SCOPE_IDENTITY() donne la dernière valeur générée dans cette portée ; et pour un insert manuel tu dois activer SET IDENTITY_INSERT (piège numéro 13).",
+      "task": "Exécute quatre instructions : 1) INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20); 2) SELECT SCOPE_IDENTITY() AS NewID; 3) SET IDENTITY_INSERT Person ON ; un insert manuel avec PersonID=100 et FullName='Manual Person' ; et SET IDENTITY_INSERT Person OFF ; 4) enfin SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID.",
+      "db": "certdb",
+      "starterSQL": "-- 1) insert automatique\n-- 2) SCOPE_IDENTITY()\n-- 3) IDENTITY_INSERT ON/OFF + insert manuel de 100\n-- 4) SELECT final\n",
+      "hints": [
+        "SCOPE_IDENTITY() ne prend aucun paramètre et vient juste après l'insert.",
+        "La forme de l'insert manuel : SET IDENTITY_INSERT Person ON; INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person'); SET IDENTITY_INSERT Person OFF;",
+        "Oublie de mettre IDENTITY_INSERT ON et l'insert manuel donne l'erreur 'Cannot insert explicit value for identity column'."
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);\nSELECT SCOPE_IDENTITY() AS NewID;\nSET IDENTITY_INSERT Person ON;\nINSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');\nSET IDENTITY_INSERT Person OFF;\nSELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SCOPE_IDENTITY",
+          "IDENTITY_INSERT"
+        ],
+        "maxStatements": 7
+      },
+      "visual": null,
+      "explain": "SCOPE_IDENTITY donne 7 (l'IDENTITY continue). @@IDENTITY est semblable mais il est aussi affecté par les triggers ; dans le T-SQL moderne, SCOPE_IDENTITY est plus sûr. Après l'insert manuel de 100, le compteur automatique saute au-dessus de 100.",
+      "trap": "IDENTITY_INSERT reste ON pour une seule table par session et doit être remis OFF après le travail ; un insert qui ne touche pas la colonne IDENTITY n'a pas besoin de ON.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "SCOPE_IDENTITY()",
+          "d": "Que fait-elle ? Elle renvoie « le dernier ID généré automatiquement, à l'instant, dans cette portée ». Son rôle : après un insert, tu sais quel ID SQL a fabriqué — impossible de connaître l'IDENTITY sans elle, car SQL le génère lui-même.",
+          "x": "INSERT INTO Person (FullName) VALUES ('X'); SELECT SCOPE_IDENTITY() AS NewID;"
+        },
+        {
+          "t": "SET IDENTITY_INSERT ON/OFF",
+          "d": "Que fait-il ? Il ouvre et ferme l'interrupteur « insert manuel dans la colonne IDENTITY ». Son rôle : migrer d'anciennes données avec leurs ID d'origine (une migration de données, par exemple). Règles d'examen : seulement pendant qu'il est ON tu peux donner une valeur manuelle à l'ID, et ensuite, remets-le sûrement OFF.",
+          "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
+        }
+      ],
+      "steps": [
+        "Insert ordinaire : INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);",
+        "Regarde le nouvel ID : SELECT SCOPE_IDENTITY() AS NewID;",
+        "Ouvre l'interrupteur : SET IDENTITY_INSERT Person ON;",
+        "Insert manuel : INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
+        "Ferme l'interrupteur : SET IDENTITY_INSERT Person OFF;",
+        "Enfin : SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; et soumets ta réponse."
+      ]
+    }
+  ]
+}

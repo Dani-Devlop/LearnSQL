@@ -1,0 +1,337 @@
+{
+  "world": "W5",
+  "title": "聚合与分组",
+  "levels": [
+    {
+      "id": "w5-01",
+      "world": "W5",
+      "title": "SUM / AVG / MIN / MAX",
+      "syllabusTags": [
+        "SUM",
+        "AVG",
+        "MIN",
+        "MAX"
+      ],
+      "difficulty": 2,
+      "story": "在证书分数上使用四个核心聚合函数。注意：Score 为 NULL 的行（一张没有分数的证书）在这几个函数里都不会被算进去。",
+      "task": "从 Certificate 表中，在一行里返回四个值：Score 的总和，命名为 TotalScore；平均值，命名为 AvgScore；最小值，命名为 MinScore；最大值，命名为 MaxScore。",
+      "db": "certdb",
+      "starterSQL": "SELECT -- 四个聚合函数\nFROM Certificate\n",
+      "hints": [
+        "SELECT SUM(Score) AS TotalScore, ...",
+        "SUM/AVG/MIN/MAX 会忽略 NULL。",
+        "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate"
+      ],
+      "solution": "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "SUM",
+          "AVG",
+          "MIN",
+          "MAX"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "不带 GROUP BY 的聚合函数会把整张表当作一个组，所以输出只有一行。NULL 只会参与 COUNT(*)；在其他地方都会被跳过。",
+      "trap": "你不能在 WHERE 里过滤聚合结果；要按聚合值过滤，请用 HAVING。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "什么是聚合函数？",
+          "d": "它们是做什么的？它们把“很多行”变成一个汇总数字：总和、平均、最小、最大。它们的职责是做报表——你看到的不是 50 个分数，而是一个“平均”数字。它们的输出永远只有一行。"
+        },
+        {
+          "t": "SUM / AVG / MIN / MAX",
+          "d": "它们是做什么的？SUM(column) 负责求和；AVG 求平均；MIN/MAX 给出最小值和最大值。怎么用：把数值列的名字放进括号里，再用 AS 给结果起个名字，这样输出更好读。注意：这些计算会忽略 NULL。",
+          "x": "SELECT SUM(Score) AS Total, AVG(Score) AS Avg FROM Certificate;"
+        }
+      ],
+      "steps": [
+        "写下：SELECT 加上四个函数：SUM(Score) AS TotalScore、AVG(Score) AS AvgScore、MIN(Score) AS MinScore、MAX(Score) AS MaxScore",
+        "FROM Certificate;——没有 GROUP BY，整张表就是一个组，输出变成一行。",
+        "运行它，看到那四个数字。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w5-02",
+      "world": "W5",
+      "title": "COUNT 的三种形态",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "COUNT(*)、COUNT(col) 和 COUNT(DISTINCT col) 的区别，是考试里反复出现的题目。Certificate 表里正好有一行 Score=NULL——是绝佳的测量标尺。",
+      "task": "从 Certificate 表中，返回一行三列：所有证书的数量，命名为 AllRows；有分数的证书数量，命名为 WithScore；持有证书的不同人数，命名为 DistinctPersons。",
+      "db": "certdb",
+      "starterSQL": "SELECT -- COUNT 的三种形态\nFROM Certificate\n",
+      "hints": [
+        "COUNT(*) 会数行数，即使一行的所有列都是 NULL 也照样算。",
+        "COUNT(Score) 只统计 Score 不为 NULL 的行。",
+        "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate"
+      ],
+      "solution": "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Ali 的 3 张证书 + Maryam 的 1 张 + Negar 的 1 张 = 4 个不同的人；总共 5 张证书；其中 4 张有分数。COUNT(DISTINCT col) 只统计不同的非 NULL 值。",
+      "trap": "第 5 号陷阱：COUNT(*) 永远等于行数；COUNT(col) 可能更少。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "COUNT(*)",
+          "d": "它是做什么的？它数“行的总数”，即使某行的所有列都是 NULL 也照样算。它的职责是回答“我们一共有多少条记录？”这个问题。"
+        },
+        {
+          "t": "COUNT(column)",
+          "d": "它是做什么的？它只统计该列“不为 NULL”的行。它的职责是数真实存在的数据：COUNT(Score) 的意思是“到底有多少张证书真的有分数？”——它和 COUNT(*) 的这个差别就是著名的考试陷阱。"
+        },
+        {
+          "t": "COUNT(DISTINCT column)",
+          "d": "它是做什么的？它先去掉重复值，再计数。它的职责是回答“一共有多少个不同的人？”：COUNT(DISTINCT PersonID) 表示有多少个不同的人拿到过证书——一个人有两张证书也只算一次。",
+          "x": "COUNT(DISTINCT PersonID)"
+        }
+      ],
+      "steps": [
+        "写下：SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons",
+        "FROM Certificate;",
+        "运行它；三个数字应该不一样——想想它们为什么不同。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w5-03",
+      "world": "W5",
+      "title": "GROUP BY：一列和两列分组",
+      "syllabusTags": [
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 2,
+      "story": "商店数据库（shopdb）里有一张 Customers 表。分组就像往桶里归类：每个城市一个桶。",
+      "task": "从 Customers 表中，返回每种 Country 和 City 组合的客户数量（用 COUNT(*)，命名为 Cnt）；输出列：Country、City、Cnt。",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, City, -- 数量\nFROM Customers\nGROUP BY -- 所有原始列都写在这里\n",
+      "hints": [
+        "SELECT 里的每个原始列也必须出现在 GROUP BY 里。",
+        "GROUP BY Country, City",
+        "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City"
+      ],
+      "solution": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "黄金法则：SELECT 里的每样东西，要么在聚合函数里，要么在 GROUP BY 里。两个分组列意味着按组合来分桶（Germany/Berlin、Germany/Mannheim 等等）。",
+      "trap": "比如 SELECT Country, COUNT(*) ... GROUP BY City 会报错，因为 Country 既不在 GROUP BY 里，也没被聚合。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GROUP BY",
+          "d": "它是做什么的？它把某一列上取值相同的行“归成一组”，聚合函数对每个组分别运行。它的职责是回答“每个 X 有多少？”这类问题：每个国家有多少客户？怎么用：在 FROM 之后写 GROUP BY 和列名；输出里每种值的组合占一行。",
+          "x": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;"
+        },
+        {
+          "t": "GROUP BY 的黄金法则",
+          "d": "你在 SELECT 里写的每一列，要么在 GROUP BY 里，要么在聚合函数里——否则 SQL 会报错。因为不分组的话，“这一组的城市”这种说法根本没有意义。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT Country, City, COUNT(*) AS Cnt FROM Customers",
+        "两列分组：GROUP BY Country, City;",
+        "运行它；你会看到每个国家+城市组合各占一行，并带有数量。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w5-04",
+      "world": "W5",
+      "title": "HAVING——按组过滤",
+      "syllabusTags": [
+        "HAVING",
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "哪些客户下过不止一单？光靠 COUNT 回答不了；我们需要在分组之后再过滤——这正是 HAVING 的职责。",
+      "task": "从 Orders 表中，返回客户的 ID（CustomerID）和他们的订单数，但只针对至少有 2 笔订单的客户（列名为 OrderCount）。",
+      "db": "shopdb",
+      "starterSQL": "SELECT CustomerID, COUNT(*) AS OrderCount\nFROM Orders\nGROUP BY CustomerID\n-- 按数量过滤\n",
+      "hints": [
+        "HAVING 写在 GROUP BY 之后，作用于组。",
+        "在 HAVING 里要重新写 COUNT(*)，而不是用别名（在 T-SQL 里，大家通常在 HAVING 中直接写函数）。",
+        "HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "HAVING",
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "第 3 号陷阱：WHERE 在分组前过滤行；HAVING 在分组后过滤组。CustomerID 为 NULL 的订单（游客订单）会自成一个组。",
+      "trap": "把 SUM/AVG 放进 WHERE 会报错：“WHERE 里不允许使用聚合函数”。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "HAVING",
+          "d": "它是做什么的？分组之后，它过滤“组本身”。它的职责是对聚合结果加条件——比如 COUNT(*) >= 2，这在 WHERE 里做不到，因为 WHERE 在分组前运行，根本不知道 COUNT 的存在。怎么用：在 GROUP BY 之后写 HAVING 和聚合条件。",
+          "x": "GROUP BY CustomerID HAVING COUNT(*) >= 2"
+        },
+        {
+          "t": "用 WHERE 还是 HAVING？",
+          "d": "简单规则：针对“原始行”的条件 → WHERE（分组前）；针对“聚合结果”的条件 → HAVING（分组后）。两者可以同时出现在一个查询里。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders",
+        "分组：GROUP BY CustomerID",
+        "组过滤：HAVING COUNT(*) >= 2;",
+        "运行它；应该只返回有 2 笔及以上订单的客户。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w5-05",
+      "world": "W5",
+      "title": "组合使用 WHERE + GROUP BY + HAVING",
+      "syllabusTags": [
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "MAX"
+      ],
+      "difficulty": 3,
+      "story": "完整场景：在有城市的人当中，查看每个城市及其最年长的居民——但只看最年长居民超过 33 岁的城市。三层过滤层层递进。",
+      "task": "从 Person 表中，只取 City 不为 NULL 的行（WHERE），返回每个城市最年长的 Age，命名为 Oldest（GROUP BY + MAX），并且只保留 Oldest 大于 33 的城市（HAVING）。",
+      "db": "certdb",
+      "starterSQL": "SELECT City, MAX(Age) AS Oldest\nFROM Person\n-- 按顺序写出 WHERE、GROUP BY 和 HAVING\n",
+      "hints": [
+        "书写顺序：先 WHERE，再 GROUP BY，最后 HAVING。",
+        "WHERE City IS NOT NULL——分组前的行过滤。",
+        "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33"
+      ],
+      "solution": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "执行顺序：FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP。Isfahan（最年长 28 岁）被丢掉；Tehran/Tabriz/Shiraz 留下。",
+      "trap": "WHERE 作用于“分组前的行”；如果你改在 HAVING 里过滤 City，结果会不一样。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "查询的逻辑执行顺序",
+          "d": "SQL 并不会按你书写的顺序运行查询；真正的顺序是：FROM（表）→ WHERE（行过滤）→ GROUP BY（分组）→ HAVING（组过滤）→ SELECT（列和别名）→ ORDER BY（排序）。记住这个顺序，就明白“为什么别名在 WHERE 里用不了”了。",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+        },
+        {
+          "t": "把三者组合进一个查询",
+          "d": "在这一关里，三者协同工作：WHERE City IS NOT NULL 先扔掉没有城市的行；GROUP BY City 把剩下的行分组；MAX(Age) 给出每组的最年长者；HAVING MAX(Age) > 33 再淘汰不够格的组。",
+          "x": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;"
+        }
+      ],
+      "steps": [
+        "基础：SELECT City, MAX(Age) AS Oldest FROM Person",
+        "行过滤：WHERE City IS NOT NULL",
+        "分组：GROUP BY City",
+        "组过滤：HAVING MAX(Age) > 33;",
+        "运行它，并在“幕后”标签页里看看每个子句在哪里执行；然后提交你的答案。"
+      ]
+    },
+    {
+      "id": "w5-06",
+      "world": "W5",
+      "title": "AVG 取整陷阱 + CAST 补救",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 3,
+      "story": "在 SQL Server 里，对 int 列做 AVG 会返回 int，小数直接被扔掉！想要精确结果，必须 CAST 成小数类型——这就是第 6 号陷阱。",
+      "task": "从 Person 表中，在一行里返回两列：不做 CAST 的平均年龄，命名为 AvgInt；同一个平均值 CAST 成 DECIMAL(10,2)，命名为 AvgFixed。对比一下！",
+      "db": "certdb",
+      "starterSQL": "SELECT -- 两个平均值：原始的和 CAST 过的\nFROM Person\n",
+      "hints": [
+        "CAST 的写法：CAST(expr AS DECIMAL(10,2))",
+        "AvgInt = AVG(Age); AvgFixed = CAST(AVG(Age) AS DECIMAL(10,2))",
+        "真实的平均值是 34.5；不做 CAST 你只会看到 34！"
+      ],
+      "solution": "SELECT AVG(Age) AS AvgInt, CAST(AVG(Age) AS DECIMAL(10,2)) AS AvgFixed FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "T-SQL 里 AVG(int) = SUM(int)/COUNT(int)，也就是向零取整的整数除法：207/6=34.5→34。CAST 成 DECIMAL(p,s) 会转换成精确小数，小数点后保留 s 位。对于 Score 这样的 decimal 列，就不需要 CAST 了。",
+      "trap": "考试时，如果题目要“精确平均值”，一定要 CAST；如果问的是“默认行为”，要知道输出是 int。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "AVG 取整陷阱",
+          "d": "在 SQL Server 里，对 int 列做 AVG，结果也是 int——意思是它会把小数“砍掉”（不是四舍五入，是直接砍！）。34.8 的平均年龄会变成 34。这是考试陷阱第 6 号，你在 W5 这里也练到了。"
+        },
+        {
+          "t": "CAST",
+          "d": "它是做什么的？它把一个值转换成另一种类型。它在这里的职责是：在求平均之前把数字变成 DECIMAL(10,2)，这样 SQL 就会做小数除法：AVG(CAST(Age AS DECIMAL(10,2))) 表示保留两位小数的平均值。",
+          "x": "AVG(CAST(Age AS DECIMAL(10,2)))"
+        }
+      ],
+      "steps": [
+        "原始平均：SELECT AVG(Age) AS AvgInt, ...——看，没有小数。",
+        "精确平均：在旁边加上 AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed。",
+        "FROM Person;——一行两列，对比一下！",
+        "提交你的答案。"
+      ]
+    }
+  ]
+}

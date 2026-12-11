@@ -1,0 +1,6 @@
+# keep generated/dev artifacts out of the repository
+LEVELS.md
+.zcode-site*
+node_modules/
+*.log
+.DS_Store

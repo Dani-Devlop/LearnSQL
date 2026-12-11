@@ -1,0 +1,426 @@
+{
+  "world": "W1",
+  "title": "DDL — ساختن‌ها",
+  "levels": [
+    {
+      "id": "w1-01",
+      "world": "W1",
+      "title": "CREATE DATABASE",
+      "syllabusTags": [
+        "CREATE",
+        "USE"
+      ],
+      "difficulty": 1,
+      "story": "قبل از ساختن جدول باید یک دیتابیس داشته باشیم. در SQL Server هر «پایگاه داده» یک ظرف مستقل برای جدول‌ها، VIEWها و رویه‌ها است.",
+      "task": "یک دیتابیس به نام TestDB بساز.",
+      "db": "workshopdb",
+      "starterSQL": "-- دیتابیس TestDB را بساز\n",
+      "hints": [
+        "دستور DDL ساخت پایگاه داده: CREATE DATABASE نام",
+        "بعد از ساخت، با USE TestDB واردش می‌شوی.",
+        "CREATE DATABASE TestDB"
+      ],
+      "solution": "CREATE DATABASE TestDB;",
+      "validate": {
+        "mode": "dbCreated",
+        "expect": {
+          "name": "TestDB"
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE DATABASE"
+        ],
+        "mustNotInclude": [
+          "LIMIT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "CREATE DATABASE در این محیط یک دیتابیس در حافظه می‌سازد؛ در SQL Server واقعی فایل‌های MDF/LDF روی دیسک ساخته می‌شوند. برای جابه‌جایی بین دیتابیس‌ها همیشه USE می‌زنیم.",
+      "trap": "CREATE DATABASE خودت را وارد دیتابیس نمی‌کند؛ باید USE هم بزنی. مرحلهٔ بعدی همین را تمرین می‌کند.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "CREATE DATABASE",
+          "d": "چیکار می‌کند؟ یک دیتابیس خالیِ نو می‌سازد. وظیفه‌اش ساختن «ظرف» است؛ جدول‌ها را بعداً داخلش می‌سازیم. چطور کار می‌کند؟ فقط CREATE DATABASE و بعد اسم دلخواه؛ ساختن خودش تو را وارد دیتابیس نمی‌کند — برای ورود باید USE بنویسی.",
+          "x": "CREATE DATABASE TestDB;"
+        }
+      ],
+      "steps": [
+        "بنویس: CREATE DATABASE TestDB;",
+        "اجرا کن (پیام موفقیت در تب «پیام‌ها» می‌آید).",
+        "ثبت جواب را بزن."
+      ]
+    },
+    {
+      "id": "w1-02",
+      "world": "W1",
+      "title": "CREATE TABLE + انواع داده",
+      "syllabusTags": [
+        "CREATE",
+        "DATA TYPES"
+      ],
+      "difficulty": 2,
+      "story": "دیتابیس workshopdb خالی است. می‌خواهیم جدول دانشجوها را بسازیم؛ انتخاب درست نوع داده بخشی از نمرهٔ امتحان طراحی است.",
+      "task": "در دیتابیس جاری جدول Student با سه ستون بساز: StudentID از نوع int، FullName از نوع nvarchar(50)، Age از نوع int.",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  -- ستون‌ها را کامل کن\n)\n",
+      "hints": [
+        "شکل کلی: CREATE TABLE نام ( ستون نوع، ... )",
+        "متن فارسی/یونیکد را nvarchar نگه می‌دارند؛ عدد صحیح int است.",
+        "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int)"
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int,\n  FullName nvarchar(50),\n  Age int\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "type": "int"
+                },
+                {
+                  "name": "FullName",
+                  "type": "nvarchar"
+                },
+                {
+                  "name": "Age",
+                  "type": "int"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE TABLE"
+        ],
+        "mustNotInclude": [
+          "AUTO_INCREMENT",
+          "ENGINE="
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "int برای عدد صحیح، nvarchar(n) برای متن یونیکد با طول حداکثر n، varchar برای متن غیر یونیکد، decimal(p,s) برای اعشار دقیق، date/datetime برای تاریخ. NVARCHAR یعنی هر کاراکتر ۲ بایت و فارسی سالم ذخیره می‌شود.",
+      "trap": "AUTO_INCREMENT مال MySQL است؛ در SQL Server شمارندهٔ خودکار IDENTITY نام دارد (چند مرحلهٔ بعد).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CREATE TABLE",
+          "d": "چیکار می‌کند؟ داخل دیتابیسِ جاری یک جدول با ستون‌های تعیین‌شده می‌سازد. وظیفه‌اش تعریف «قالب داده» است: هر ستون یک نام + یک نوع داده دارد. چطور کار می‌کند؟ بعد از نام جدول داخل پرانتز، هر خط یک ستون را تعریف می‌کنی و با ویرگول جدا می‌کنی.",
+          "x": "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int);"
+        },
+        {
+          "t": "int",
+          "d": "نوع دادهٔ عدد صحیح — بدون اعشار. مناسب سن، تعداد، شناسه. عدد اعشاری مثل ۱٫۵ را در int نمی‌توان نگه داشت."
+        },
+        {
+          "t": "nvarchar(n)",
+          "d": "نوع دادهٔ متن تا n کاراکتر؛ حرف N یعنی یونیکد، پس فارسی/عربی را هم درست نگه می‌دارد. برای نام و شهر و هر متن دیگر از همین استفاده کن. (varchar ساده متن یونیکد را خراب می‌کند.)"
+        }
+      ],
+      "steps": [
+        "بنویس: CREATE TABLE Student ( و Enter بزن.",
+        "سطر اول: StudentID int — عدد صحیح برای شناسه.",
+        "سطر دوم: FullName nvarchar(50) — متن تا ۵۰ کاراکتر.",
+        "سطر سوم: Age int — و در آخر پرانتز را ببند و نقطه‌ویرگول بگذار.",
+        "اجرا کن و بعد ثبت جواب."
+      ]
+    },
+    {
+      "id": "w1-03",
+      "world": "W1",
+      "title": "PRIMARY KEY و NOT NULL",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "NOT NULL",
+        "CONSTRAINTS"
+      ],
+      "difficulty": 2,
+      "story": "جدول بدون کلید اصلی مثل دفتر بدون شمارهٔ صفحه است. PK هر سطر را یکتا می‌کند و NOT NULL جلوی مقدار خالی را می‌گیرد.",
+      "task": "جدول Student را طوری بساز که StudentID هم PRIMARY KEY باشد و هم NOT NULL، و FullName هم NOT NULL باشد. ستون City اختیاری (NULLپذیر) بماند.",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int,\n  FullName nvarchar(50),\n  City nvarchar(50)\n)\n-- قیدها را اضافه کن\n",
+      "hints": [
+        "PK یکتا بودن + NOT NULL بودن را با هم تضمین می‌کند و در هر جدول فقط یکی می‌توان باشد.",
+        "قید را می‌شود بعد از نوع ستون نوشت: StudentID int PRIMARY KEY NOT NULL",
+        "CREATE TABLE Student (StudentID int NOT NULL PRIMARY KEY, FullName nvarchar(50) NOT NULL, City nvarchar(50))",
+        "بعد از ساخت برای آزمایش، یک سطر با PersonID تکراری درج کن تا خطا را ببینی (در سندباکس)."
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(50)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true,
+                  "notNull": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                },
+                {
+                  "name": "City"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY"
+        ],
+        "mustNotInclude": [
+          "UNIQUE (StudentID)"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "PK = UNIQUE + NOT NULL؛ در هر جدول فقط یک PK داریم ولی چند ستون می‌توانند UNIQUE باشند. PK مرکب هم ممکن است (دو ستون با هم یکتا). NOT NULL یعنی درج بدون مقدار آن ستون خطا می‌دهد.",
+      "trap": "PK به‌طور خودکار UNIQUE هم هست؛ نوشتن UNIQUE کنار PK بی‌فایده است. ستون‌های NULLپذیر را قید نزن.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "PRIMARY KEY",
+          "d": "چیکار می‌کند؟ یک ستون را «کلید اصلی» جدول می‌کند. وظیفه‌اش این است که هر سطر را از سطرهای دیگر قابل‌تشخیص کند — مثل کد ملی. چطور کار می‌کند؟ کلمهٔ PRIMARY KEY را جلوی نوع ستون می‌نویسی؛ خودش دو قید رایگان می‌آورد: مقدار تکراری ممنوع + مقدار خالی (NULL) ممنوع. در هر جدول فقط یک PK می‌توانیم داشته باشیم.",
+          "x": "StudentID int PRIMARY KEY"
+        },
+        {
+          "t": "NOT NULL",
+          "d": "چیکار می‌کند؟ می‌گوید این ستون حق خالی ماندن ندارد. وظیفه‌اش سالم نگه‌داشتن داده است: اگر کسی سطری بدون مقدار این ستون درج کند، SQL با خطا جلویش را می‌گیرد. ستونی که NOT NULL ندارد «اختیاری» است و می‌تواند NULL بپذیرد.",
+          "x": "FullName nvarchar(50) NOT NULL"
+        }
+      ],
+      "steps": [
+        "جدول Student را با سه ستون بساز (مثل مرحلهٔ قبل).",
+        "جلوی StudentID بنویس: PRIMARY KEY — هم یونیک می‌شود هم NOT NULL.",
+        "جلوی FullName بنویس: NOT NULL — اسم اجباری است.",
+        "ستون City را بدون قید بگذار تا اختیاری (NULLپذیر) بماند.",
+        "اجرا کن و ثبت جواب."
+      ]
+    },
+    {
+      "id": "w1-04",
+      "world": "W1",
+      "title": "FOREIGN KEY — رابطهٔ بین دو جدول",
+      "syllabusTags": [
+        "FOREIGN KEY",
+        "PRIMARY KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "در certdb جدول Certificate با ستون PersonID به جدول Person ارجاع می‌دهد — دقیقاً همان چیزی که اینجا می‌سازیم: دو جدول Student و Enrollment با رابطهٔ FK.",
+      "task": "دو جدول بساز: Student با StudentID به‌عنوان PK و FullName NOT NULL؛ سپس Enrollment با EnrollmentID به‌عنوان PK و StudentID از نوع int که FOREIGN KEY به Student(StudentID) باشد.",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment\n(\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int\n  -- اینجا FK را تعریف کن\n);\n",
+      "hints": [
+        "شکل inline: StudentID int FOREIGN KEY REFERENCES Student(StudentID)",
+        "شکل سطح جدول: FOREIGN KEY (StudentID) REFERENCES Student(StudentID)",
+        "FK می‌تواند NULL باشد — یعنی سطری که هنوز به دانشجو وصل نشده."
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment (\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int FOREIGN KEY REFERENCES Student(StudentID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Enrollment",
+              "columns": [
+                {
+                  "name": "EnrollmentID",
+                  "pk": true
+                },
+                {
+                  "name": "StudentID",
+                  "references": {
+                    "table": "Student"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "FOREIGN KEY",
+          "REFERENCES"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "FK یعنی مقدار این ستون باید در جدول مرجع موجود باشد؛ وگرنه درج خطای «FOREIGN KEY constraint failed» می‌دهد. برخلاف PK، یک جدول می‌تواند چند FK داشته باشد و مقدار FK می‌تواند NULL باشد.",
+      "trap": "ترتیب مهم است: جدول مرجع (Student) باید قبل از جدول دارای FK ساخته شود؛ در حذف هم برعکس: اول فرزند بعد والد.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FOREIGN KEY",
+          "d": "چیکار می‌کند؟ ستونی از جدول دوم را به ستون PK جدول اول «وصل» می‌کند و یک رابطهٔ واقعی بین دو جدول می‌سازد. وظیفه‌اش سالم‌نگه‌داشتن داده است: SQL دیگر اجازه نمی‌دهد در Enrollment برای دانش‌آموزی ثبت شود که در Student وجود ندارد. چطور کار می‌کند؟ بعد از نوع ستون می‌نویسی: FOREIGN KEY REFERENCES نام‌جدول(نام‌ستون).",
+          "x": "StudentID int FOREIGN KEY REFERENCES Student(StudentID)"
+        },
+        {
+          "t": "ترتیب ساختن",
+          "d": "اول جدول «والد» (Student) باید باشد، بعد جدول «فرزند» (Enrollment) که به آن اشاره می‌کند — چون FK به چیزی که هنوز وجود ندارد نمی‌تواند اشاره کند."
+        }
+      ],
+      "steps": [
+        "اول جدول Student را با StudentID int PRIMARY KEY و FullName nvarchar(50) NOT NULL بساز.",
+        "بعد جدول Enrollment را با EnrollmentID int PRIMARY KEY بساز.",
+        "در Enrollment ستون StudentID int را با FOREIGN KEY REFERENCES Student(StudentID) تعریف کن.",
+        "اجرا کن (هر دو CREATE یک‌جا قابل اجراست) و ثبت جواب."
+      ]
+    },
+    {
+      "id": "w1-05",
+      "world": "W1",
+      "title": "ALTER TABLE: ADD / ALTER COLUMN / DROP COLUMN",
+      "syllabusTags": [
+        "ALTER",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "جدول Student از قبل ساخته شده (در همان اول اجرای مرحله آماده می‌شود). حالا ساختار باید با نیاز جدید تطبیق پیدا کند: شمارهٔ تماس، متن بلندتر شهر و حذف ستون غیرضروری.",
+      "task": "سه کار با ALTER TABLE انجام بده: ستون Phone از نوع nvarchar(20) اضافه کن، نوع ستون City را به nvarchar(100) تغییر بده، و ستون Age را حذف کن.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(30),\n  Age int\n);\nINSERT INTO Student (StudentID, FullName, City, Age) VALUES (1, 'Ali', 'Tehran', 20), (2, 'Sara', 'Qom', 22);",
+      "starterSQL": "-- جدول Student آماده است؛ حالا:\n-- ALTER TABLE Student ...\n",
+      "hints": [
+        "اضافه‌کردن: ALTER TABLE Student ADD Phone nvarchar(20)",
+        "تغییر نوع: ALTER TABLE Student ALTER COLUMN City nvarchar(100)",
+        "حذف ستون: ALTER TABLE Student DROP COLUMN Age"
+      ],
+      "solution": "ALTER TABLE Student ADD Phone nvarchar(20);\nALTER TABLE Student ALTER COLUMN City nvarchar(100);\nALTER TABLE Student DROP COLUMN Age;\nSELECT * FROM Student;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER TABLE",
+          "ADD",
+          "DROP COLUMN"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "ALTER COLUMN در این محیط با «بازسازی جدول» شبیه‌سازی می‌شود؛ در SQL Server واقعی هم بسته به نوع، داده‌ها تبدیل می‌شوند. ADD COLUMN با NOT NULL فقط وقتی ممکن است که DEFAULT هم بدهی.",
+      "trap": "ستونی که PK یا FK دارد را نمی‌توان بی‌دردسر DROP کرد؛ اول قید را بردار.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER TABLE",
+          "d": "چیکار می‌کند؟ «ساختار» یک جدولِ موجود را بعد از ساختن تغییر می‌دهد — بدون اینکه داده‌هایش را از بین ببریم. وظیفه‌اش اصلاح تدریجی طراحی است: در دنیای واقعی بعد از ماه‌ها استفاده، همیشه لازم می‌شود ستونی اضافه یا حذف شود. چطور کار می‌کند؟ بعد از ALTER TABLE نام‌جدول، یکی از سه زیرفرمان می‌آید: ADD یا ALTER COLUMN یا DROP COLUMN.",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ADD",
+          "d": "چیکار می‌کند؟ یک ستون «جدید» به انتهای جدول اضافه می‌کند. نکتهٔ مهم: سطرهای قبلی برای این ستون جدید مقدار NULL می‌گیرند — چون موقع درج‌شان این ستون اصلاً وجود نداشت.",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ALTER COLUMN",
+          "d": "چیکار می‌کند؟ «نوع» یا طول یک ستون موجود را عوض می‌کند. وظیفه‌اش سازگار‌کردن ساختار با دادهٔ جدید است (مثلاً شهرهایی با اسم طولانی‌تر). چطور: نوع جدید را کامل می‌نویسی؛ اگر دادهٔ موجود در قالب جدید جا نشود، SQL با خطا جلوی تغییر را می‌گیرد.",
+          "x": "ALTER TABLE Student ALTER COLUMN City nvarchar(100);"
+        },
+        {
+          "t": "DROP COLUMN",
+          "d": "چیکار می‌کند؟ ستون را «همراه همهٔ داده‌هایش» برای همیشه حذف می‌کند — برگشتی در کار نیست. هشدار امتحانی: اگر ستون PK/FK باشد یا قید داشته باشد، اول باید خود قید حذف شود وگرنه DROP خطا می‌دهد.",
+          "x": "ALTER TABLE Student DROP COLUMN Age;"
+        }
+      ],
+      "steps": [
+        "کار ۱ — اضافه‌کردن: ALTER TABLE Student ADD Phone nvarchar(20);",
+        "کار ۲ — تغییر نوع: ALTER TABLE Student ALTER COLUMN City nvarchar(100);",
+        "کار ۳ — حذف: ALTER TABLE Student DROP COLUMN Age;",
+        "سه دستور را پشت هم اجرا کن (می‌توانی یک‌جا بزنی)، بعد با SELECT * FROM Student نتیجه را ببین.",
+        "ثبت جواب را بزن."
+      ]
+    },
+    {
+      "id": "w1-06",
+      "world": "W1",
+      "title": "DROP vs TRUNCATE + IDENTITY(1,1) و IDENTITY(10,5)",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DROP",
+        "IDENTITY",
+        "DELETE"
+      ],
+      "difficulty": 3,
+      "story": "جدول WLog (دفتر گزارش) با ستون IDENTITY(1,1) پر از داده است. می‌خواهیم محتوا را کامل خالی کنیم ولی ساختار بماند و شمارندهٔ خودکار از اول شروع شود — این دقیقاً رفتار TRUNCATE است. اگر IDENTITY(10,5) بود، اولین مقدار خودکار ۱۰ و بعدی ۱۵ می‌شد؛ اینجا با (1,1) کار می‌کنیم.",
+      "task": "با TRUNCATE TABLE محتوای WLog را خالی کن، بعد یک سطر جدید درج کن (فقط ستون Msg با مقدار 'after') و همهٔ سطرهای جدول را SELECT کن؛ باید ببینی که ID به‌جای ادامه از ۱ شروع شده.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('first'), ('second'), ('third');",
+      "starterSQL": "-- WLog را TRUNCATE کن، بعد یک سطر درج کن و نتیجه را ببین\n",
+      "hints": [
+        "TRUNCATE TABLE WLog — بدون WHERE، بدون شرط؛ فقط نام جدول.",
+        "برای درج با شمارندهٔ خودکار، ستون ID را از فهرست INSERT حذف کن.",
+        "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "تفاوت‌ها: DELETE سطر به سطر حذف می‌کند (WHERE دارد، شمارندهٔ IDENTITY را ریست نمی‌کند، قابل rollback است)؛ TRUNCATE همهٔ سطرها را یک‌جا حذف و شمارنده را به seed برمی‌گرداند؛ DROP TABLE کل جدول و ساختارش را پاک می‌کند. IDENTITY(10,5) یعنی اولین مقدار ۱۰ و هر درج +۵.",
+      "trap": "TRUNCATE روی جدولی که FK به آن ارجاع می‌دهد خطا می‌دهد؛ اول FK را بردار یا از DELETE استفاده کن. (همین‌جا امتحان کن: TRUNCATE TABLE Person در certdb خطا می‌دهد چون Certificate به آن ارجاع دارد.)",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TRUNCATE TABLE",
+          "d": "چیکار می‌کند؟ «همهٔ» سطرهای جدول را یک‌جا و خیلی سریع خالی می‌کند؛ خود جدول و ستون‌هایش می‌مانند. تفاوت مهم با DELETE: TRUNCATE شمارندهٔ IDENTITY را هم به نقطهٔ شروع برمی‌گرداند (ID بعدی دوباره از ۱ می‌شود) و WHERE هم نمی‌پذیرد.",
+          "x": "TRUNCATE TABLE WLog;"
+        },
+        {
+          "t": "IDENTITY(seed, step)",
+          "d": "چیکار می‌کند؟ ستون را به «شمارندهٔ خودکار» تبدیل می‌کند: در هر درج، SQL خودش عدد بعدی را می‌گذارد. دو عدد داخل پرانتز یعنی از کجا شروع کند و با چه گامی برود: IDENTITY(1,1) یعنی ۱،۲،۳،... و IDENTITY(10,5) یعنی ۱۰،۱۵،۲۰،... . وظیفه‌اش این است که کسی لازم نباشد ID را دستی بدهد.",
+          "x": "ID int IDENTITY(1,1) PRIMARY KEY"
+        }
+      ],
+      "steps": [
+        "با TRUNCATE TABLE WLog; همهٔ سطرها را خالی کن.",
+        "یک سطر درج کن که فقط ستون Msg داشته باشد: INSERT INTO WLog (Msg) VALUES ('after');",
+        "با SELECT * FROM WLog نگاه کن: ID سطر جدید باید ۱ باشد نه ادامهٔ قبلی‌ها.",
+        "ثبت جواب."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "world": "W5",
+  "title": "Aggregates & Grouping",
+  "levels": [
+    {
+      "id": "w5-01",
+      "world": "W5",
+      "title": "SUM / AVG / MIN / MAX",
+      "syllabusTags": [
+        "SUM",
+        "AVG",
+        "MIN",
+        "MAX"
+      ],
+      "difficulty": 2,
+      "story": "The four core aggregates on certificate scores. Watch out: a row whose Score is NULL (a certificate without a score) doesn't count in any of these.",
+      "task": "From the Certificate table, return four values in a single row: the sum of Score named TotalScore, the average named AvgScore, the minimum named MinScore, and the maximum named MaxScore.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- the four aggregate functions\nFROM Certificate\n",
+      "hints": [
+        "SELECT SUM(Score) AS TotalScore, ...",
+        "NULLs are ignored by SUM/AVG/MIN/MAX.",
+        "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate"
+      ],
+      "solution": "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "SUM",
+          "AVG",
+          "MIN",
+          "MAX"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Aggregate functions without GROUP BY treat the whole table as one group, so the output is a single row. NULLs only take part in COUNT(*); everywhere else they're skipped.",
+      "trap": "You can't filter an aggregate result in WHERE; use HAVING to filter on aggregates.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "What are aggregate functions?",
+          "d": "What do they do? They turn 'many rows' into one summary number: sum, average, smallest, largest. Their job is reporting — instead of seeing 50 scores, you see one 'average' number. Their output is always a single row."
+        },
+        {
+          "t": "SUM / AVG / MIN / MAX",
+          "d": "What do they do? SUM(column) adds up; AVG takes the average; MIN/MAX give the smallest and largest. How: the numeric column's name goes inside the parentheses, and you give the result a name with AS so the output stays readable. Note: NULLs are ignored in these calculations.",
+          "x": "SELECT SUM(Score) AS Total, AVG(Score) AS Avg FROM Certificate;"
+        }
+      ],
+      "steps": [
+        "Write: SELECT plus the four functions: SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore",
+        "FROM Certificate; — no GROUP BY, so the whole table is one group and the output becomes a single row.",
+        "Run it and see the four numbers.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w5-02",
+      "world": "W5",
+      "title": "The Three Shapes of COUNT",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "The difference between COUNT(*), COUNT(col) and COUNT(DISTINCT col) is one of the most repeated exam questions. The Certificate table has a row with Score=NULL — the perfect measuring stick.",
+      "task": "From the Certificate table, return one row with three columns: the count of all certificates named AllRows, the count of certificates that have a score named WithScore, and the count of distinct certificate-holding people named DistinctPersons.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- the three shapes of COUNT\nFROM Certificate\n",
+      "hints": [
+        "COUNT(*) counts rows even if all their columns are NULL.",
+        "COUNT(Score) only counts the rows where Score is not NULL.",
+        "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate"
+      ],
+      "solution": "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "3 certificates for Ali + 1 for Maryam + 1 for Negar = 4 distinct people; 5 certificates in total; 4 with a score. COUNT(DISTINCT col) counts only distinct non-NULL values.",
+      "trap": "Trap number 5: COUNT(*) always = the number of rows; COUNT(col) can be less.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "COUNT(*)",
+          "d": "What does it do? It counts 'the total number of rows', even if all their columns are NULL. Its job is the question 'how many records do we have?'"
+        },
+        {
+          "t": "COUNT(column)",
+          "d": "What does it do? It only counts the rows where that column 'is not NULL'. Its job is counting the real data that exists: COUNT(Score) means 'how many certificates actually have a score?' — this difference from COUNT(*) is the famous exam trap."
+        },
+        {
+          "t": "COUNT(DISTINCT column)",
+          "d": "What does it do? It removes the duplicates first, then counts. Its job is the question 'how many distinct people?': COUNT(DISTINCT PersonID) means how many different people got a certificate — someone with two certificates is counted only once.",
+          "x": "COUNT(DISTINCT PersonID)"
+        }
+      ],
+      "steps": [
+        "Write: SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons",
+        "FROM Certificate;",
+        "Run it; the three numbers should be different — think about why they differ.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w5-03",
+      "world": "W5",
+      "title": "GROUP BY with One and Two Columns",
+      "syllabusTags": [
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 2,
+      "story": "The shop database (shopdb) has a Customers table. Grouping is like sorting into buckets: one bucket per city.",
+      "task": "From the Customers table, return the number of customers for each Country and City combination (with COUNT(*) named Cnt); output columns: Country, City, Cnt.",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, City, -- the count\nFROM Customers\nGROUP BY -- all the raw columns go here\n",
+      "hints": [
+        "Every raw column in SELECT must also appear in GROUP BY.",
+        "GROUP BY Country, City",
+        "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City"
+      ],
+      "solution": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "The golden rule: everything in SELECT is either inside an aggregate function or in GROUP BY. Two grouping columns means buckets based on the combination (Germany/Berlin, Germany/Mannheim and so on).",
+      "trap": "For example, SELECT Country, COUNT(*) ... GROUP BY City gives an error, because Country is neither in GROUP BY nor aggregated.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GROUP BY",
+          "d": "What does it do? It 'groups' the rows that share the same value in a column, and the aggregate function runs separately for each group. Its job is 'per X, how many?' questions: how many customers per country? How does it work? After FROM you write GROUP BY and the column names; the output has one row per value combination.",
+          "x": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;"
+        },
+        {
+          "t": "The Golden Rule of GROUP BY",
+          "d": "Every column you write in SELECT must be either inside GROUP BY or inside an aggregate function — otherwise SQL throws an error. Because 'the city of the group' makes no sense without grouping."
+        }
+      ],
+      "steps": [
+        "Write: SELECT Country, City, COUNT(*) AS Cnt FROM Customers",
+        "Two-column grouping: GROUP BY Country, City;",
+        "Run it; you'll see one row with a count for every country+city combination.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w5-04",
+      "world": "W5",
+      "title": "HAVING — Filtering on Groups",
+      "syllabusTags": [
+        "HAVING",
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "Which customers have placed more than one order? COUNT alone doesn't answer it; we need to filter after grouping — exactly HAVING's job.",
+      "task": "From the Orders table, return the customer's ID (CustomerID) and their order count, but only for the customers with at least 2 orders (column OrderCount).",
+      "db": "shopdb",
+      "starterSQL": "SELECT CustomerID, COUNT(*) AS OrderCount\nFROM Orders\nGROUP BY CustomerID\n-- filter on the count\n",
+      "hints": [
+        "HAVING comes after GROUP BY and works on groups.",
+        "In HAVING you write COUNT(*) again rather than using the alias (in T-SQL people usually write the function in HAVING).",
+        "HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "HAVING",
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Trap number 3: WHERE filters rows before grouping; HAVING filters groups after grouping. Orders with a NULL CustomerID (guest orders) form their own group.",
+      "trap": "Put SUM/AVG in WHERE and you get an error: 'aggregate functions are not allowed in WHERE'.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "HAVING",
+          "d": "What does it do? After grouping, it filters 'the groups themselves'. Its job is conditions on aggregate results — something like COUNT(*) >= 2, which is impossible in WHERE because WHERE runs before grouping and knows nothing about COUNT. How: after GROUP BY you write HAVING and the aggregate condition.",
+          "x": "GROUP BY CustomerID HAVING COUNT(*) >= 2"
+        },
+        {
+          "t": "WHERE or HAVING?",
+          "d": "The simple rule: a condition on 'raw rows' → WHERE (before grouping); a condition on 'aggregate results' → HAVING (after grouping). Both can live in one query."
+        }
+      ],
+      "steps": [
+        "Write: SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders",
+        "Group it: GROUP BY CustomerID",
+        "Group filter: HAVING COUNT(*) >= 2;",
+        "Run it; only the customers with 2 or more orders should come back.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w5-05",
+      "world": "W5",
+      "title": "Combining WHERE + GROUP BY + HAVING",
+      "syllabusTags": [
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "MAX"
+      ],
+      "difficulty": 3,
+      "story": "The full scenario: among the people who have a city, see each city with its oldest resident — but only the cities whose oldest resident is over 33. Three filter layers in a row.",
+      "task": "From the Person table, take only the rows whose City is not NULL (WHERE), return each city's oldest Age named Oldest (GROUP BY + MAX), and keep only the cities whose Oldest is greater than 33 (HAVING).",
+      "db": "certdb",
+      "starterSQL": "SELECT City, MAX(Age) AS Oldest\nFROM Person\n-- lay out WHERE, GROUP BY and HAVING in order\n",
+      "hints": [
+        "Clause order in the text: WHERE, then GROUP BY, then HAVING.",
+        "WHERE City IS NOT NULL — a row filter before grouping.",
+        "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33"
+      ],
+      "solution": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "Execution order: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. Isfahan with its oldest at 28 gets dropped; Tehran/Tabriz/Shiraz stay.",
+      "trap": "WHERE works on 'rows before grouping'; if you filter City in HAVING instead, the result changes.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "The Logical Execution Order of a Query",
+          "d": "SQL doesn't run the query the way you wrote it; the real order: FROM (tables) → WHERE (row filter) → GROUP BY (grouping) → HAVING (group filter) → SELECT (columns and aliases) → ORDER BY (sorting). Knowing this order is the answer to 'why doesn't the alias work in WHERE?'",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+        },
+        {
+          "t": "Combining All Three in One Query",
+          "d": "In this level all three bands work together: WHERE City IS NOT NULL first throws the city-less rows away; GROUP BY City groups the rest; MAX(Age) gives each group's oldest; and HAVING MAX(Age) > 33 drops the weak groups.",
+          "x": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;"
+        }
+      ],
+      "steps": [
+        "Base: SELECT City, MAX(Age) AS Oldest FROM Person",
+        "Row filter: WHERE City IS NOT NULL",
+        "Grouping: GROUP BY City",
+        "Group filter: HAVING MAX(Age) > 33;",
+        "Run it and in the 'Behind the Scenes' tab see where each clause ran; then submit your answer."
+      ]
+    },
+    {
+      "id": "w5-06",
+      "world": "W5",
+      "title": "The AVG-on-int Trap + the CAST Fix",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 3,
+      "story": "In SQL Server, AVG on an int column returns an int and the decimals get thrown away! For an exact result you must CAST to a decimal type — this is trap number 6.",
+      "task": "From the Person table, return two columns in one row: the average age without CAST named AvgInt, and the same average CAST to DECIMAL(10,2) named AvgFixed. Compare!",
+      "db": "certdb",
+      "starterSQL": "SELECT -- two averages: raw and CASTed\nFROM Person\n",
+      "hints": [
+        "The CAST shape: CAST(expr AS DECIMAL(10,2))",
+        "AvgInt = AVG(Age); AvgFixed = CAST(AVG(Age) AS DECIMAL(10,2))",
+        "The real average is 34.5; without CAST you see 34!"
+      ],
+      "solution": "SELECT AVG(Age) AS AvgInt, CAST(AVG(Age) AS DECIMAL(10,2)) AS AvgFixed FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int) in T-SQL = SUM(int)/COUNT(int), i.e. integer division rounded toward zero: 207/6=34.5→34. CAST to DECIMAL(p,s) converts to an exact decimal with s digits after the point. On decimal columns like Score no CAST is needed.",
+      "trap": "In the exam, if they ask for the 'exact average', definitely CAST; if they ask about 'default behavior', know that the output is int.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "The AVG-on-int Trap",
+          "d": "In SQL Server, when you run AVG on an int column, the result is int too — meaning it 'chops off' the decimals (it doesn't round, it chops!). An average age of 34.8 becomes 34. This is exam trap number 6, and you practiced it here in W5 too."
+        },
+        {
+          "t": "CAST",
+          "d": "What does it do? It converts a value to another type. Its job here is to turn the number into DECIMAL(10,2) before averaging, so SQL does decimal division: AVG(CAST(Age AS DECIMAL(10,2))) means an average with two decimal places.",
+          "x": "AVG(CAST(Age AS DECIMAL(10,2)))"
+        }
+      ],
+      "steps": [
+        "Raw average: SELECT AVG(Age) AS AvgInt, ... — see, no decimals.",
+        "Exact average: add AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed next to it.",
+        "FROM Person; — one row with two columns, compare!",
+        "Submit your answer."
+      ]
+    }
+  ]
+}

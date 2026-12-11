@@ -1,0 +1,327 @@
+{
+  "world": "W8",
+  "title": "VIEW / PROC / IDENTITY",
+  "levels": [
+    {
+      "id": "w8-01",
+      "world": "W8",
+      "title": "CREATE VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "CREATE"
+      ],
+      "difficulty": 2,
+      "story": "A VIEW is a 'virtual table': a stored query that runs every time and shows the live data of the underlying tables. You create views with CREATE VIEW.",
+      "task": "Run two statements: first a CREATE VIEW named TehranPersons that returns the PersonID, FullName and Age of the Tehran people; then SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW TehranPersons AS\nSELECT -- the columns and the city condition\n;\n\nSELECT * FROM TehranPersons;\n",
+      "hints": [
+        "The shape: CREATE VIEW name AS SELECT ...",
+        "The VIEW's body is a SELECT carrying the condition WHERE City = 'Tehran'.",
+        "After building it, you SELECT from the VIEW like a table."
+      ],
+      "solution": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE VIEW"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "A VIEW doesn't store data; it stores the definition. If a new row with City='Tehran' is inserted, the VIEW shows it too (unlike a SELECT INTO table).",
+      "trap": "A VIEW carrying its own ORDER BY without TOP doesn't even get created — level w8-04.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "What Is a VIEW?",
+          "d": "What does it do? It saves a query under a name. Its job is letting you write complicated queries once and then always call them with a simple SELECT — like saving a shortcut. Important: a VIEW 'is not a table, it holds no data'; every time you call it, the underlying query runs fresh and you see the up-to-the-moment result.",
+          "x": "CREATE VIEW TehranPersons AS SELECT ..."
+        },
+        {
+          "t": "CREATE VIEW",
+          "d": "How does it work? CREATE VIEW name AS, then a full query. After that you SELECT from TehranPersons like a real table."
+        }
+      ],
+      "steps": [
+        "Write: CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+        "Then in the same run: SELECT * FROM TehranPersons;",
+        "Run it; first the VIEW is created, then its contents come back.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w8-02",
+      "world": "W8",
+      "title": "Querying a VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "The VIEW has already been created (the same TehranPersons). Now we filter and sort on it — just like an ordinary table.",
+      "task": "From the ready-made TehranPersons VIEW, return only the FullName and Age of the people whose Age is 35 or more.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "SELECT -- filter the existing VIEW\nFROM TehranPersons\n",
+      "hints": [
+        "You put a VIEW in FROM like a table: FROM TehranPersons",
+        "The age filter with WHERE Age >= 35",
+        "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35"
+      ],
+      "solution": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FROM TehranPersons"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "The SQL engine 'merges' your query on the VIEW with the query inside it and runs it on the base table; meaning your WHERE gets added to the VIEW definition's WHERE.",
+      "trap": "A column not selected in the VIEW (here City) can't be used in a query on the VIEW.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Querying a VIEW",
+          "d": "What does it do? You work on a VIEW exactly like a table: WHERE, ORDER BY, JOIN and so on. Its job is simplification: SQL attaches your condition to the underlying query and only fetches the needed data. The difference from a table: the data comes 'live' from the base table.",
+          "x": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;"
+        }
+      ],
+      "steps": [
+        "This level has preSQL: the VIEW has already been created.",
+        "Write: SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+        "Run it and submit your answer."
+      ]
+    },
+    {
+      "id": "w8-03",
+      "world": "W8",
+      "title": "ALTER VIEW and DROP VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "ALTER",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "The VIEW's definition must change: now only the Tehranis aged 30 and up. We'll replace the definition with ALTER VIEW (CREATE OR REPLACE is MySQL's thing!).",
+      "task": "Change the existing TehranPersons VIEW so its WHERE is City='Tehran' AND Age >= 30; then run SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "-- ALTER the VIEW definition; then SELECT * FROM TehranPersons\n",
+      "hints": [
+        "The shape: ALTER VIEW TehranPersons AS SELECT ...",
+        "ALTER VIEW completely replaces the previous definition.",
+        "For full removal: DROP VIEW TehranPersons"
+      ],
+      "solution": "ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER VIEW"
+        ],
+        "mustNotInclude": [
+          "CREATE OR REPLACE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "ALTER VIEW = remove the old definition + build the new one; the underlying tables' data stays untouched. DROP VIEW removes the object completely, but the tables stay healthy.",
+      "trap": "CREATE OR REPLACE VIEW doesn't exist in SQL Server; that answer gets rejected (the dialect trap).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER VIEW",
+          "d": "What does it do? It changes an existing VIEW's definition — without dropping and rebuilding. Its job is editing the stored query. Exam point: some databases have CREATE OR REPLACE VIEW, but in SQL Server that syntax doesn't exist — the right way is ALTER VIEW.",
+          "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
+        },
+        {
+          "t": "DROP VIEW",
+          "d": "What does it do? It deletes the VIEW's definition. No data is lost, because a VIEW has no data to begin with — only the stored query is removed."
+        }
+      ],
+      "steps": [
+        "Write the new definition: ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;",
+        "Then: SELECT * FROM TehranPersons;",
+        "Run it; the output must be smaller than before.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w8-04",
+      "world": "W8",
+      "title": "The ORDER BY in a VIEW Trap + the TOP Fix",
+      "syllabusTags": [
+        "VIEW",
+        "ORDER BY",
+        "TOP"
+      ],
+      "difficulty": 3,
+      "story": "Trap number 14: in SQL Server you can't use ORDER BY in a VIEW without TOP. The allowed fix: TOP 100 PERCENT. Here we build that official fix so the order inside the VIEW is preserved.",
+      "task": "Create a VIEW named PersonsByAge that returns the FullName and Age of everyone, with descending Age order guaranteed inside the VIEW itself — with TOP 100 PERCENT and ORDER BY. Then run SELECT * FROM PersonsByAge.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW PersonsByAge AS\nSELECT -- TOP 100 PERCENT and the columns\nFROM Person\nORDER BY Age DESC;\n\nSELECT * FROM PersonsByAge;\n",
+      "hints": [
+        "The allowed pattern: SELECT TOP 100 PERCENT ... FROM ... ORDER BY ...",
+        "TOP 100 PERCENT means 'all the rows' but grants the ORDER BY permit.",
+        "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;"
+      ],
+      "solution": "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;\nSELECT * FROM PersonsByAge;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP",
+          "ORDER BY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": "execution-order-animation",
+      "explain": "If you write the same ORDER BY without TOP, you get the 'The ORDER BY clause is invalid in views...' error — try it in the sandbox! The technical reason: a VIEW is a set and has no inherent order; TOP ties the order to the query.",
+      "trap": "ORDER BY without TOP in a VIEW gives an error; but in a procedure and an ordinary query it's free.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Trap: ORDER BY Inside a VIEW",
+          "d": "SQL Server doesn't let you write ORDER BY in a VIEW without TOP (the famous error: The ORDER BY clause is invalid in views...). Why? Because a VIEW is a 'set', not an ordered thing; order must be decided at read time."
+        },
+        {
+          "t": "The Fix: TOP 100 PERCENT",
+          "d": "With TOP 100 PERCENT you take 'all the rows' (100%!) and SQL grants the ORDER BY too. This is the official way to guarantee order inside a VIEW — exam trap number 14.",
+          "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
+        }
+      ],
+      "steps": [
+        "Write: CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;",
+        "Then: SELECT * FROM PersonsByAge;",
+        "Run it; the output must be descending by Age.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w8-05",
+      "world": "W8",
+      "title": "CREATE PROCEDURE + EXEC with a Parameter",
+      "syllabusTags": [
+        "STORED PROCEDURE",
+        "EXEC"
+      ],
+      "difficulty": 3,
+      "story": "A stored procedure is a parameterized stored query: the server keeps the logic and we just EXEC it. Two calling styles: with the parameter name or by position.",
+      "task": "Run two statements: a CREATE PROCEDURE named GetCertsByPerson with one parameter @PersonID int that returns the CertID and Score of that person's certificates; then call it with EXEC for person 1 (@PersonID = 1).",
+      "db": "certdb",
+      "starterSQL": "CREATE PROCEDURE GetCertsByPerson\n  @PersonID int\nAS\nBEGIN\n  SELECT CertID, Score\n  FROM Certificate\n  WHERE -- the parameter\nEND;\n\nEXEC -- make the call\n",
+      "hints": [
+        "Parameters start with @: @PersonID int",
+        "Inside the body, reference the parameter the same way you reference a column: WHERE PersonID = @PersonID",
+        "EXEC GetCertsByPerson @PersonID = 1; or EXEC GetCertsByPerson 1;"
+      ],
+      "solution": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS BEGIN SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID END;\nEXEC GetCertsByPerson @PersonID = 1;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE PROCEDURE",
+          "EXEC",
+          "@PersonID"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "The procedure is stored, and each EXEC runs the body with the parameter values (in this environment by substituting the parameters). In each fresh database run, the PROCEDURE definition must be executed again.",
+      "trap": "Don't run it without a parameter value; you'll get the 'parameter was not supplied' error. Default parameters are defined like @pid int = 0.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "What Is a PROCEDURE?",
+          "d": "What does it do? It stores a 'small program' inside the database: several statements with logic and parameters. Its job is packaging repeated operations — instead of sending a long query, you just call it. Its difference from a VIEW: a VIEW is only one SELECT, but a PROC can have several statements, parameters and logic.",
+          "x": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT ..."
+        },
+        {
+          "t": "Parameters and EXEC",
+          "d": "A parameter is defined with @ (@PersonID int) and used inside the body like a variable. Run it with EXEC procedure-name value: EXEC GetCertsByPerson @PersonID = 1 — SQL puts the value into the query and runs it."
+        }
+      ],
+      "steps": [
+        "Build the procedure: CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID;",
+        "Call it: EXEC GetCertsByPerson @PersonID = 1;",
+        "Run it; person 1's certificates come back.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w8-06",
+      "world": "W8",
+      "title": "IDENTITY, SCOPE_IDENTITY and IDENTITY_INSERT",
+      "syllabusTags": [
+        "IDENTITY",
+        "INSERT"
+      ],
+      "difficulty": 4,
+      "story": "Three IDENTITY points: an automatic insert generates the value; SCOPE_IDENTITY() gives the last value generated in this scope; and for a manual insert you must turn on SET IDENTITY_INSERT (trap number 13).",
+      "task": "Run four statements: 1) INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20); 2) SELECT SCOPE_IDENTITY() AS NewID; 3) SET IDENTITY_INSERT Person ON; a manual insert with PersonID=100 and FullName='Manual Person'; and SET IDENTITY_INSERT Person OFF; 4) finally SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID.",
+      "db": "certdb",
+      "starterSQL": "-- 1) automatic insert\n-- 2) SCOPE_IDENTITY()\n-- 3) IDENTITY_INSERT ON/OFF + manual insert of 100\n-- 4) final SELECT\n",
+      "hints": [
+        "SCOPE_IDENTITY() takes no parameter and comes right after the insert.",
+        "The manual-insert shape: SET IDENTITY_INSERT Person ON; INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person'); SET IDENTITY_INSERT Person OFF;",
+        "Skip turning IDENTITY_INSERT ON and the manual insert gives the 'Cannot insert explicit value for identity column' error."
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);\nSELECT SCOPE_IDENTITY() AS NewID;\nSET IDENTITY_INSERT Person ON;\nINSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');\nSET IDENTITY_INSERT Person OFF;\nSELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SCOPE_IDENTITY",
+          "IDENTITY_INSERT"
+        ],
+        "maxStatements": 7
+      },
+      "visual": null,
+      "explain": "SCOPE_IDENTITY gives 7 (the IDENTITY carries on). @@IDENTITY is similar but is also affected by triggers; in modern T-SQL SCOPE_IDENTITY is safer. After the manual insert of 100, the auto counter jumps above 100.",
+      "trap": "IDENTITY_INSERT stays ON for only one table per session and must be turned OFF after the job; an insert that doesn't touch the IDENTITY column needs no ON.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "SCOPE_IDENTITY()",
+          "d": "What does it do? It returns 'the last ID automatically generated, right now, in this scope'. Its job: after an insert, you know which ID SQL made — there's no way to know the IDENTITY without it, because SQL generates it itself.",
+          "x": "INSERT INTO Person (FullName) VALUES ('X'); SELECT SCOPE_IDENTITY() AS NewID;"
+        },
+        {
+          "t": "SET IDENTITY_INSERT ON/OFF",
+          "d": "What does it do? It opens and closes the 'manual insert into the IDENTITY column' switch. Its job is migrating old data with its original IDs (say, a data migration). Exam rules: only while it's ON can you give the ID a manual value, and afterwards definitely turn it OFF.",
+          "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
+        }
+      ],
+      "steps": [
+        "Ordinary insert: INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);",
+        "See the new ID: SELECT SCOPE_IDENTITY() AS NewID;",
+        "Open the switch: SET IDENTITY_INSERT Person ON;",
+        "Manual insert: INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
+        "Close the switch: SET IDENTITY_INSERT Person OFF;",
+        "Finally: SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; and submit your answer."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "learnsql",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LearnSQL — interactive, offline-friendly SQL & SQL Server (T-SQL) course. 66 levels, drills, exam simulator, 7 languages. No build tools — runs straight in the browser.",
+  "scripts": {
+    "start": "python3 -m http.server 3000",
+    "test": "node tests/run-tests.mjs"
+  }
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One-Page Cheat Sheet — SQL Server</title>
+  <link rel="stylesheet" href="styles/main.css?v=3">
+  <link rel="stylesheet" href="styles/cheatsheet.css?v=3">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="brand"><span class="brand-logo">▦</span><span class="brand-name">Cheat Sheet</span></div>
+    <nav class="header-nav">
+      <a href="index.html">Learn</a>
+      <a href="sandbox.html">Sandbox</a>
+      <a href="exam.html">Exam</a>
+      <a href="cheatsheet.html" class="active">Cheat Sheet</a>
+    </nav>
+    <button onclick="window.print()" class="btn">🖨 Print (A4)</button>
+  </header>
+
+  <main class="cheat-sheet">
+    <h1 class="cs-title">SQL Server Cheat Sheet — Exam Edition (Syllabus Only)</h1>
+
+    <div class="cs-grid">
+      <section class="cs-card">
+        <h2>DQL — Reading Data</h2>
+        <pre dir="ltr">SELECT TOP n [PERCENT] [WITH TIES] cols
+FROM tbl [alias]
+[WHERE cond]              -- row filter
+[GROUP BY cols]           -- bucketing
+[HAVING agg-cond]         -- group filter
+[ORDER BY col [ASC|DESC]] -- sorting; alias allowed
+SELECT DISTINCT City FROM Person;
+SELECT City FROM A
+UNION [ALL]               -- remove duplicates / keep duplicates
+SELECT City FROM B        -- ORDER BY only once, at the end
+CASE WHEN x>1 THEN 'a' ELSE 'b' END</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>WHERE — Operators</h2>
+        <pre dir="ltr">=  <>  !=  >  <  >=  <=
+AND   OR   NOT   ( ... )
+BETWEEN a AND b         -- both ends of the range are included
+IN ('a','b')  NOT IN (...)
+LIKE '%x%'  'T%'  '_la' '[AB]%' '[^AB]%'
+IS NULL  IS NOT NULL    -- NULL can't be compared with =!
+-- precedence: parentheses, NOT, AND, OR</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>DDL — Defining Structure</h2>
+        <pre dir="ltr">CREATE DATABASE MyDb;
+CREATE TABLE Person (
+  PersonID int IDENTITY(1,1) PRIMARY KEY,
+  FullName nvarchar(50) NOT NULL,
+  City nvarchar(50) NULL,
+  Age int,
+  FOREIGN KEY (X) REFERENCES T(Y)
+);
+ALTER TABLE Person ADD Phone varchar(20);
+ALTER TABLE Person ALTER COLUMN City nvarchar(100);
+ALTER TABLE Person DROP COLUMN Age;
+DROP TABLE Person;      DROP DATABASE MyDb;
+TRUNCATE TABLE Person;  -- empty it + reset IDENTITY</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>DML — Changing Data</h2>
+        <pre dir="ltr">INSERT INTO Person (FullName, City)
+VALUES ('Ali','Tehran'), ('Sara','Qom');
+INSERT INTO Person (FullName)
+VALUES ('Reza');        -- nullable columns are simply left out
+UPDATE Person SET City='Yazd'
+WHERE PersonID = 3;     -- dangerous without WHERE!
+DELETE FROM Person WHERE Age > 40;
+SELECT PersonID, FullName
+INTO PersonBackup FROM Person WHERE City='Tehran';
+INSERT INTO B (c1,c2) SELECT c1,c2 FROM A;</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>JOINs</h2>
+        <pre dir="ltr">SELECT c.Name, o.OrderID
+FROM Customers c
+INNER JOIN Orders o ON c.CustomerID = o.CustomerID;
+-- LEFT: all of the left + matches (unmatched get NULL)
+-- RIGHT: all of the right + matches
+-- FULL OUTER: everything from both sides
+-- anti-join (the ones with no orders):
+LEFT JOIN Orders o ON ...
+WHERE o.OrderID IS NULL
+-- a right-table condition in ON ≠ in WHERE!
+-- three-table JOIN: Orders→OrderDetails→Products</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>Aggregates</h2>
+        <pre dir="ltr">SUM(x)  AVG(x)  MIN(x)  MAX(x)
+COUNT(*)            -- counts every row
+COUNT(col)          -- non-NULLs of that column
+COUNT(DISTINCT col) -- unique values
+-- AVG on int returns an int:
+AVG(Age)              → 34
+CAST(AVG(Age) AS DECIMAL(10,2)) → 34.50
+SELECT City, COUNT(*) AS Cnt
+FROM Person WHERE Age IS NOT NULL
+GROUP BY City
+HAVING COUNT(*) >= 2;</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>Functions and NULL</h2>
+        <pre dir="ltr">ISNULL(City, 'Unknown')
+COALESCE(a, b, c)         -- the first non-NULL
+GETDATE()   SYSDATETIME()
+DATEPART(YEAR, [Date])    -- month, day, weekday...
+DATEADD(DAY, 7, GETDATE())
+DATEDIFF(DAY, '2024-01-01', [Date])
+LEN(s)  UPPER(s)  LOWER(s)
+SUBSTRING(s, 1, 4)        -- starts at 1
+CAST(x AS int)  CONVERT(varchar, x, 120)</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>VIEW / PROCEDURE / IDENTITY</h2>
+        <pre dir="ltr">CREATE VIEW TehranPersons AS
+  SELECT PersonID, FullName FROM Person
+  WHERE City = 'Tehran';
+-- ORDER BY is only allowed in a VIEW with TOP!
+ALTER VIEW v AS SELECT ...;
+DROP VIEW v;
+CREATE PROCEDURE GetCerts @pid int AS
+BEGIN
+  SELECT * FROM Certificate WHERE PersonID=@pid
+END;
+EXEC GetCerts @pid = 1;   -- or EXEC GetCerts 1
+SET IDENTITY_INSERT Person ON;
+INSERT INTO Person (PersonID, ...) VALUES (100, ...);
+SET IDENTITY_INSERT Person OFF;
+INSERT INTO Person (...) VALUES (...);
+SELECT SCOPE_IDENTITY();  -- the last IDENTITY in this scope</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>Subqueries</h2>
+        <pre dir="ltr">-- IN:
+SELECT * FROM Person p
+WHERE p.PersonID IN
+  (SELECT PersonID FROM Certificate
+   WHERE [Date] > GETDATE());
+-- scalar:
+SELECT FullName FROM Person
+WHERE Age > (SELECT AVG(Age) FROM Person);
+-- correlated:
+WHERE EXISTS (SELECT 1 FROM Orders o
+              WHERE o.CustomerID = c.CustomerID)
+-- NOT IN + NULL in the subquery = empty result!
+-- the safe equivalent: NOT EXISTS</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>Common Data Types</h2>
+        <pre dir="ltr">int  bigint  smallint
+decimal(5,2)  numeric(10,2)  money
+float  real
+varchar(50)  nvarchar(50)  nvarchar(MAX)
+char(10)  text
+date  datetime  smalldatetime  time
+bit  uniqueidentifier</pre>
+      </section>
+
+      <section class="cs-card wide">
+        <h2>Handout traps — accent correction table (MySQL/Access → SQL Server)</h2>
+        <table class="fix-table">
+          <tr><th>Don't write</th><th>Write (SQL Server)</th></tr>
+          <tr><td dir="ltr">LIMIT 5</td><td dir="ltr">TOP 5</td></tr>
+          <tr><td dir="ltr">NOW()</td><td dir="ltr">GETDATE()</td></tr>
+          <tr><td dir="ltr">UCASE / LCASE</td><td dir="ltr">UPPER / LOWER</td></tr>
+          <tr><td dir="ltr">MID(s,1,4)</td><td dir="ltr">SUBSTRING(s,1,4)</td></tr>
+          <tr><td dir="ltr">IFNULL / NVL</td><td dir="ltr">ISNULL</td></tr>
+          <tr><td dir="ltr">AUTO_INCREMENT</td><td dir="ltr">IDENTITY(1,1)</td></tr>
+          <tr><td dir="ltr">CREATE OR REPLACE VIEW</td><td dir="ltr">CREATE VIEW / ALTER VIEW</td></tr>
+          <tr><td dir="ltr">FIRST() / LAST()</td><td dir="ltr">TOP 1 + ORDER BY</td></tr>
+          <tr><td dir="ltr">FORMAT(x,'YYYY-MM-DD')</td><td dir="ltr">CONVERT(varchar, x, 120) or FORMAT(x,'yyyy-MM-dd')</td></tr>
+        </table>
+      </section>
+
+      <section class="cs-card wide">
+        <h2>14 Exam Traps</h2>
+        <ol class="trap-list">
+          <li>Order of execution: <b dir="ltr">FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP</b></li>
+          <li>A column alias is <b>not allowed in WHERE</b>; it is allowed in ORDER BY.</li>
+          <li>WHERE works on rows; HAVING works on groups.</li>
+          <li>DELETE removes rows with WHERE; TRUNCATE empties fast + resets IDENTITY; DROP removes the entire structure.</li>
+          <li>COUNT(*) all rows; COUNT(col) non-NULLs; COUNT(DISTINCT col) uniques.</li>
+          <li>AVG on int returns an int; you need CAST for decimals.</li>
+          <li>BETWEEN includes both ends of the range.</li>
+          <li>NULL can't be compared with =; only IS NULL / IS NOT NULL.</li>
+          <li>NOT IN returns no rows at all when the subquery has a NULL → use NOT EXISTS.</li>
+          <li>UNION removes duplicates; UNION ALL keeps them; the number/types of columns must match and ORDER BY appears only once at the end.</li>
+          <li>In an OUTER JOIN, the right table's condition in ON vs WHERE changes the result (WHERE turns it into an INNER).</li>
+          <li>PK = UNIQUE + NOT NULL and only one per table; an FK can be NULL and there can be several of them.</li>
+          <li>Manual inserts into an IDENTITY column only work with SET IDENTITY_INSERT ON.</li>
+          <li>In a VIEW, you can only have ORDER BY with TOP.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

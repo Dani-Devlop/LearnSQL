@@ -1,0 +1,490 @@
+{
+  "world": "W7",
+  "title": "UNION / CASE / SUBQUERY",
+  "levels": [
+    {
+      "id": "w7-01",
+      "world": "W7",
+      "title": "UNION——合并并去掉重复",
+      "syllabusTags": [
+        "UNION",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "客户的城市（City）和收货目的地（ShipCity）是两个独立的名单；用 UNION 可以把它们合并成一列。UNION 会自动去掉重复。",
+      "task": "合并去重后的城市：用 UNION（不要 ALL）把 SELECT City FROM Customers 和 SELECT ShipCity FROM Orders 组合起来。",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- 加上 UNION\n",
+      "hints": [
+        "写法：SELECT City FROM Customers UNION SELECT ShipCity FROM Orders",
+        "两个 SELECT 的列数量和列顺序必须一致。",
+        "默认情况下，UNION 的表现和 DISTINCT 一样。"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION"
+        ],
+        "mustNotInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "UNION 就像对整个合并结果做了一次 DISTINCT；NULL 和 NULL 之间也会互相去重。输出列名来自第一个 SELECT。",
+      "trap": "第 10 号陷阱：两个 SELECT 的列数和类型顺序必须对应；ORDER BY 也是——只能出现一次，而且在整个组合的最末尾。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION",
+          "d": "它是做什么的？它把两个 SELECT 的结果“上下叠”在一起（不是左右并排！），并去掉重复。它的职责是合并形状相同的名单：客户城市 + 订单目的地 = 一份去重的城市名单。怎么用：写两个 SELECT，中间放 UNION。",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders"
+        },
+        {
+          "t": "UNION 的规则",
+          "d": "两个 SELECT 必须有“相同的列数”和“兼容的类型”；输出列名来自第一个 SELECT；ORDER BY 只能放在最末尾（下一关细讲）。"
+        }
+      ],
+      "steps": [
+        "第一个 SELECT：SELECT City FROM Customers",
+        "UNION",
+        "第二个 SELECT：SELECT ShipCity FROM Orders;",
+        "运行它；重复没了——每个城市只出现一次。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-02",
+      "world": "W7",
+      "title": "UNION ALL——让重复留下",
+      "syllabusTags": [
+        "UNION",
+        "UNION ALL"
+      ],
+      "difficulty": 2,
+      "story": "同样两张城市名单，这次不去重：UNION ALL。对比一下行数，让 UNION 和 UNION ALL 的区别真正刻进脑子里。",
+      "task": "用 UNION ALL 组合同样的两个 SELECT，让每一行都出现（重复也算）。",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- 加上 UNION ALL\n",
+      "hints": [
+        "UNION ALL 不做去重，速度也更快。",
+        "是否算重复，看的是整行的值。",
+        "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+      ],
+      "solution": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "8 个客户城市 + 11 个收货城市 = UNION ALL 里 19 行；UNION 里只剩 8 行。如果考试问“所有条目，重复也要”，答案就是 UNION ALL。",
+      "trap": "UNION（不带 ALL）更慢，因为它要清理重复；如果速度重要、重复又无所谓，UNION ALL 是更好的选择。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION ALL",
+          "d": "它是做什么的？它像 UNION 一样上下叠，但“保留重复”。它的职责是把每条记录都数出来、展示出来；因为没有去重检查，它还更快。UNION 和 UNION ALL 的区别是考试陷阱第 10 号。",
+          "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+        }
+      ],
+      "steps": [
+        "写下和上一关一样的查询，但把 UNION 换成：UNION ALL",
+        "运行它；行数比之前多，因为重复留下了。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-03",
+      "world": "W7",
+      "title": "UNION + ORDER BY 放在最后",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 3,
+      "story": "在 UNION 组合里，排序只允许出现一次，而且只能放在整个结果的最末尾——不能写进每个 SELECT 里。",
+      "task": "用 UNION 搭出同样的城市组合，并按 City 列升序给最终结果排序（ORDER BY 只放在末尾）。",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- 最后的排序\n",
+      "hints": [
+        "ORDER BY 放在最后一个 SELECT 之后，中间不要再重复。",
+        "排序作用于最终输出列（这里是 City）。",
+        "... UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "在 SQL Server 里，整个组合中只有最后一个 SELECT 可以带 ORDER BY；给中间的 SELECT 加 ORDER BY 会报语法错误（除非配合 TOP）。排序列名用的是最终输出的名字。",
+      "trap": "错误的抄近路：SELECT ... ORDER BY City UNION ...——既然规则是“只一次、在最末尾”，ORDER BY 的位置和先后就很关键。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ORDER BY 只放在最末尾",
+          "d": "它是做什么的？它给整个合并结果排序。规则：在 UNION 组合里，ORDER BY 只写“一次，在最后一个 SELECT 之后”；写在两个 SELECT 中间会报错（SQL 会以为你只想给上面那个 SELECT 排序）。排序用的是第一个 SELECT 的列名。",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "像 w7-01 那样用 UNION 搭出组合。",
+        "在第二个 SELECT 后面接着写：ORDER BY City;",
+        "运行它；输出必须按字母顺序排好。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-04",
+      "world": "W7",
+      "title": "简单 CASE",
+      "syllabusTags": [
+        "CASE"
+      ],
+      "difficulty": 2,
+      "story": "CASE 是 SQL 里的条件结构。简单形式：拿一个表达式和固定的值一一比较——就像编程里的 switch。",
+      "task": "为每个人构建一个叫 CityLabel 的列：City='Tehran' 时给 'Capital'，'Isfahan' 时给 'Historic'，其余人给 'Other'——用简单 CASE 实现。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE City\n    -- 补全 WHEN/THEN\n  END AS CityLabel\nFROM Person\n",
+      "hints": [
+        "简单写法：CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END",
+        "ELSE 是可选的；没有 ELSE 时，没匹配上的值会变成 NULL。",
+        "每个 CASE 都要用 END 收尾。"
+      ],
+      "solution": "SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE",
+          "END"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "简单 CASE = CASE 表达式 WHEN 值 THEN 结果 ... [ELSE 结果] END。在简单 CASE 里和 NULL 比较永远不会成立，因为 NULL 没法用 = 来比；遇到 NULL 要用搜索式形式。",
+      "trap": "城市为 NULL 的行会落到 ELSE 里，而不是 WHEN NULL——这是考试里很细微的一个考点！",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE——SQL 里的条件判断",
+          "d": "它是做什么的？就像编程语言里的 if/switch：对每一行按顺序检查条件，取第一个为真的值。它的职责是从数据里造出一个计算列（打标签、分类）。怎么用：CASE 开头，中间是 WHEN/THEN，ELSE 兜底，END 收尾——别忘了 END！",
+          "x": "CASE City WHEN 'Tehran' THEN 'Capital' ELSE 'Other' END"
+        },
+        {
+          "t": "CASE 的简单形式",
+          "d": "CASE 列名 WHEN 值 THEN 结果——对一列做“相等”比较；你关心的每个值各写一个 WHEN；ELSE 处理谁都没匹配上的情况；如果省略 ELSE 又没人匹配上，结果就是 NULL。",
+          "x": "CASE City WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel"
+        }
+      ],
+      "steps": [
+        "写下：SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+        "运行它；新列会显示每个城市的标签。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-05",
+      "world": "W7",
+      "title": "搜索式 CASE",
+      "syllabusTags": [
+        "CASE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "搜索式形式指的是 CASE WHEN 条件 THEN ...——可以用带范围比较的任意条件。我们要把年龄变成年龄组。",
+      "task": "构建一个叫 AgeGroup 的列：Age>=35 时值为 'Senior'，Age>=28 时值为 'Mid'，否则为 'Junior'；同时带上 FullName。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE\n    WHEN -- 按顺序写条件\n  END AS AgeGroup\nFROM Person\n",
+      "hints": [
+        "写法：CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END",
+        "条件从上到下依次判断，第一个为真的胜出；所以顺序很重要。",
+        "把顺序写反了，所有 28 岁以上的人都会掉进 'Mid'！"
+      ],
+      "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE WHEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "在搜索式 CASE 里，WHEN 后面是完整的条件（甚至可以用 AND/OR 连接好几个）。当 Age 是 NULL 时，没有任何 WHEN 会为真，于是执行 ELSE。",
+      "trap": "WHEN 的顺序：范围更窄的条件要放在上面，否则永远轮不到它们。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "搜索式 CASE",
+          "d": "CASE 的第二种形式，用在你要的是“条件”而不是简单相等时：CASE WHEN 条件 THEN 结果——适合范围（年龄）、比较和多重条件。CASE 后面不跟列名；完整条件写在 WHEN 里。",
+          "x": "CASE WHEN Age >= 35 THEN 'Senior' ELSE 'Junior' END"
+        },
+        {
+          "t": "WHEN 的顺序很重要！",
+          "d": "SQL 会选第一个为真的 WHEN，后面的看都不看。所以要从“具体/大”写到“宽泛/小”：先 Age >= 35，再 Age >= 28——写反了的话，40 岁的人也会掉进 Mid 组，答案就错了。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup",
+        "FROM Person;——别把 WHEN 的顺序写反了！",
+        "运行它；对照年龄检查一下，确认分组没错。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-06",
+      "world": "W7",
+      "title": "聚合函数里的 CASE",
+      "syllabusTags": [
+        "CASE",
+        "SUM",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "著名模式：SUM(CASE WHEN 条件 THEN 1 ELSE 0 END)，不用 GROUP BY 也能按条件计数——“条件计数”。",
+      "task": "从 Certificate 表中，在一行里返回两列：分数达到 18 及以上的证书数量，命名为 Passed；低于 18 的，命名为 Failed——用 SUM(CASE ...) 或 COUNT(CASE ...) 实现。",
+      "db": "certdb",
+      "starterSQL": "SELECT -- 用 CASE 做两个条件计数\nFROM Certificate\n",
+      "hints": [
+        "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END)——NULL 的分数会落到 ELSE，变成零！",
+        "如果你不想让 NULL 被算进去，就把条件收紧一点：WHEN Score >= 18 THEN 1 ELSE 0",
+        "用 COUNT(CASE WHEN Score >= 18 THEN 1 END) 也行；NULL 不会被计数。"
+      ],
+      "solution": "SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "两张证书分数在 18 及以上（18.5 和 19），两张低于 18（16.2 和 17.75）；没有分数的那张两边都没进，因为对 NULL 来说 Score>=18 是未知，于是落到 ELSE 变成零。同样的模式放进 GROUP BY 里还能做透视表。",
+      "trap": "CASE 也可以放进 ORDER BY：ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "聚合函数里的 CASE",
+          "d": "著名的“条件计数”模式：SUM(CASE WHEN 条件 THEN 1 ELSE 0 END)——它给每行造出一个 1 或 0，加起来就等于满足条件的行数。它的职责是在“一个查询里”同时拿下好几种统计；出题人特别爱考这个模式。",
+          "x": "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed"
+        },
+        {
+          "t": "COUNT 形式",
+          "d": "用 COUNT 也能干同样的活：COUNT(CASE WHEN Score >= 18 THEN 1 END)——因为 COUNT 只数非 NULL 的值，条件不匹配时它保持 NULL，就不会被数进去。两种写法都对。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed",
+        "FROM Certificate;——不需要 GROUP BY。",
+        "运行它；看看两个数字，并把它们的和与 COUNT(*) 对比。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-07",
+      "world": "W7",
+      "title": "用 IN 的子查询——未来的证书",
+      "syllabusTags": [
+        "SUBQUERY",
+        "IN",
+        "GETDATE"
+      ],
+      "difficulty": 3,
+      "story": "我们想要出现在“登记在未来日期的证书”持有人名单里的人。先跑子查询，再过滤外层——动画面板演示的正是这两步。",
+      "task": "写出这个查询：SELECT * FROM person p WHERE p.personid IN (SELECT personid FROM Certificate c WHERE c.[Date] > GETDATE())——同样的形状，只是换成 Person 和 Certificate 表以及正确的 [Date] 列。",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person p\nWHERE p.PersonID\n-- 补全 IN (SELECT ... )\n",
+      "hints": [
+        "子查询的写法：(SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE())",
+        "IN 拿到的是子查询输出的一个列表；子查询只能返回一列。",
+        "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());"
+      ],
+      "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN",
+          "GETDATE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "altSolutions": [
+        {
+          "title": "等价的 EXISTS 写法",
+          "sql": "SELECT * FROM Person p WHERE EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID AND c.[Date] > GETDATE());",
+          "explain": "EXISTS 对外层的每一行检查“至少有一个匹配吗？”；在大表上通常比 IN 快。"
+        },
+        {
+          "title": "等价的 JOIN 写法",
+          "sql": "SELECT DISTINCT p.* FROM Person p INNER JOIN Certificate c ON c.PersonID = p.PersonID WHERE c.[Date] > GETDATE();",
+          "explain": "JOIN 加 DISTINCT 得到同样的人；小心：Ali 有两张未来证书，不加 DISTINCT 他会出现两次。"
+        }
+      ],
+      "explain": "子查询先运行，构建出拥有“未来证书”的 PersonID 名单（Ali 和 Sara），然后在这个名单里的 Person 行被返回。这三条路（IN/EXISTS/JOIN+DISTINCT）在考试里是等价的。",
+      "trap": "IN 里的子查询必须恰好返回一列；两列会报错。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "子查询（SUBQUERY）",
+          "d": "它是做什么的？一个带括号的完整 SELECT，嵌在另一个 SELECT 里面。它的职责是把问题拆成两步：“先造出 X 的名单，再取出在这个名单里的行”。怎么用：SQL 先运行括号里的子查询，把名单造好，然后 IN 拿着这份名单干活。",
+          "x": "WHERE PersonID IN (SELECT PersonID FROM Certificate WHERE ...)"
+        },
+        {
+          "t": "三条等价的路",
+          "d": "同一个问题可以用 IN 写，可以用 EXISTS 写，也可以用 JOIN 写——三者答案相同，考试里都算对。提交之后，打开“三种解法”标签页，看看它们有什么不同。"
+        }
+      ],
+      "steps": [
+        "写下主查询：SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+        "运行它；拥有未来证书的人会回来。",
+        "在“三种解法”标签页里，也运行一下 EXISTS 和 JOIN 的形式，对比看看。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-08",
+      "world": "W7",
+      "title": "标量子查询",
+      "syllabusTags": [
+        "SUBQUERY",
+        "AVG"
+      ],
+      "difficulty": 3,
+      "story": "标量子查询只返回“一个值”，你可以像对待一个普通数字那样和它比较。我们想要年龄高于总体平均的人。",
+      "task": "返回 Age 大于所有人平均年龄的人——在 WHERE 里用子查询求平均。",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE Age > -- 标量子查询\n",
+      "hints": [
+        "写法：WHERE Age > (SELECT AVG(Age) FROM Person)",
+        "标量子查询必须恰好返回一列一行。",
+        "提醒一下第 6 号陷阱：对 int 做 AVG 返回的是 int——34。"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SELECT AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "标量子查询先运行（平均值 = 34），然后外层查询拿它来比较。如果子查询返回了不止一行，你会看到“子查询返回了超过 1 个值”（subquery returned more than 1 value）的报错。",
+      "trap": "标量子查询也可以放进 SELECT：SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "标量子查询",
+          "d": "Scalar 的意思是“单值”：一个恰好返回一个数字的子查询，可以放在普通值的位置上。它的职责是在你不知道那个数字的情况下，和“总体平均/最大/最小”作比较——SQL 自己去把数字取回来。",
+          "x": "WHERE Age > (SELECT AVG(Age) FROM Person)"
+        },
+        {
+          "t": "为什么要加括号？",
+          "d": "括号的意思是“先算我”。SQL 只算一次平均，然后每一行都和同一个数字比较。如果子查询返回了不止一个值，这里就会报错。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT * FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+        "运行它；应该只回来高于平均的人。",
+        "想理解得更透：单独运行 SELECT AVG(Age) FROM Person，看看那个数字。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w7-09",
+      "world": "W7",
+      "title": "EXISTS / NOT EXISTS 与相关子查询",
+      "syllabusTags": [
+        "SUBQUERY",
+        "EXISTS",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "相关子查询会“贴着”外层表的每一行，为它单独求值；EXISTS 只问“有没有行？”，一找到第一个匹配就立刻停下。",
+      "task": "返回至少有一笔订单的客户的 company name——在 Orders 上用 WHERE EXISTS，并用 c.CustomerID 建立关联。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nWHERE -- 带相关子查询的 EXISTS\n",
+      "hints": [
+        "写法：WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)",
+        "SELECT 1 是常见的习惯写法；EXISTS 根本不在乎列是什么。",
+        "等价写法：INNER JOIN 加 DISTINCT，或者 IN——但 NOT IN 在这里会栽在 NULL 上，因为订单的 CustomerID 可能是 NULL！最稳妥的是 NOT EXISTS。"
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "EXISTS"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "相关 EXISTS 对每个客户运行一次，输出只有“存在/不存在”；没有匹配时，外层那行就被丢掉。想要安全的 anti-join 就用 NOT EXISTS——它没有 NOT IN 的 NULL 问题。",
+      "trap": "第 9 号陷阱：WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) 在列表里含 NULL 时会一行都不返回；NOT EXISTS 不会掉进这个坑。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "EXISTS",
+          "d": "它是做什么的？它只问一个是/否问题：“能找到至少一行吗？”——找到就是真，找不到就是假；而且一找到第一行就立刻收手（所以快）。它的职责是不读完所有行就能检查存在性。",
+          "x": "WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)"
+        },
+        {
+          "t": "相关子查询",
+          "d": "这里子查询引用了外层表的一列（c.CustomerID）——也就是说它“对每个客户”运行一次，问：“这位客户有订单吗？”。SELECT 1 的意思是值本身无所谓，存在才重要。"
+        },
+        {
+          "t": "EXISTS 还是 IN？",
+          "d": "EXISTS 有个大优点：它不怕 NULL（想想 NOT IN 的陷阱！），而且在大表上通常更快。NOT EXISTS 的意思是“从来没找到过”。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT c.CompanyName FROM Customers c",
+        "存在条件：WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+        "运行它；应该只回来有订单的客户。",
+        "提交你的答案。"
+      ]
+    }
+  ]
+}

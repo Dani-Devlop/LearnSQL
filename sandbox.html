@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LearnSQL — interactive, beginner-friendly SQL and SQL Server (T-SQL) course. 66 levels, 12 drills, exam simulator. Works offline, in your browser.">
+  <title data-i18n-page="app.title">LearnSQL — Interactive SQL & SQL Server Course</title>
+  <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
+  <link rel="stylesheet" href="vendor/codemirror/addon/hint/show-hint.css">
+  <link rel="stylesheet" href="styles/main.css?v=3">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-logo">▦</span>
+      <span class="brand-name" data-i18n="sb.brand">Free Sandbox</span>
+    </div>
+    <nav class="header-nav">
+      <a href="index.html" data-i18n="nav.learning">Learn</a>
+      <a href="sandbox.html" class="active" data-i18n="nav.sandbox">Sandbox</a>
+      <a href="exam.html" data-i18n="nav.exam">Exam</a>
+      <a id="cheat-link" href="cheatsheet.fa.html" data-i18n="nav.cheatsheet">Cheatsheet</a>
+    </nav>
+    <div class="header-tools"><button id="theme-btn" class="btn-mini" data-i18n-title="tip.theme" title="Dark/Light">🌗</button></div>
+  </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <main id="app" class="sandbox-layout">
+    <section class="panel panel-center">
+      <div class="sandbox-note" data-i18n="sb.note">
+        No grading here — test any statement from the syllabus freely. Move between databases with <b dir="ltr">USE</b>.
+        <span class="kbd">Ctrl+Enter</span> runs it.
+      </div>
+      <div class="sandbox-toolbar">
+        <label><span data-i18n="sb.startDb">Start database:</span>
+          <select id="db-select" class="input input-sm">
+            <option value="certdb" data-i18n="sb.dbCertdb">certdb — people & certifications</option>
+            <option value="shopdb" data-i18n="sb.dbShopdb">shopdb — small shop (Northwind)</option>
+            <option value="workshopdb" data-i18n="sb.dbWorkshopdb">workshopdb — empty for DDL practice</option>
+          </select>
+        </label>
+        <button id="btn-run" class="btn btn-primary"><span data-i18n="btn.run">▶ Run</span> <span class="kbd">Ctrl+Enter</span></button>
+        <button id="btn-reset" class="btn" data-i18n="btn.resetData">↺ Reset data</button>
+        <button id="btn-copy" class="btn" data-i18n="btn.copy">📋 Copy code (for SSMS)</button>
+        <button id="btn-download" class="btn" data-i18n="btn.download">⬇ Download .sql file</button>
+      </div>
+      <div class="editor-holder tall" id="editor"></div>
+      <div class="tabs" id="sb-tabs">
+        <button data-tab="result" class="active" data-i18n="tab.result">Result</button>
+        <button data-tab="messages" data-i18n="tab.messages">Messages</button>
+        <button data-tab="translation" data-i18n="tab.translation">Behind the scenes</button>
+      </div>
+      <div class="tab-panes tall">
+        <div id="tab-result" class="tab-pane active"></div>
+        <div id="tab-messages" class="tab-pane"></div>
+        <div id="tab-translation" class="tab-pane"></div>
+      </div>
+    </section>
+
+    <aside class="panel panel-viz" id="viz-panel"></aside>
+  </main>
+
+  <script src="vendor/sqljs/sql-wasm.js"></script>
+  <script src="vendor/codemirror/lib/codemirror.js"></script>
+  <script src="vendor/codemirror/mode/sql/sql.js"></script>
+  <script src="vendor/codemirror/addon/hint/show-hint.js"></script>
+  <script src="vendor/codemirror/addon/hint/sql-hint.js"></script>
+  <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="vendor/codemirror/addon/selection/active-line.js"></script>
+  <script src="vendor/codemirror/addon/display/placeholder.js"></script>
+  <script type="module" src="src/ui/sandbox.js"></script>
+</body>
+</html>

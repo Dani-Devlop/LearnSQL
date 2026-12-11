@@ -1,0 +1,657 @@
+{
+  "world": "W9",
+  "title": "12 упражнений на экзаменационные ловушки",
+  "levels": [
+    {
+      "id": "w9-01",
+      "world": "W9",
+      "title": "Ловушка 1: порядок выполнения секций",
+      "syllabusTags": [
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "TOP",
+        "WHERE"
+      ],
+      "difficulty": 3,
+      "story": "Порядок выполнения: FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. На визуальной панели прямо здесь анимируй порядок и собери полный комбинированный запрос.",
+      "task": "Из Person собери людей от 25 лет и старше (WHERE) в группы по городам (GROUP BY), оставь только группы минимум с 1 человеком (HAVING), верни количество с именем Cnt, отсортируй по Cnt по убыванию и возьми только первые 2 строки через TOP.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- TOP + столбцы\nFROM Person\n-- WHERE, GROUP BY, HAVING, ORDER BY\n",
+      "hints": [
+        "Текст запроса идёт в таком порядке: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY (TOP внутри SELECT).",
+        "HAVING COUNT(*) >= 1 для непустых групп.",
+        "SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person WHERE Age >= 25 GROUP BY City HAVING COUNT(*) >= 1 ORDER BY Cnt DESC"
+      ],
+      "solution": "SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person WHERE Age >= 25 GROUP BY City HAVING COUNT(*) >= 1 ORDER BY Cnt DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING",
+          "ORDER BY",
+          "TOP"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "Почему TOP последний? Потому что он режет после сортировки. Почему псевдоним работает в ORDER BY, но не в WHERE? Потому что ORDER BY выполняется после SELECT.",
+      "trap": "Напишешь Cnt в WHERE — получишь ошибку; напишешь HAVING перед GROUP BY — получишь синтаксическую ошибку.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 1 — SQL выполняется не в порядке написания",
+          "d": "Порядок написания: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY; а порядок «выполнения»: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP (отрезание — самое последнее!). Это объясняет, почему псевдонима нет в WHERE и почему TOP не стоит первым в строке.",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP"
+        }
+      ],
+      "steps": [
+        "Напиши все секции в правильном порядке: SELECT TOP 2 City, COUNT(*) AS Cnt FROM Person",
+        "WHERE Age >= 25",
+        "GROUP BY City",
+        "HAVING COUNT(*) >= 1",
+        "ORDER BY Cnt DESC; — здесь псевдоним свободно работает, потому что ORDER BY выполняется после SELECT.",
+        "Запусти — должны прийти только первые 2 строки списка — и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-02",
+      "world": "W9",
+      "title": "Ловушка 2: псевдонимы нельзя в WHERE",
+      "syllabusTags": [
+        "AS",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Этот запрос даёт ошибку: SELECT FullName AS Name FROM Person WHERE Name LIKE 'A%' — потому что WHERE выполняется до SELECT, и псевдоним ещё не построен.",
+      "task": "Получи тот же результат (людей, чьё имя начинается с A) и сохрани имя выходного столбца Name — просто исправь WHERE.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName AS Name\nFROM Person\nWHERE Name LIKE 'A%'\n-- Ошибка! Почему? Исправь\n",
+      "hints": [
+        "В WHERE нужно ссылаться на настоящий столбец: FullName",
+        "Псевдоним существует только после выполнения SELECT.",
+        "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%'"
+      ],
+      "solution": "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "AS Name"
+        ],
+        "mustNotInclude": [
+          "WHERE Name"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Правило: псевдоним столбца нельзя в WHERE, в GROUP BY и в HAVING; можно в ORDER BY, потому что тот выполняется после SELECT.",
+      "trap": "Та же ошибка появляется в экзамене на чтение вывода как вариант «выполнение падает».",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 2 — псевдоним ещё не родился",
+          "d": "WHERE выполняется до SELECT; поэтому, когда WHERE читает, псевдонимы, построенные в SELECT, ещё «не родились» → получаешь ошибку. Два правильных пути: 1) пиши условие на настоящий столбец (FullName), 2) для агрегатов используй HAVING.",
+          "x": "WHERE FullName LIKE 'A%';"
+        }
+      ],
+      "steps": [
+        "Оставь SELECT с его псевдонимом: SELECT FullName AS Name FROM Person",
+        "Напиши условие на настоящий столбец: WHERE FullName LIKE 'A%';",
+        "Запусти; имя выходного столбца должно остаться Name.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-03",
+      "world": "W9",
+      "title": "Ловушка 3: WHERE — для строк, HAVING — для групп",
+      "syllabusTags": [
+        "WHERE",
+        "HAVING",
+        "GROUP BY"
+      ],
+      "difficulty": 3,
+      "story": "Мы хотим страны с более чем одним клиентом; но в подсчёт должны попадать только клиенты, у которых City не пустой. Двум фильтрам нужны два разных места.",
+      "task": "Из Customers, с фильтром строк City IS NOT NULL (WHERE), группировкой по Country и фильтром групп COUNT(*) >= 2 (HAVING), верни количество клиентов каждой страны (столбец Cnt).",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, COUNT(*) AS Cnt\nFROM Customers\nGROUP BY Country\n-- поставь WHERE и HAVING на их правильные места\n",
+      "hints": [
+        "WHERE идёт до GROUP BY и работает со строками.",
+        "HAVING идёт после GROUP BY и работает с группами.",
+        "SELECT Country, COUNT(*) AS Cnt FROM Customers WHERE City IS NOT NULL GROUP BY Country HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT Country, COUNT(*) AS Cnt FROM Customers WHERE City IS NOT NULL GROUP BY Country HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Напишешь City IS NOT NULL в HAVING — получишь ошибку (это не столбец группировки и не агрегат). Напишешь COUNT(*) >= 2 в WHERE — получишь ошибку про агрегаты.",
+      "trap": "Правило, которое стоит выучить: условие, имеющее смысл «до суммирования» → WHERE; условие, имеющее смысл «после суммирования» → HAVING.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 3 — WHERE понимает строки, HAVING понимает группы",
+          "d": "WHERE выполняется для «каждой строки» и не понимает агрегаты; HAVING выполняется после группировки и понимает только условия на агрегаты. Если напишешь условие на строки в HAVING, ответ всё равно будет верным, но медленно; если напишешь условие на агрегаты в WHERE — получишь ошибку. Знай правильный дом для каждого условия.",
+          "x": "WHERE City IS NOT NULL ... HAVING COUNT(*) >= 2"
+        }
+      ],
+      "steps": [
+        "Условие на строки в WHERE: WHERE City IS NOT NULL",
+        "Группировка: GROUP BY Country",
+        "Условие на группы в HAVING: HAVING COUNT(*) >= 2",
+        "SELECT: SELECT Country, COUNT(*) AS Cnt FROM Customers",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-04",
+      "world": "W9",
+      "title": "Ловушка 4: DELETE vs TRUNCATE vs DROP",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DELETE",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "Таблица WLog с IDENTITY(1,1) уже заполнена. У нас три инструмента удаления, и у каждого разные последствия для данных, структуры и автосчётчика.",
+      "task": "Очисти строки WLog через TRUNCATE, затем вставь одну строку (просто Msg='after') и сделай SELECT по таблице; новый ID должен быть 1.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('a1'), ('a2');",
+      "starterSQL": "-- Очисти через TRUNCATE; затем INSERT и SELECT\n",
+      "hints": [
+        "TRUNCATE TABLE WLog — он сбрасывает счётчик IDENTITY.",
+        "DELETE FROM WLog стирает данные, но счётчик продолжает идти.",
+        "DROP TABLE WLog удаляет таблицу навсегда — здесь это не нужно!"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "DELETE: строка за строкой, есть WHERE, счётчик продолжается. TRUNCATE: все строки, без WHERE, счётчик сбрасывается, и он быстрее. DROP: вся таблица и её структура исчезают.",
+      "trap": "TRUNCATE по таблице, на которую ссылается FK, даёт ошибку; DELETE по родителю тоже даёт ошибку, когда есть дочерние строки.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 4 — три способа удаления, три поведения",
+          "d": "DELETE идёт строка за строкой с WHERE, и счётчик IDENTITY продолжает идти; TRUNCATE быстро опустошает все строки и возвращает счётчик к 1; DROP удаляет всю таблицу со структурой. Вопрос «опустоши, но сохрани таблицу и начни ID с начала» = TRUNCATE.",
+          "x": "DELETE → WHERE + ID continues | TRUNCATE → everything + ID reset | DROP → the table itself"
+        }
+      ],
+      "steps": [
+        "Очисти: TRUNCATE TABLE WLog;",
+        "Вставь: INSERT INTO WLog (Msg) VALUES ('after');",
+        "Проверь через SELECT * FROM WLog, что ID = 1.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-05",
+      "world": "W9",
+      "title": "Ловушка 5: три вида COUNT в деле",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "Таблица Orders в shopdb: 11 заказов, у одного нет ShipCity (гостевой заказ), и несколько сотрудников записали заказы.",
+      "task": "Из Orders — одна строка с тремя столбцами: общее число заказов с именем AllOrders, число строк, у которых есть город доставки, с именем NamedCities и число разных сотрудников, записавших заказы, с именем DistinctEmployees.",
+      "db": "shopdb",
+      "starterSQL": "SELECT -- три вида COUNT\nFROM Orders\n",
+      "hints": [
+        "COUNT(*) — все строки; COUNT(ShipCity) — только не-NULL.",
+        "COUNT(DISTINCT EmployeeID) — различные не-NULL значения.",
+        "SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees FROM Orders"
+      ],
+      "solution": "SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "11, 10, 6 — если в ответе ты увидел 9 или 7, ты перепутал COUNT с COUNT(*) или потерял DISTINCT.",
+      "trap": "В экзаменационных вопросах на чтение вывода обязательно исключай NULL-строку из COUNT(col).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 5 — какой COUNT?",
+          "d": "COUNT(*) — все строки; COUNT(столбец) — только строки, где этот столбец не NULL; COUNT(DISTINCT столбец) — уникальные значения. Три числа, три смысла — читай вопрос точно: где «всё», где «есть значение», где «различные»?",
+          "x": "COUNT(*) / COUNT(ShipCity) / COUNT(DISTINCT EmployeeID)"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT COUNT(*) AS AllOrders, COUNT(ShipCity) AS NamedCities, COUNT(DISTINCT EmployeeID) AS DistinctEmployees",
+        "FROM Orders; — одна строка с тремя столбцами.",
+        "Запусти и объясни разницу между тремя числами.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-06",
+      "world": "W9",
+      "title": "Ловушка 6: AVG(int) + CAST",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 2,
+      "story": "Среднее количество заказанных позиций в OrderDetails — десятичное число; но сырой AVG по int превращает его в int.",
+      "task": "Из OrderDetails верни два столбца: сырое среднее Quantity с именем RawAvg и точное среднее с CAST к DECIMAL(10,2) с именем ExactAvg.",
+      "db": "shopdb",
+      "starterSQL": "SELECT -- AVG: сырой и с CAST\nFROM OrderDetails\n",
+      "hints": [
+        "RawAvg = AVG(Quantity); вывод выходит как int!",
+        "ExactAvg = CAST(AVG(Quantity) AS DECIMAL(10,2))",
+        "Настоящее среднее — 10.22; в сыром виде становится 10."
+      ],
+      "solution": "SELECT AVG(Quantity) AS RawAvg, CAST(AVG(Quantity) AS DECIMAL(10,2)) AS ExactAvg FROM OrderDetails;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST",
+          "AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int)=SUM/COUNT, то есть целочисленное деление; для дробей нужно CAST к десятичному типу до или после AVG. На десятичных столбцах этой ловушки нет.",
+      "trap": "Усечение идёт к нулю: 10.22→10 и 34.5→34.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 6 — целочисленное среднее",
+          "d": "AVG по столбцу int даёт результат int и отрубает дробную часть. Лечение: до AVG сделай CAST числа к DECIMAL, чтобы деление стало десятичным. CAST(expr AS DECIMAL(10,2)) значит «преобразуй в число максимум с 10 цифрами, из которых 2 после точки».",
+          "x": "AVG(CAST(Quantity AS DECIMAL(10,2))) AS ExactAvg"
+        }
+      ],
+      "steps": [
+        "Сырое среднее: SELECT AVG(Quantity) AS RawAvg,",
+        "Точное среднее: AVG(CAST(Quantity AS DECIMAL(10,2))) AS ExactAvg",
+        "FROM OrderDetails;",
+        "Запусти; сравни два числа — у одного нет дробной части!",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-07",
+      "world": "W9",
+      "title": "Ловушка 7: BETWEEN включает оба конца",
+      "syllabusTags": [
+        "BETWEEN"
+      ],
+      "difficulty": 2,
+      "story": "Стоит границам появиться в результате — и ловушка раскрыта: три человека сидят ровно на границах 30 и 37.",
+      "task": "Верни людей, чей возраст попадает в закрытый диапазон [30, 37] (BETWEEN), отсортированные по Age по возрастанию, чтобы границы были видны.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- диапазон, включающий границы\nORDER BY Age\n",
+      "hints": [
+        "BETWEEN 30 AND 37 значит Age >= 30 AND Age <= 37.",
+        "Строки 30 и 37 должны быть в выводе.",
+        "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "В вопросах на чтение вывода, если у варианта нет граничных строк — этот вариант неверный. Для открытого диапазона (без границ) используй > и <.",
+      "trap": "С датами то же самое: BETWEEN '2024-01-01' AND '2024-12-31' пропустит последнюю строку 31 декабря, если у неё есть время!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 7 — BETWEEN хватает оба конца",
+          "d": "BETWEEN 30 AND 37 значит, что 30 и 37 тоже внутри (закрытый диапазон). Если в вопросе «между 30 и 37», обычно имеется в виду ровно это; если же «больше 30» (без равно), BETWEEN захватит и границу и станет неверным. Перед тем как писать BETWEEN, проверь формулировку: «от/до/включительно» → BETWEEN, просто «больше чем» → >.",
+          "x": "WHERE Age BETWEEN 30 AND 37 ORDER BY Age ASC"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37",
+        "Сортируй, чтобы увидеть границы: ORDER BY Age ASC;",
+        "Запусти; самая маленькая и самая большая строки должны быть ровно 30 и 37.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-08",
+      "world": "W9",
+      "title": "Ловушка 8: NULL не сравнивается с =",
+      "syllabusTags": [
+        "IS NULL"
+      ],
+      "difficulty": 2,
+      "story": "Запрос WHERE City = NULL не возвращает строк — не потому, что данных нет, а потому что сравнение с = против NULL даёт UNKNOWN.",
+      "task": "Верни людей без города; в ответе нельзя писать City = NULL.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE City = NULL\n-- это ничего не возвращает; исправь\n",
+      "hints": [
+        "Правильный синтаксис: IS NULL",
+        "Для противоположного: IS NOT NULL",
+        "SELECT FullName FROM Person WHERE City IS NULL"
+      ],
+      "solution": "SELECT FullName FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Сравнения с NULL всегда дают UNKNOWN, а WHERE пропускает только TRUE. Для подстановки в выводе тоже используется ISNULL — не сравнение.",
+      "trap": "В JOIN NULL-строки тоже никогда не совпадают с =; поэтому анти-джойн LEFT JOIN + IS NULL безопаснее NOT IN.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 8 — NULL не найти через =",
+          "d": "WHERE City = NULL всегда даёт пустой вывод, потому что сравнение с NULL отвечает Unknown, а WHERE пропускает только True. Правильные инструменты: IS NULL и IS NOT NULL. В ответе на экзамене IS NULL приносит полный балл; = NULL — ноль!",
+          "x": "WHERE City IS NULL"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person WHERE City IS NULL;",
+        "Запусти; должны прийти те, кто без города.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-09",
+      "world": "W9",
+      "title": "Ловушка 9: NOT IN с NULL в подзапросе",
+      "syllabusTags": [
+        "NOT IN",
+        "SUBQUERY",
+        "NOT EXISTS"
+      ],
+      "difficulty": 3,
+      "story": "Берём людей без сертификатов через NOT IN — здесь столбец PersonID в Certificate не содержит NULL, так что работает; но если хоть один NULL попадёт в список, весь результат станет пустым. Безопасный путь: NOT EXISTS.",
+      "task": "Верни людей вообще без сертификата через NOT IN (подзапрос: SELECT PersonID FROM Certificate).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- NOT IN с подзапросом\n",
+      "hints": [
+        "WHERE PersonID NOT IN (SELECT PersonID FROM Certificate)",
+        "На вкладке «Решения» посмотри безопасный эквивалент с NOT EXISTS.",
+        "Если подзапрос вернёт хоть один NULL, NOT IN не даст ни одной строки."
+      ],
+      "solution": "SELECT FullName FROM Person WHERE PersonID NOT IN (SELECT PersonID FROM Certificate);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "NOT IN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "Почему NOT IN возвращает пусто? Потому что x NOT IN (1, 2, NULL) значит x<>1 AND x<>2 AND x<>NULL, а последнее сравнение выходит UNKNOWN. У NOT EXISTS такой проблемы нет.",
+      "trap": "Если столбец подзапроса может быть NULL, всегда пиши NOT EXISTS; на экзамене это вариант «лучший ответ».",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 9 — NOT IN и загадочный NULL",
+          "d": "Если в списке NOT IN есть хоть один NULL, вернётся «вообще ни одной строки»! Потому что x NOT IN (список с NULL) отвечает Unknown для каждого значения. Осторожно: здесь подзапрос — это PersonID, в котором нет NULL, поэтому он и работает; но SQL Server опустошает весь результат, как только в списке появляется NULL. Безопасные пути: NOT EXISTS или LEFT JOIN + IS NULL.",
+          "x": "WHERE PersonID NOT IN (SELECT PersonID FROM Certificate)"
+        },
+        {
+          "t": "Три способа написать «у кого нет»",
+          "d": "1) NOT IN, когда уверен, что в списке нет NULL; 2) NOT EXISTS — всегда безопасно; 3) LEFT JOIN + IS NULL — безопасно и широко используется. На экзамене, если текст вопроса требует NOT IN, сначала убедись, что столбец подзапроса не может быть NULL.",
+          "x": "NOT EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID)"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT * FROM Person p WHERE p.PersonID NOT IN (SELECT PersonID FROM Certificate);",
+        "Запусти; должны прийти люди без сертификатов.",
+        "Также попробуй то же самое с NOT EXISTS в песочнице, чтобы увидеть разницу.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-10",
+      "world": "W9",
+      "title": "Ловушка 10: правила UNION",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 2,
+      "story": "Запрос ниже даёт ошибку, потому что у двух SELECT разное число столбцов: SELECT City, Country FROM Customers UNION SELECT ShipCity FROM Orders.",
+      "task": "Исправь комбинацию так, чтобы у обеих сторон было по одному столбцу (просто City / ShipCity) и результат был отсортирован через ORDER BY City.",
+      "db": "shopdb",
+      "starterSQL": "SELECT City, Country FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- Ошибка: число столбцов! Исправь\n",
+      "hints": [
+        "Оба SELECT должны иметь одинаковое число столбцов и совместимый порядок типов.",
+        "Убери второй столбец с первой стороны.",
+        "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "Три правила UNION: равное число столбцов, совместимый порядок типов, ORDER BY только один раз в конце всей комбинации. Имя выходного столбца приходит от первого SELECT.",
+      "trap": "В UNION с ORDER BY имя сортировки должно ссылаться на выходные столбцы, а не на столбцы лежащих под ними таблиц.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 10 — строгие правила UNION",
+          "d": "Три правила: 1) у обоих SELECT равное число столбцов; 2) типы соответствующих столбцов должны быть совместимы; 3) ORDER BY только один раз, в конце всей комбинации, по имени столбца первого SELECT. Если число столбцов разное, SQL даёт ошибку — а не неверный ответ.",
+          "x": "SELECT City FROM ... UNION SELECT ShipCity FROM ... ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "Построй два одноколоночных SELECT: SELECT City FROM Customers и SELECT ShipCity FROM Orders",
+        "Объедини через UNION и в конце: ORDER BY City;",
+        "Запусти и отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-11",
+      "world": "W9",
+      "title": "Ловушка 11: условие OUTER JOIN — ON или WHERE?",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "WHERE"
+      ],
+      "difficulty": 4,
+      "story": "Все клиенты + заказы с 2025 года. Если поставишь условие по заказам в WHERE, клиенты без заказа 2025 года выпадут из вывода; потому что WHERE выполняется после JOIN, уже по NULL-строкам.",
+      "task": "Верни всех клиентов через LEFT JOIN; условие по дате заказа (o.OrderDate >= '2025-01-01') положи в ON, а не в WHERE. Столбцы: CompanyName и OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- встрой условие по дате, чтобы клиенты без заказа 2025 года тоже остались\n",
+      "hints": [
+        "ON c.CustomerID = o.CustomerID AND o.OrderDate >= '2025-01-01'",
+        "С условием в WHERE NULL-строки выпадают из вывода, и LEFT JOIN по сути становится INNER.",
+        "Для фильтра строк по левой таблице WHERE — совершенно нормально."
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID AND o.OrderDate >= '2025-01-01' ORDER BY c.CompanyName, o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "ON"
+        ],
+        "mustNotInclude": [
+          "WHERE o.OrderDate"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "Правило: условие на «правую таблицу OUTER JOIN» кладут в ON, чтобы непарные остались с NULL; условие на левую таблицу кладут в WHERE. WHERE выполняется после JOIN и убивает NULL-строки.",
+      "trap": "Эта ловушка появляется и в экзамене на чтение вывода: WHERE + LEFT JOIN = INNER JOIN!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 11 — условие на правую таблицу: ON или WHERE?",
+          "d": "В LEFT JOIN, если положишь условие правой таблицы в WHERE, непарные строки (у которых правые столбцы NULL) не пройдут WHERE и выпадут → по сути получится INNER JOIN! Экзаменационное правило: условие на правую таблицу → ON; условие на левую таблицу → WHERE нормально.",
+          "x": "LEFT JOIN Orders o ON o.CustomerID = c.CustomerID AND o.OrderDate >= '2025-01-01'"
+        },
+        {
+          "t": "Почему здесь правильно ON?",
+          "d": "ON решает только «парование»: старые заказы не паруются, но сам клиент остаётся с NULL-столбцами. WHERE потом удаляет «финальные строки» — и уносит с собой клиента без нового заказа."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "LEFT JOIN Orders o ON o.CustomerID = c.CustomerID AND o.OrderDate >= '2025-01-01'",
+        "Запусти; все клиенты должны прийти — без нового заказа их OrderID NULL.",
+        "Для тренировки: попробуй то же условие и в WHERE, и посмотри, как клиенты без заказов выпадают!",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w9-12",
+      "world": "W9",
+      "title": "Ловушка 12: правила PK и FK",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "FOREIGN KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "Связь отдел-сотрудник: PK уникален и NOT NULL, и он один на таблицу; FK может быть NULL, и несколько разрешены в одной таблице.",
+      "task": "Построй две таблицы: Dept с DeptID как PK и DeptName NOT NULL; и Emp с EmpID как PK, Name NOT NULL и допускающим NULL int DeptID с FOREIGN KEY на Dept(DeptID).",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Dept\n(\n  DeptID int,\n  DeptName nvarchar(30)\n);\nCREATE TABLE Emp\n(\n  EmpID int,\n  Name nvarchar(30),\n  DeptID int\n-- дополни ограничения\n);\n",
+      "hints": [
+        "PK: DeptID int PRIMARY KEY (он сам по себе NOT NULL).",
+        "FK: DeptID int FOREIGN KEY REFERENCES Dept(DeptID) — без NOT NULL, поэтому остаётся nullable.",
+        "Составной PK: PRIMARY KEY (a, b) на уровне таблицы; но только «один» PK на таблицу."
+      ],
+      "solution": "CREATE TABLE Dept (\n  DeptID int PRIMARY KEY,\n  DeptName nvarchar(30) NOT NULL\n);\nCREATE TABLE Emp (\n  EmpID int PRIMARY KEY,\n  Name nvarchar(30) NOT NULL,\n  DeptID int FOREIGN KEY REFERENCES Dept(DeptID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Dept",
+              "columns": [
+                {
+                  "name": "DeptID",
+                  "pk": true
+                },
+                {
+                  "name": "DeptName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Emp",
+              "columns": [
+                {
+                  "name": "EmpID",
+                  "pk": true
+                },
+                {
+                  "name": "Name",
+                  "notNull": true
+                },
+                {
+                  "name": "DeptID",
+                  "references": {
+                    "table": "Dept"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY",
+          "FOREIGN KEY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "PK значит UNIQUE + NOT NULL; PK только один на таблицу (даже если он на несколько столбцов). FK может быть NULL (сотрудник без отдела), может повторяться (несколько сотрудников в одном отделе), и одна таблица может держать несколько FK.",
+      "trap": "Вставка FK-значения, которого нет в родителе, даёт ошибку; вставка NULL в FK — нормально (пока ты не сказал NOT NULL).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка 12 — правила PK и FK",
+          "d": "PK: автоматически unique + NOT NULL, только один на таблицу. FK: может принимать NULL (значит «нет отдела») и не должен ссылаться на значение, которого нет в родительской таблице. FK определяется на «дочерней» таблице и REFERENCES на «родительскую». Порядок постройки: сначала родитель, потом ребёнок.",
+          "x": "DeptID int FOREIGN KEY REFERENCES Dept(DeptID)"
+        }
+      ],
+      "steps": [
+        "Родительская таблица: CREATE TABLE Dept (DeptID int PRIMARY KEY, DeptName nvarchar(30) NOT NULL);",
+        "Дочерняя таблица: CREATE TABLE Emp (EmpID int PRIMARY KEY, Name nvarchar(30) NOT NULL, DeptID int FOREIGN KEY REFERENCES Dept(DeptID));",
+        "Запусти (обе сразу) и отправь свой ответ."
+      ]
+    }
+  ]
+}

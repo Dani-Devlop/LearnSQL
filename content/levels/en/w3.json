@@ -1,0 +1,426 @@
+{
+  "world": "W3",
+  "title": "DQL Basics — SELECT",
+  "levels": [
+    {
+      "id": "w3-01",
+      "world": "W3",
+      "title": "DISTINCT — unique values",
+      "syllabusTags": [
+        "DISTINCT",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "We want to know which cities show up in the Person table — without repeats. The cities are duplicated, and some rows have no city at all (NULL).",
+      "task": "Return only the distinct values of the City column from the Person table. Note: NULL counts as a \"distinct value\" too and appears once in the output.",
+      "db": "certdb",
+      "starterSQL": "SELECT City FROM Person\n-- remove the duplicates\n",
+      "hints": [
+        "The DISTINCT keyword goes right after SELECT.",
+        "SELECT DISTINCT City FROM Person",
+        "In the output, the NULL row that was duplicated twice appears only once."
+      ],
+      "solution": "SELECT DISTINCT City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "DISTINCT applies to the \"whole output row\"; if you take two columns, the combination of both is the uniqueness rule. NULLs count as duplicates of each other too.",
+      "trap": "DISTINCT has a cost (sorting/hashing); don't use it on big tables without a reason.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "DISTINCT",
+          "d": "What does it do? It drops duplicate rows from the output and shows each value only once. Its job is answering \"which cities do we have?\" rather than \"who is in each city?\". How does it work? It comes immediately after SELECT and applies to the \"whole output row\"; NULL counts as a \"value\" too and appears once.",
+          "x": "SELECT DISTINCT City FROM Person;"
+        }
+      ],
+      "steps": [
+        "Write: SELECT DISTINCT City FROM Person;",
+        "Run it — each city should appear only once; NULL is one row too.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w3-02",
+      "world": "W3",
+      "title": "AS — column alias",
+      "syllabusTags": [
+        "AS",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "Exam output usually wants columns with readable names. With AS you can give any column a name of your choice.",
+      "task": "Return the FullName column as Name and the Age column as AgeYears (use AS).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\n-- change the names with AS\n",
+      "hints": [
+        "Shape: column AS new_name (AS is just for readability — dropping it works too)",
+        "If the alias has a space in it, wrap it in brackets: AS [Full Name]",
+        "SELECT FullName AS Name, Age AS AgeYears FROM Person"
+      ],
+      "solution": "SELECT FullName AS Name, Age AS AgeYears FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "AS"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "AS changes the output column's name, but the column itself is still FullName. An alias created in SELECT only exists after SELECT runs; that's why you can't use it in WHERE (trap #2).",
+      "trap": "Don't use an alias you created in the same SELECT inside that SELECT's WHERE — you'll get an \"invalid column name\" error.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "AS for columns",
+          "d": "What does it do? It changes the column's \"label\" in the output. Its job is making the result readable — the real data and the real column name never change; it's only a display name. How does it work? After the column name you write AS new_name (it also comes after functions like COUNT).",
+          "x": "SELECT FullName AS Name, Age AS AgeYears FROM Person;"
+        }
+      ],
+      "steps": [
+        "Write: SELECT FullName AS Name, Age AS AgeYears FROM Person;",
+        "Run it — the column headers should be Name and AgeYears.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w3-03",
+      "world": "W3",
+      "title": "AS — table alias",
+      "syllabusTags": [
+        "AS",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "In JOIN queries, writing the full table name at every reference is exhausting. A table alias (like p) keeps the code short and readable.",
+      "task": "Use the Person table with an alias named p, and through that alias return the FullName and City columns; only for rows whose Age is 30 or more.",
+      "db": "certdb",
+      "starterSQL": "SELECT p.FullName, p.City\nFROM Person -- give the table alias here\n",
+      "hints": [
+        "Shape: FROM Person AS p, or shorter: FROM Person p",
+        "From now on, every reference starts with p.",
+        "SELECT p.FullName, p.City FROM Person AS p WHERE p.Age >= 30"
+      ],
+      "solution": "SELECT p.FullName, p.City FROM Person AS p WHERE p.Age >= 30;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "p."
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "A table alias replaces the table name for the whole query; once you've aliased it, using the full table name in references errors out. This skill is vital in three-table JOINs.",
+      "trap": "If you aliased the table, you must reference columns with the alias in WHERE too; mixing Person.FullName and p.Age in one query errors out.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "AS for tables (alias)",
+          "d": "What does it do? It gives the table a \"short nickname\" for the entire query. Its job is saving typing; in JOINs with two tables it practically becomes mandatory. How does it work? After FROM write: Person p (AS isn't needed there) and from then on refer to columns as p.FullName.",
+          "x": "SELECT p.FullName, p.City FROM Person p WHERE p.Age >= 30;"
+        }
+      ],
+      "steps": [
+        "Write: SELECT p.FullName, p.City FROM Person p",
+        "Condition: WHERE p.Age >= 30;",
+        "Run it and submit your answer."
+      ]
+    },
+    {
+      "id": "w3-04",
+      "world": "W3",
+      "title": "TOP n",
+      "syllabusTags": [
+        "TOP",
+        "ORDER BY"
+      ],
+      "difficulty": 2,
+      "story": "We want to see the three oldest people. In SQL Server, slicing off a number of rows is done with TOP; LIMIT belongs to MySQL.",
+      "task": "Return the first three rows of Person with the highest Age (descending sort on Age + TOP 3).",
+      "db": "certdb",
+      "starterSQL": "SELECT TOP 3 FullName, Age\nFROM Person\n-- add the sort so \"highest\" means something\n",
+      "hints": [
+        "TOP without ORDER BY gives the \"first\" three rows of the table, not the three biggest!",
+        "Descending sort means ORDER BY Age DESC",
+        "SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC"
+      ],
+      "solution": "SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP 3"
+        ],
+        "mustNotInclude": [
+          "LIMIT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "TOP is the last thing that runs: FROM/WHERE/GROUP BY/ORDER BY execute first, then the TOP cut happens. So TOP without ORDER BY gives an unspecified result (based on physical order).",
+      "trap": "LIMIT doesn't exist in SQL Server; writing it means a rejected answer (the MySQL-dialect trap).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TOP n",
+          "d": "What does it do? It returns only the \"first n rows\" of the output and cuts the rest. Its job is questions like \"who are the 3 oldest?\". How does it work? You write TOP n at the start of the SELECT; but watch out: \"first\" only means something after sorting, so it almost always comes with ORDER BY — SQL sorts first, then cuts.",
+          "x": "SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;"
+        },
+        {
+          "t": "DESC",
+          "d": "It means descending: from big to small. You need it for \"the highest ones\"; ASC (ascending) is the default and you can skip writing it."
+        }
+      ],
+      "steps": [
+        "Write: SELECT TOP 3 FullName, Age FROM Person",
+        "Sort: ORDER BY Age DESC; — the oldest at the top.",
+        "Run it; exactly 3 rows should come back.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w3-05",
+      "world": "W3",
+      "title": "TOP 50 PERCENT and TOP 2 WITH TIES",
+      "syllabusTags": [
+        "TOP",
+        "PERCENT",
+        "WITH TIES",
+        "ORDER BY"
+      ],
+      "difficulty": 3,
+      "story": "Two more TOP tools: a percentage of the rows (PERCENT, rounded up) and \"rows tied with the last row\" (WITH TIES). In this table two people are 37 years old — the perfect chance to see the difference!",
+      "task": "From Person, return the rows sorted by Age descending so that 3 rows come back — using any one of these three forms: TOP 3, or TOP 50 PERCENT, or TOP 2 WITH TIES. (All three give the same 3 rows!)",
+      "db": "certdb",
+      "starterSQL": "SELECT -- TOP 3 or TOP 50 PERCENT or TOP 2 WITH TIES\nFullName, Age\nFROM Person\nORDER BY Age DESC\n",
+      "hints": [
+        "TOP 50 PERCENT of 6 rows means rounded up to 3 rows.",
+        "TOP 2 WITH TIES means 2 rows + any row whose Age ties with the second row (since two people are 37, the third row comes too).",
+        "SELECT TOP 2 WITH TIES FullName, Age FROM Person ORDER BY Age DESC"
+      ],
+      "solution": "SELECT TOP 2 WITH TIES FullName, Age FROM Person ORDER BY Age DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "PERCENT rounds up: 6×0.5=3. WITH TIES only makes sense with ORDER BY and brings the rows tied at the \"boundary\"; without it, one of the two 37-year-olds is left out.",
+      "trap": "WITH TIES without ORDER BY is effectively plain TOP, and \"ties\" mean nothing; on the exam, whenever you see WITH TIES, always look for an ORDER BY too.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TOP 50 PERCENT",
+          "d": "What does it do? Instead of a fixed count, it takes a \"percentage of the rows\": 50% means half the table (rounded up if it's an odd number). Its job is proportional cutting; it only means something with ORDER BY.",
+          "x": "SELECT TOP 50 PERCENT ... ORDER BY Age DESC;"
+        },
+        {
+          "t": "TOP n WITH TIES",
+          "d": "What does it do? Besides the first n rows, it also brings every row whose sort value equals the \"last row\" (ties). Its job is fairness: if 2nd and 3rd place have the same age, both come. It's only valid with ORDER BY.",
+          "x": "SELECT TOP 2 WITH TIES ... ORDER BY Age DESC;"
+        },
+        {
+          "t": "Why are all three answers the same?",
+          "d": "This level's data has 6 people: TOP 3 = three rows; 50% of 6 = 3 rows; TOP 2 WITH TIES, since 2nd and 3rd place tie in age, = 3 rows. Three forms, one result — and that's an exam trap in itself."
+        }
+      ],
+      "steps": [
+        "Write the simplest form: SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
+        "Run it and see the 3 rows (also try the PERCENT and WITH TIES forms in the sandbox).",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w3-06",
+      "world": "W3",
+      "title": "ORDER BY: multi-column and NULL behavior",
+      "syllabusTags": [
+        "ORDER BY",
+        "ASC",
+        "DESC"
+      ],
+      "difficulty": 2,
+      "story": "Real-world sorting is usually multi-column: city first, then age. Key exam fact: in SQL Server, NULL is the \"smallest\" value; that means last in ASC and first in DESC.",
+      "task": "From Person, return the FullName, City and Age columns, sorted first by City ascending and then by Age descending. Make sure the rows with no city (NULL) come last.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- two sort keys\n",
+      "hints": [
+        "Multiple keys with commas: ORDER BY City, Age DESC — only the first column defaults to ASC; write the direction separately for each key.",
+        "In SQL Server, NULL goes last in ASC and first in DESC — we want ASC here, so the NULLs come last.",
+        "SELECT FullName, City, Age FROM Person ORDER BY City ASC, Age DESC"
+      ],
+      "solution": "SELECT FullName, City, Age FROM Person ORDER BY City ASC, Age DESC;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "ASC is the default and doesn't need to be written; DESC must be explicit. Here the NULL cities come after all the real cities (SQL Server behavior). A column alias is allowed in ORDER BY because SELECT has already run before ORDER BY.",
+      "trap": "The order of the keys matters: ORDER BY Age DESC, City ASC gives a different result than ORDER BY City ASC, Age DESC.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Multi-column ORDER BY",
+          "d": "What does it do? It sorts the output by several criteria in sequence. Its job is the \"second sort\": when several rows tie on the first criterion, the second one decides where they go. How does it work? You list the columns with commas; ASC or DESC separately for each; priority runs left to right.",
+          "x": "ORDER BY City ASC, Age DESC"
+        },
+        {
+          "t": "NULL behavior in sorting",
+          "d": "In SQL Server, NULL rows act like the \"smallest value\": they land at the end of ASC lists and at the front of DESC. This sandbox's engine behaves exactly like SQL Server, so with ASC the city-less rows go to the end of the output."
+        }
+      ],
+      "steps": [
+        "Write: SELECT FullName, City, Age FROM Person",
+        "Two-stage sort: ORDER BY City ASC, Age DESC;",
+        "Run it; the city-less rows should be at the end, and within each city the ages should run descending.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w3-07",
+      "world": "W3",
+      "title": "WHERE + AND/OR/NOT and parentheses",
+      "syllabusTags": [
+        "WHERE",
+        "AND",
+        "OR",
+        "NOT"
+      ],
+      "difficulty": 2,
+      "story": "Compound filters: without parentheses, AND and OR give surprising results. AND works like multiplication and OR like addition; parentheses change the order.",
+      "task": "Return the people whose city is Tehran or Tabriz and whose age is 30 or more. Don't forget the parentheses.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City, Age\nFROM Person\nWHERE -- a compound condition with parentheses\n",
+      "hints": [
+        "\"City Tehran or Tabriz\" goes inside parentheses: (City = 'Tehran' OR City = 'Tabriz')",
+        "The second condition connects with AND: AND Age >= 30",
+        "SELECT FullName, City, Age FROM Person WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30"
+      ],
+      "solution": "SELECT FullName, City, Age FROM Person WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "OR",
+          "AND"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Without parentheses, AND binds tighter than OR: City='Tehran' OR City='Tabriz' AND Age>=30 means (Tehran) or (Tabriz and over 30) — a different result! Evaluation order: NOT first, then AND, then OR.",
+      "trap": "There's also NOT BETWEEN and NOT IN; NOT takes the condition first and then flips the result — watch out for NULL in NOT IN (W7).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "AND / OR / NOT",
+          "d": "Their job is combining conditions. AND: every condition must be true (narrows the result). OR: at least one must be true (widens it). NOT: flips a condition. When you wrap each condition in parentheses, the query becomes far easier to read.",
+          "x": "WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30"
+        },
+        {
+          "t": "Why parentheses?",
+          "d": "Because AND is \"stronger\" than OR and SQL runs the ANDs first. Without parentheses, City='Tehran' OR (City='Tabriz' AND Age>=30) is what happens — young Tehranis sneak in and the answer is wrong. Parentheses mean \"settle this group first, then combine it with the rest\"."
+        }
+      ],
+      "steps": [
+        "Write: SELECT * FROM Person",
+        "Condition with parentheses: WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
+        "Run it and check that every row is Tehran/Tabriz and every age is ≥ 30.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w3-08",
+      "world": "W3",
+      "title": "WHERE + comparison operators",
+      "syllabusTags": [
+        "WHERE",
+        "BETWEEN"
+      ],
+      "difficulty": 2,
+      "story": "The basic operators: =, <>, >, >=, and simple patterns. Text values in single quotes, numbers without quotes — a classic exam mistake!",
+      "task": "Return the people aged between 28 and 37 (boundaries included) whose name doesn't start with 'Mariam' or 'Sara' — use BETWEEN and <>.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- combine BETWEEN and <>\n",
+      "hints": [
+        "BETWEEN 28 AND 37 includes 28 itself and 37 itself.",
+        "Not-equal in SQL Server: <> or !=",
+        "SELECT FullName, Age FROM Person WHERE Age BETWEEN 28 AND 37 AND FullName <> 'Mariam Ahmadi'"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 28 AND 37 AND FullName <> 'Mariam Ahmadi';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN",
+          "<>"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Text values belong in 'single quotes' and numbers without quotes; writing Age='30' means a string comparison and can error out or give wrong results in places. <> and != are both legal in T-SQL, but <> is more standard.",
+      "trap": "BETWEEN includes both ends of the range (trap #7); if they ask for \"strictly between\", shift the boundaries yourself by one.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Comparison operators",
+          "d": "= equals, <> not equal (in SQL Server, not-equal means <> not !=), plus > and < and >= and <=. Their job is building WHERE conditions; each comparison comes out true/false."
+        },
+        {
+          "t": "BETWEEN",
+          "d": "What does it do? It builds an \"between two values\" condition. Its job is shorthand for a range. Key exam fact: the range is \"closed\" — both boundaries are included: BETWEEN 28 AND 37 means 28 ≤ age ≤ 37 (the same as Age >= 28 AND Age <= 37).",
+          "x": "WHERE Age BETWEEN 28 AND 37"
+        },
+        {
+          "t": "NOT LIKE",
+          "d": "The opposite of LIKE: it grabs rows that \"don't match\" the pattern; for \"a name that doesn't start with ...\" we use NOT LIKE 'Mariam%'.",
+          "x": "WHERE FullName NOT LIKE 'Mariam%'"
+        }
+      ],
+      "steps": [
+        "Age condition: WHERE Age BETWEEN 28 AND 37 — note that 28 and 37 themselves are inside the range.",
+        "Name condition with AND: AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
+        "Run it and check that the boundaries 28 and 37 made it in and Mariam/Sara are gone.",
+        "Submit your answer."
+      ]
+    }
+  ]
+}

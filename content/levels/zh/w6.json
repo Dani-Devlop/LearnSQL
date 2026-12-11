@@ -1,0 +1,374 @@
+{
+  "world": "W6",
+  "title": "JOIN 连接",
+  "levels": [
+    {
+      "id": "w6-01",
+      "world": "W6",
+      "title": "INNER JOIN",
+      "syllabusTags": [
+        "INNER JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "INNER JOIN 只保留在两张表里都匹配上的行。我们想要下过订单的客户，带上公司名和订单 ID。",
+      "task": "从 Customers 表（别名 c）和 Orders 表（别名 o）中，用 INNER JOIN 按键列连接，返回 c.CompanyName 和 o.OrderID 两列。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nINNER JOIN Orders o\nON -- 匹配用的列\n",
+      "hints": [
+        "键是：c.CustomerID = o.CustomerID",
+        "INNER JOIN 和不带 INNER 的 JOIN 是一回事。",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INNER JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "INNER JOIN 只带回匹配上的行；没有订单的客户和没有客户的订单都会被丢掉。在 JOIN 里，表别名几乎是必需的。",
+      "trap": "别忘了 ON 条件；没有 ON 的 JOIN 会报语法错误。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "JOIN 是什么意思？",
+          "d": "它是做什么的？它依据“共享的列”把两张表的行并排对齐——比如每笔订单配上它客户的详细信息。它的职责是展开规范化存放的数据：数据分散在不同的表里，JOIN 让它们重新一起出现。"
+        },
+        {
+          "t": "INNER JOIN ... ON",
+          "d": "它是做什么的？它只带回在“两张”表里都配成对的行：有订单的客户，以及有客户的订单。怎么用：FROM 第一张表 别名 INNER JOIN 第二张表 别名 ON 配对条件——ON 条件通常是键相等。用 c、o 这样的短别名更好读。",
+          "x": "FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "写下：SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "连接：INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "运行它；没有订单的客户不应该出现（这就是 INNER！）。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w6-02",
+      "world": "W6",
+      "title": "LEFT JOIN",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "现在我们想要所有客户——甚至连一单都没下过的 Bolido Comidas 也要。没匹配上的左表行，右边的列会以 NULL 出现。",
+      "task": "所有客户，连同他们的订单 ID（如果有的话）——用 LEFT JOIN。列名：CompanyName 和 OrderID。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- 把 JOIN 类型换成 LEFT\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "LEFT JOIN 会保留左表（Customers）的每一行。",
+        "对没有订单的客户来说，o.OrderID 会变成 NULL。",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN 就是 LEFT OUTER JOIN。没匹配上的左表行带 NULL 出现一次；有多条匹配的行，每条匹配重复一次（一个客户的两笔订单）。",
+      "trap": "LEFT JOIN 返回的行数可能比左表的行数还多（因为存在多条匹配）。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LEFT JOIN",
+          "d": "它是做什么的？它带回左表（FROM 里的第一张表）的“全部”行，再加上右表里匹配上的部分；如果某个左表行没有匹配，右边的列就变成 NULL。它的职责是回答“所有 X，连同它们的 Y（如果有的话）”：所有客户，哪怕没有订单。",
+          "x": "FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER 还是 LEFT？",
+          "d": "INNER：只要成对的；LEFT：左表全部 + 成对的。如果一个没有订单的客户也必须出现在结果里，那就肯定用 LEFT。在输出里，右表列出现 NULL 的意思是“没有匹配上”。"
+        }
+      ],
+      "steps": [
+        "写下和上一关一样的 INNER 查询，但把 INNER 换成：LEFT JOIN",
+        "运行它；这次没有订单的客户也来了，他们的 OrderID 是 NULL。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w6-03",
+      "world": "W6",
+      "title": "RIGHT JOIN",
+      "syllabusTags": [
+        "RIGHT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "Orders 表里有一笔没有客户的“游客订单”（它的 CustomerID 是 NULL）。RIGHT JOIN 保留右表的每一行；这笔订单的公司名会是 NULL。",
+      "task": "返回所有订单及它们的公司名——用 RIGHT JOIN，从 Customers 连到 Orders。列：CompanyName 和 OrderID。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nRIGHT JOIN Orders o\nON -- 键列\n",
+      "hints": [
+        "在 RIGHT JOIN 里，JOIN 右侧的表（这里是 Orders）会全部进来。",
+        "那笔游客订单的 CompanyName 是 NULL。",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "RIGHT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "RIGHT JOIN 就是 RIGHT OUTER JOIN；相当于把 LEFT JOIN 的角色对调。任何 RIGHT JOIN 都可以写成等价的 LEFT JOIN——只要把两张表换一下位置。",
+      "trap": "在参考答案里，写出 RIGHT 的 LEFT 等价形式通常也算对；但如果题目明确要求 RIGHT JOIN，就老老实实写 RIGHT JOIN。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "RIGHT JOIN",
+          "d": "它是做什么的？和 LEFT 相反：右表的“全部”行 + 左表里配成对的部分；没配成对的行从左边拿到 NULL。它的职责是看第二张表的全部 X：所有订单，连同客户名。注意：把两张表换位后，任何 RIGHT 都能写成 LEFT；实践中大多数人写 LEFT。",
+          "x": "FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "写下：SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "连接：RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "运行它；所有订单都要回来（即使它们的客户不在名单里）。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w6-04",
+      "world": "W6",
+      "title": "FULL OUTER JOIN",
+      "syllabusTags": [
+        "FULL OUTER",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "FULL OUTER JOIN 保留两边的每一行：左表那个没有订单的客户 + 右表那笔游客订单。这一关正好就是这种组合！",
+      "task": "用 FULL OUTER JOIN 返回所有客户和所有订单；列：CompanyName 和 OrderID。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- 补全 JOIN 类型：FULL OUTER JOIN\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "FULL OUTER JOIN 不区分左右；两边没匹配上的行都带着 NULL 出现。",
+        "你会在结果里看到两行“幽灵”：Bolido（没有订单）和订单 11（没有客户）。",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "FULL OUTER JOIN = 匹配上的 + 左边没匹配的 + 右边没匹配的。它相当于把 LEFT JOIN 和 RIGHT JOIN 的结果 UNION 起来（去掉重复的匹配）。",
+      "trap": "FULL OUTER JOIN 是最少见的一种；如果你把它的答案误当成 INNER，就会丢掉那些没匹配上的行。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FULL OUTER JOIN",
+          "d": "它是做什么的？两边全都要：左表全部 + 右表全部 + 成对的并排放在一起；任何一边没配成对的，就在另一边的列里拿 NULL。它的职责是找出“对不上”的地方：哪个客户没有订单、哪笔订单没有客户。",
+          "x": "FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "一句话记住 INNER / LEFT / RIGHT / FULL",
+          "d": "INNER：只要成对的。LEFT：左表全部。RIGHT：右表全部。FULL：两边全部。考试套路：先问“谁就算没配成对也必须出现？”，再选 JOIN 类型。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "连接：FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "运行它；没有订单的客户和没有客户的订单都要带着 NULL 出现。",
+        "提交你的答案。"
+      ]
+    },
+    {
+      "id": "w6-05",
+      "world": "W6",
+      "title": "anti-join：LEFT JOIN + IS NULL",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "IS NULL",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "我们想要还没下过任何订单的客户名单。著名的 anti-join 模式：LEFT JOIN + 一个 NULL 过滤。",
+      "task": "用 LEFT JOIN 和 IS NULL 条件，只返回在 Orders 里没有记录的那些客户的 CompanyName。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- 从这里继续\n",
+      "hints": [
+        "LEFT JOIN 保留左表的每一行。",
+        "对没匹配上的行来说，右表的列会变成 NULL。",
+        "在 WHERE 里写：o.OrderID IS NULL"
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN + IS NULL 正是 anti-join；它等价于 NOT EXISTS，但要注意 NOT IN 在条件列可为 NULL 时会出问题。",
+      "trap": "如果你把右表的条件放进 ON 而不是 WHERE，结果会变：ON o.OrderID IS NULL 的意思是在匹配时就过滤，而不是匹配之后——动手试试！",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "anti-join 模式",
+          "d": "“哪些人什么都没有？”（没有订单的客户）这类问题用 LEFT JOIN + WHERE IS NULL 来解：LEFT JOIN 带回所有人；没订单的人在右表的列上变成 NULL；于是 WHERE o.OrderID IS NULL 恰好留下这些人。它的职责是用 JOIN 找出“缺席的那部分”。",
+          "x": "WHERE o.OrderID IS NULL"
+        },
+        {
+          "t": "为什么这里放 WHERE 没问题？",
+          "d": "在第 11 号陷阱你会看到，针对“右表”的条件通常应该放在 ON 里；但这里是个例外：因为我们要的恰恰是 NULL 本身，所以 IS NULL 条件必须放在 JOIN 之后的 WHERE 里，用它来过滤那些没配成对的行。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT c.CompanyName FROM Customers c",
+        "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
+        "过滤：WHERE o.OrderID IS NULL;——只留没有订单的人。",
+        "运行它并提交你的答案。"
+      ]
+    },
+    {
+      "id": "w6-06",
+      "world": "W6",
+      "title": "三表 JOIN",
+      "syllabusTags": [
+        "JOIN",
+        "INNER JOIN"
+      ],
+      "difficulty": 3,
+      "story": "公司名 + 订单 ID + 产品名 + 数量：要拼出这个组合，我们必须从 Orders 连到 Customers，再从 OrderDetails 连到 Products——经典的 Northwind 三表链。",
+      "task": "用一条 JOIN 链穿过 Orders（o）、Customers（c）、OrderDetails（od）和 Products（p），返回 c.CompanyName、o.OrderID、p.ProductName 和 od.Quantity 列；只要 1 到 3 号订单。",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity\nFROM Orders o\nINNER JOIN Customers c ON o.CustomerID = c.CustomerID\n-- 补全另外两个 JOIN\n",
+      "hints": [
+        "链条：o → od 用 od.OrderID = o.OrderID；od → p 用 p.ProductID = od.ProductID",
+        "每个新 JOIN 的 ON 都是同样的形状。",
+        "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "JOIN 从左到右依次执行：每个 JOIN 的结果成为下一个 JOIN 的左表。用 INNER 时，JOIN 的先后顺序不会改变结果，但会改变可读性。",
+      "trap": "在三表 JOIN 里，同名列（比如同时存在于两张表的 UnitPrice）一定要带上完整别名来引用，否则会报“列名不明确”（ambiguous column）。",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "三表及更多表的 JOIN",
+          "d": "它是做什么的？每个 INNER JOIN 都把一张新表接到目前为止的结果上；它搭出一条链：订单 → 客户，订单 → 明细，明细 → 产品。它的职责是从多张表拼出完整报表。怎么用：一个接一个地写 INNER JOIN ... ON ...；每个 ON 都只能引用目前为止可用的表。",
+          "x": "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID"
+        },
+        {
+          "t": "写链条的小指南",
+          "d": "从“中间”那张表开始（这里是 Orders），然后每次都问自己：“我的下一个列来自哪张表？哪个键把它连过来？”——如果迷路了，就看看 JOIN 动画面板。"
+        }
+      ],
+      "steps": [
+        "起点：SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o",
+        "第一个 JOIN：INNER JOIN Customers c ON o.CustomerID = c.CustomerID",
+        "第二个 JOIN：INNER JOIN OrderDetails od ON od.OrderID = o.OrderID",
+        "第三个 JOIN：INNER JOIN Products p ON p.ProductID = od.ProductID",
+        "过滤并排序：WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+        "运行它并提交你的答案。"
+      ]
+    },
+    {
+      "id": "w6-07",
+      "world": "W6",
+      "title": "bonus：自连接（self-join）与别名",
+      "syllabusTags": [
+        "JOIN",
+        "AS"
+      ],
+      "difficulty": 4,
+      "bonus": true,
+      "story": "Employees 表在 ManagerID 列里引用了它自己。要看到“员工姓名 + 经理姓名”，我们必须用两个不同的别名把这张表和自己 JOIN 两次——这就叫 self-join（自连接）。",
+      "task": "把 Employees 表用两次：别名 e 代表员工，别名 m 代表经理；输出列：e.FullName 命名为 Employee，m.FullName 命名为 Manager。要带回每一位员工，包括没有经理的（LEFT JOIN）。",
+      "db": "shopdb",
+      "starterSQL": "SELECT e.FullName AS Employee, m.FullName AS Manager\nFROM Employees e\n-- JOIN 第二张表；条件：e.ManagerID = m.EmployeeID\n",
+      "hints": [
+        "self-join 就是把一张表和自己 JOIN；必须用两个不同的别名。",
+        "因为有些员工的经理是 NULL，要用 LEFT JOIN 才能让每位员工都出现。",
+        "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+      ],
+      "solution": "SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID ORDER BY e.EmployeeID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "没有别名，就无法把一张表和自己 JOIN，因为引用会变得含糊不清。同样的模式也适用于组织架构图、树形分类和族谱表。",
+      "trap": "如果不用 LEFT JOIN，没有经理的员工（Nancy 和 Andrew）就会从输出里消失。",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Self-join——一张表和自己连接",
+          "d": "它是做什么的？在同一个查询里把“同一张表”打开两次——就像把两份副本并排放好。它的职责是处理表内部的关系：员工 ← 经理，两者都在 Employees 表里。怎么用：必须用两个不同的别名：e 代表员工，m 代表经理；用 e.ManagerID = m.EmployeeID 来 JOIN。",
+          "x": "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+        },
+        {
+          "t": "为什么用 LEFT？",
+          "d": "不是每个人都有经理（大老板不向任何人汇报！）——用 INNER 的话他们就被丢掉了。LEFT 会带回每一位员工，并给没有经理的人把 Manager 设成 NULL。"
+        }
+      ],
+      "steps": [
+        "写下：SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e",
+        "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
+        "运行它；没有经理的人也要出现，他们的 Manager 是 NULL。",
+        "提交你的答案。（这一关是 bonus——额外一颗星！）"
+      ]
+    }
+  ]
+}

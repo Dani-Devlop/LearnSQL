@@ -1,0 +1,119 @@
+{
+  "world": "W0",
+  "title": "入门起步",
+  "levels": [
+    {
+      "id": "w0-01",
+      "world": "W0",
+      "title": "你的第一条查询：USE 和 SELECT *",
+      "syllabusTags": [
+        "USE",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "欢迎来到你的工作区！certdb 数据库里有一张 Person 表（人员）和一张 Certificate 表（证书）。第一步：选中数据库，看看全部数据。",
+      "task": "执行 USE certdb 语句，然后用 SELECT * 把 Person 表的每一行都取回来。",
+      "db": "certdb",
+      "starterSQL": "-- 写两条语句：\n-- 1) USE certdb\n-- 2) 从 Person 查询所有列\n",
+      "hints": [
+        "在 SQL Server 里想进入某个数据库，就写 USE 数据库名。",
+        "星号 * 的意思是“所有列”。",
+        "USE certdb; 然后 SELECT * FROM Person;"
+      ],
+      "solution": "USE certdb;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "USE",
+          "SELECT"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "USE 只是切换“当前数据库”，没有任何输出；SELECT * 会把每一行的所有列都取回来。考试里，* 只用来查看数据——正式答题时，请写出具体的列名。",
+      "trap": "在真实环境里，如果漏掉 USE，你的查询就会跑在错误的数据库上，通常还会看到“对象不存在”的报错。",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "什么是数据库？什么是表？",
+          "d": "数据库是存放数据的大容器——就像一个带多张工作表的 Excel 文件。表就像其中一张工作表：每一“行”是一条记录（比如一个人），每一“列”是一个属性（姓名、城市、年龄）。"
+        },
+        {
+          "t": "USE",
+          "d": "它做什么？把你的工作接到某个指定的数据库上。它的职责是选好“工作区”，让后面的语句知道该对哪些表执行。它怎么用？USE 后面直接写数据库名；从那一刻起，所有语句都在那里执行，直到出现下一个 USE。",
+          "x": "USE certdb;"
+        },
+        {
+          "t": "SELECT ... FROM",
+          "d": "它做什么？“读取”数据并展示给你——它什么都不改。它的职责是向数据提问（也就是查询）。它怎么用？SELECT 后面写列名，FROM 后面写表名；星号 * 表示“所有列”。",
+          "x": "SELECT * FROM Person;"
+        }
+      ],
+      "steps": [
+        "在编辑器里写：USE certdb; ——意思是“进入 certdb 数据库”。",
+        "在它下面写：SELECT * FROM Person; ——意思是“显示 Person 表的每一列和每一行”。",
+        "点击“▶ 运行”按钮，在“结果”标签页里看输出：你应该能看到人员表。",
+        "如果输出看起来没问题，就点击“✔ 提交答案”按钮。"
+      ]
+    },
+    {
+      "id": "w0-02",
+      "world": "W0",
+      "title": "读懂代码：从 * 到具体列",
+      "syllabusTags": [
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "上一关里每一列都被取了回来。在真实世界和考试中，你通常只需要少数几列——读懂别人的查询，就从这里开始。",
+      "task": "从 Person 表里只返回 FullName 和 City 这两列；不要用 *。",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person\n-- 让它只取回 FullName 和 City\n",
+      "hints": [
+        "不要写 *，改成用逗号隔开的列名。",
+        "输出里列的顺序，就是你在 SELECT 里写的顺序。",
+        "SELECT FullName, City FROM Person"
+      ],
+      "solution": "SELECT FullName, City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FullName",
+          "City"
+        ],
+        "mustNotInclude": [
+          "*"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SELECT 做“投影”：每一行只输出被点名的列。SELECT 里名字的顺序，决定输出列的顺序。",
+      "trap": "如果一个查询返回了两列同名的列（比如在 JOIN 里两张表都返回 PersonID），输出里就会出现两个同名的列；后面我们会用表别名来解决这个问题。",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "挑选指定的列",
+          "d": "它做什么？不用 *，只取回你点名的那些列。它的职责是让输出更小、更好读——真实的表动辄几十列，你几乎从不全都需要。它怎么用？把列名用逗号一一列出；输出列的顺序就是你写的顺序，而不是表本身的顺序。",
+          "x": "SELECT FullName, City FROM Person;"
+        }
+      ],
+      "steps": [
+        "写：SELECT，然后是两个列名：FullName 和 City（中间用逗号隔开）。",
+        "写：FROM Person; ——不要用 *。",
+        "运行它；输出应该只有两列。",
+        "提交答案。"
+      ]
+    }
+  ]
+}

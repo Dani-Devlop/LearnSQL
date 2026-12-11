@@ -1,0 +1,374 @@
+{
+  "world": "W6",
+  "title": "JOINs",
+  "levels": [
+    {
+      "id": "w6-01",
+      "world": "W6",
+      "title": "INNER JOIN",
+      "syllabusTags": [
+        "INNER JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "INNER JOIN behält nur die Zeilen, die in beiden Tabellen einen Treffer haben. Wir wollen die Kunden, die Bestellungen aufgegeben haben – mit Firmenname und Bestell-ID.",
+      "task": "Gib aus der Tabelle Customers mit Alias c und der Tabelle Orders mit Alias o die Spalten c.CompanyName und o.OrderID zurück – mit INNER JOIN über die Schlüssel-Spalten.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nINNER JOIN Orders o\nON -- die passenden Spalten\n",
+      "hints": [
+        "Die Schlüssel: c.CustomerID = o.CustomerID",
+        "INNER JOIN ist dasselbe wie ein einfacher JOIN.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INNER JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "INNER JOIN liefert nur die Treffer zurück; ein Kunde ohne Bestellungen und eine Bestellung ohne Kunde fliegen raus. Tabellen-Aliasse sind in einem JOIN praktisch Pflicht.",
+      "trap": "Vergiss die ON-Bedingung nicht; ein JOIN ohne ON gibt einen Syntaxfehler.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Was bedeutet JOIN?",
+          "d": "Was macht er? Er stellt Zeilen aus zwei Tabellen auf Basis einer „gemeinsamen Spalte“ nebeneinander – zum Beispiel jede Bestellung mit den Daten ihres Kunden. Seine Aufgabe ist das Öffnen normalisierter Daten: Die Daten liegen über verschiedene Tabellen verteilt, und JOIN zeigt sie wieder zusammen."
+        },
+        {
+          "t": "INNER JOIN ... ON",
+          "d": "Was macht er? Er bringt nur die Zeilen, die in „beiden“ Tabellen einen Partner haben: den Kunden mit Bestellungen und die Bestellung mit Kunde. Wie funktioniert er? FROM erste-tabelle alias INNER JOIN zweite-tabelle alias ON die Paarungs-Bedingung – die ON-Bedingung ist meist eine Schlüssel-Gleichheit. Kurze Aliasse wie c und o für bessere Lesbarkeit.",
+          "x": "FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Verbinde: INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Führe es aus; Kunden ohne Bestellungen dürfen nicht auftauchen (INNER!).",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w6-02",
+      "world": "W6",
+      "title": "LEFT JOIN",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "Jetzt wollen wir alle Kunden – auch „Bolido Comidas“, das nie eine Bestellung aufgegeben hat. Eine unverpaarte linke Zeile kommt mit NULL-Spalten auf der rechten Seite.",
+      "task": "Alle Kunden zusammen mit ihren Bestell-IDs (falls vorhanden) – mit LEFT JOIN. Spaltennamen: CompanyName und OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- mach den JOIN-Typ zu LEFT\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "LEFT JOIN behält jede Zeile der linken Tabelle (Customers).",
+        "Für einen Kunden ohne Bestellung wird o.OrderID zu NULL.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN = LEFT OUTER JOIN. Unverpaarte linke Zeilen kommen einmal mit NULLs; Zeilen mit mehreren Treffern wiederholen sich einmal pro Treffer (die doppelten Bestellungen eines Kunden).",
+      "trap": "Die Zeilenzahl, die ein LEFT JOIN zurückgibt, kann größer sein als die Zeilenzahl der linken Tabelle (wegen mehrfacher Treffer).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LEFT JOIN",
+          "d": "Was macht er? Er bringt „alle“ Zeilen der linken Tabelle (die erste Tabelle in FROM) plus alles, was aus der rechten Tabelle passt; hat eine linke Zeile keinen Treffer, werden die rechten Spalten zu NULL. Seine Aufgabe ist die Frage „alle X mit ihrem Y (falls sie welche hatten)“: alle Kunden, auch ohne Bestellungen.",
+          "x": "FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER oder LEFT?",
+          "d": "INNER: nur die Paare; LEFT: alle der Linken + die Paare. Muss ein Kunde ohne Bestellungen trotzdem in der Ausgabe auftauchen, dann unbedingt LEFT. NULL in den Spalten der rechten Tabelle bedeutet in der Ausgabe „hatte keinen Treffer“."
+        }
+      ],
+      "steps": [
+        "Schreibe dieselbe INNER-Abfrage, aber statt INNER schreib: LEFT JOIN",
+        "Führe es aus; diesmal kommen auch die Kunden ohne Bestellungen, und ihr OrderID ist NULL.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w6-03",
+      "world": "W6",
+      "title": "RIGHT JOIN",
+      "syllabusTags": [
+        "RIGHT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "Die Tabelle Orders hat eine „Gast-Bestellung“ ohne Kunden (ihre CustomerID ist NULL). RIGHT JOIN behält jede Zeile der rechten Tabelle; diese Bestellung kommt mit NULL als Firmenname.",
+      "task": "Gib alle Bestellungen mit ihren Firmennamen zurück – mit RIGHT JOIN von Customers zu Orders. Spalten: CompanyName und OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nRIGHT JOIN Orders o\nON -- die Schlüssel\n",
+      "hints": [
+        "In einem RIGHT JOIN kommt die Tabelle rechts vom JOIN (hier Orders) vollständig rein.",
+        "Die Gast-Bestellung kommt mit CompanyName=NULL.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "RIGHT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "RIGHT JOIN = RIGHT OUTER JOIN; derselbe LEFT JOIN mit vertauschten Rollen. Jeden RIGHT JOIN kannst du als gleichwertigen LEFT JOIN schreiben – tausche einfach die beiden Tabellen.",
+      "trap": "In Lösungsschlüsseln ist die LEFT-Entsprechung eines RIGHT meist auch akzeptiert; aber wenn die Aufgabe ausdrücklich RIGHT JOIN verlangt, schreib genau das.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "RIGHT JOIN",
+          "d": "Was macht er? Das Gegenteil von LEFT: „alle“ Zeilen der rechten Tabelle + ihre Partner aus der Linken; eine unverpaarte Zeile bekommt NULL aus der Linken. Seine Aufgabe ist das Sehen aller X der zweiten Tabelle: alle Bestellungen mit dem Namen des Kunden. Hinweis: Jeden RIGHT kannst du mit LEFT schreiben, indem du die beiden Tabellen tauschst; in der Praxis schreiben die meisten LEFT.",
+          "x": "FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Verbinde: RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Führe es aus; alle Bestellungen müssen zurückkommen (auch wenn ihr Kunde nicht in der Liste steht).",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w6-04",
+      "world": "W6",
+      "title": "FULL OUTER JOIN",
+      "syllabusTags": [
+        "FULL OUTER",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "FULL OUTER JOIN behält jede Zeile beider Seiten: den Kunden ohne Bestellungen von links + die Gast-Bestellung von rechts. Genau um diese Kombination geht es in diesem Level!",
+      "task": "Gib alle Kunden und alle Bestellungen mit FULL OUTER JOIN zurück; Spalten: CompanyName und OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- ergänze den JOIN-Typ: FULL OUTER JOIN\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "FULL OUTER JOIN macht keinen Unterschied links/rechts; die Unverpaarten beider Seiten kommen mit NULLs.",
+        "Du siehst zwei „Geister“-Zeilen im Ergebnis: Bolido (keine Bestellungen) und Bestellung 11 (kein Kunde).",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "FULL OUTER JOIN = die Treffer + unverpaarte Linke + unverpaarte Rechte. Er ist gleichwertig mit dem UNION der LEFT-JOIN- und RIGHT-JOIN-Ergebnisse (ohne die doppelten Treffer).",
+      "trap": "FULL OUTER JOIN ist die seltenste Art; verwechselst du seine Antwort mit INNER, verlierst du die unverpaarten Zeilen.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FULL OUTER JOIN",
+          "d": "Was macht er? Alles von beiden Seiten: die ganze linke Tabelle + die ganze rechte Tabelle + die Paare nebeneinander; jede Seite ohne Partner bekommt NULL in den Spalten der anderen. Seine Aufgabe ist das Finden von Fehlpasungen: Welcher Kunde hat keine Bestellung, welche Bestellung hat keinen Kunden.",
+          "x": "FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER / LEFT / RIGHT / FULL in einer Zeile",
+          "d": "INNER: nur die Paare. LEFT: alle der Linken. RIGHT: alle der Rechten. FULL: alle von beiden. Prüfungsroutine: Frag zuerst „Wer muss auch ohne Partner auftauchen?“, dann wähl den JOIN-Typ."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Verbinde: FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Führe es aus; Kunden ohne Bestellungen und Bestellungen ohne Kunden müssen beide mit NULLs kommen.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w6-05",
+      "world": "W6",
+      "title": "Anti-Join: LEFT JOIN + IS NULL",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "IS NULL",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Wir wollen die Liste der Kunden, die noch keine Bestellungen aufgegeben haben. Das berühmte Anti-Join-Muster: LEFT JOIN + ein NULL-Filter.",
+      "task": "Mit LEFT JOIN und der Bedingung IS NULL gib nur den CompanyName der Kunden zurück, die keinen Eintrag in Orders haben.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- mach von hier weiter\n",
+      "hints": [
+        "LEFT JOIN behält jede Zeile der linken Tabelle.",
+        "Bei unverpaarten Zeilen werden die Spalten der rechten Tabelle zu NULL.",
+        "Schreib in WHERE: o.OrderID IS NULL"
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN + IS NULL ist genau der Anti-Join; er ist gleichwertig mit NOT EXISTS, aber bei NOT IN pass auf eine NULL-fähige Bedingungs-Spalte auf.",
+      "trap": "Setzt du die Bedingung der rechten Tabelle in ON statt in WHERE, ändert sich das Ergebnis: ON o.OrderID IS NULL bedeutet, beim Paaren zu filtern, nicht danach – probier es aus!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Das Anti-Join-Muster",
+          "d": "Die Frage „Welche haben keine?“ (ein Kunde ohne Bestellungen) löst man mit LEFT JOIN + WHERE IS NULL: LEFT JOIN bringt alle; bei den Bestellungslosen werden die Spalten der rechten Tabelle zu NULL; also behält WHERE o.OrderID IS NULL genau diese. Seine Aufgabe ist das Finden der „Fehlenden“ mit einem JOIN.",
+          "x": "WHERE o.OrderID IS NULL"
+        },
+        {
+          "t": "Warum passt WHERE hier?",
+          "d": "In Falle #11 siehst du, dass eine Bedingung auf der „rechten Tabelle“ meist in ON gehört; aber hier ist die Ausnahme: Weil wir die NULL-igkeit selbst wollen, muss die IS-NULL-Bedingung nach dem JOIN in WHERE kommen, damit sie die unverpaarten Zeilen filtert."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT c.CompanyName FROM Customers c",
+        "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
+        "Filter: WHERE o.OrderID IS NULL; – nur die ohne Bestellungen.",
+        "Führe es aus und schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w6-06",
+      "world": "W6",
+      "title": "Der Drei-Tabellen-JOIN",
+      "syllabusTags": [
+        "JOIN",
+        "INNER JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Firmenname + Bestell-ID + Produktname + Menge: Für diese Kombination müssen wir von Orders zu Customers und von OrderDetails zu Products kommen – die klassische Drei-Tabellen-Kette wie bei Northwind.",
+      "task": "Mit einer JOIN-Kette über Orders (o), Customers (c), OrderDetails (od) und Products (p) gib die Spalten c.CompanyName, o.OrderID, p.ProductName und od.Quantity zurück; nur die Bestellungen 1 bis 3.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity\nFROM Orders o\nINNER JOIN Customers c ON o.CustomerID = c.CustomerID\n-- ergänze die anderen zwei JOINs\n",
+      "hints": [
+        "Die Kette: o → od über od.OrderID = o.OrderID; od → p über p.ProductID = od.ProductID",
+        "Jeder neue JOIN hat dieselbe ON-Form.",
+        "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "JOINs laufen der Reihe nach von links nach rechts: Das Ergebnis eines JOINs wird die linke Tabelle des nächsten JOINs. Bei INNER ändert die Reihenfolge der JOINs das Ergebnis nicht, wohl aber die Lesbarkeit.",
+      "trap": "In einem Drei-Tabellen-JOIN adressierst du gleichnamige Spalten (wie UnitPrice, das in zwei Tabellen lebt) immer mit dem vollen Alias, sonst bekommst du „ambiguous column“ (mehrdeutige Spalte).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Drei-Tabellen- und größere JOINs",
+          "d": "Was macht er? Jeder INNER JOIN hängt eine neue Tabelle an das bisherige Ergebnis an; so baut er eine Kette: Bestellung → Kunde, Bestellung → Details, Details → Produkt. Seine Aufgabe ist das Bauen eines kompletten Berichts aus mehreren Tabellen. Wie: Schreib INNER JOIN ... ON ... nacheinander; jedes ON muss sich auf die bisher verfügbaren Tabellen beziehen.",
+          "x": "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID"
+        },
+        {
+          "t": "Anleitung fürs Schreiben der Kette",
+          "d": "Starte bei der „mittleren“ Tabelle (hier Orders) und frag jedes Mal: „Für meine nächste Spalte: welche Tabelle brauche ich, und welcher Schlüssel verbindet sie?“ – wenn du dich verirrst, schau aufs JOIN-Animations-Panel."
+        }
+      ],
+      "steps": [
+        "Start: SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o",
+        "Erster JOIN: INNER JOIN Customers c ON o.CustomerID = c.CustomerID",
+        "Zweiter JOIN: INNER JOIN OrderDetails od ON od.OrderID = o.OrderID",
+        "Dritter JOIN: INNER JOIN Products p ON p.ProductID = od.ProductID",
+        "Filter und Sortierung: WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+        "Führe es aus und schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w6-07",
+      "world": "W6",
+      "title": "Bonus: Self-Join und Aliasse",
+      "syllabusTags": [
+        "JOIN",
+        "AS"
+      ],
+      "difficulty": 4,
+      "bonus": true,
+      "story": "Die Tabelle Employees verweist in der Spalte ManagerID auf sich selbst. Um „Mitarbeitername + Managername“ zu sehen, müssen wir die Tabelle unter zwei verschiedenen Aliassen mit sich selbst verbinden – das heißt Self-Join.",
+      "task": "Benutz die Tabelle Employees zweimal: mit Alias e für den Mitarbeiter und Alias m für den Manager; Ausgabespalten: e.FullName als Employee und m.FullName als Manager. Hol jeden Mitarbeiter, auch die ohne Manager (LEFT JOIN).",
+      "db": "shopdb",
+      "starterSQL": "SELECT e.FullName AS Employee, m.FullName AS Manager\nFROM Employees e\n-- verbinde die zweite Tabelle; Bedingung: e.ManagerID = m.EmployeeID\n",
+      "hints": [
+        "Ein Self-Join heißt, eine Tabelle mit sich selbst zu verbinden; zwei verschiedene Aliasse sind Pflicht.",
+        "Weil der Manager einiger Mitarbeiter NULL ist, nimm LEFT JOIN, damit jeder Mitarbeiter kommt.",
+        "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+      ],
+      "solution": "SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID ORDER BY e.EmployeeID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "Ohne Aliasse ist es unmöglich, eine Tabelle mit sich selbst zu verbinden, weil die Verweise mehrdeutig werden. Dasselbe Muster gilt bei Organigrammen, Baum-Kategorisierungen und Stammbäumen.",
+      "trap": "Ohne LEFT JOIN verschwinden die managerlosen Mitarbeiter (Nancy und Andrew) aus der Ausgabe.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Self-Join – eine Tabelle mit sich selbst",
+          "d": "Was macht er? Er öffnet „dieselbe Tabelle“ zweimal in einer Abfrage – als würdest du zwei Kopien nebeneinander stellen. Seine Aufgabe sind Beziehungen innerhalb einer Tabelle: Mitarbeiter ← Manager, wo beide in Employees wohnen. Wie funktioniert er? Zwei verschiedene Aliasse sind Pflicht: e für den Mitarbeiter, m für den Manager; JOIN über e.ManagerID = m.EmployeeID.",
+          "x": "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+        },
+        {
+          "t": "Warum LEFT?",
+          "d": "Nicht jeder hat einen Manager (der große Chef meldet sich bei niemandem!) – mit INNER würden wir ihn verlieren. LEFT bringt jeden Mitarbeiter und setzt Manager für die Managerlosen auf NULL."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e",
+        "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
+        "Führe es aus; die Managerlosen mit Manager=NULL müssen auch kommen.",
+        "Schicke deine Antwort ab. (Dieses Level ist ein Bonus – ein Extra-Stern!)"
+      ]
+    }
+  ]
+}

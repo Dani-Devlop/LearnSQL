@@ -1,0 +1,337 @@
+{
+  "world": "W4",
+  "title": "فیلترها",
+  "levels": [
+    {
+      "id": "w4-01",
+      "world": "W4",
+      "title": "LIKE با % _ و [charlist] [^charlist]",
+      "syllabusTags": [
+        "LIKE"
+      ],
+      "difficulty": 2,
+      "story": "چهار wildcard در SQL Server: % هر تعداد کاراکتر، _ دقیقاً یک کاراکتر، [chars] یکی از آن کاراکترها، [^chars] هیچ‌کدام از آن‌ها. جدول Person اسم‌ها و شهرهایی دارد که هر الگو را امتحان می‌کند.",
+      "task": "افرادی را برگردان که نام خانوادگی‌شان با یکی از حروف A، M یا H شروع می‌شود — یعنی با الگوی [AMH]% در ستون FullName.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- الگوی [AMH]%\n",
+      "hints": [
+        "شکل: WHERE FullName LIKE '[AMH]%'",
+        "برای مخالف از NOT LIKE '[AMH]%' استفاده می‌شود (امتحانش کن در سندباکس).",
+        "% بعد از براکت یعنی «بعدش هر چیزی می‌تواند بیاید»."
+      ],
+      "solution": "SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LIKE",
+          "["
+        ],
+        "mustNotInclude": [
+          "REGEXP",
+          "RLIKE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "LIKE فقط روی رشته معنا دارد. الگوها: 'T%' شروع با T، '%n' پایان با n، '%an%' احتوای an، '_la' دومین حرف l و سومین a. [^AMH]% یعنی شروع با هیچ‌کدام از A/M/H. LIKE برای متن ASCII حساس به بزرگی حروف نیست (collation پیش‌فرض).",
+      "trap": "براکت‌ها فقط داخل الگوی LIKE این معنا را دارند؛ SQLite نداشتشان ولی ما با تابع معادل اجرا می‌کنیم و در SQL Server واقعی هم همین نحو کار می‌کند.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LIKE",
+          "d": "چیکار می‌کند؟ مقایسهٔ «الگویی» متن انجام می‌دهد، نه برابری دقیق. وظیفه‌اش جست‌وجوی بخشی از متن است (شروع با حرف خاص، شامل کلمهٔ خاص و...). چطور کار می‌کند؟ WHERE ستون LIKE 'الگو' — الگو از کاراکترهای خاصِ پایین ساخته می‌شود.",
+          "x": "WHERE FullName LIKE '[AMH]%'"
+        },
+        {
+          "t": "کاراکترهای الگو: % _ [ ] [^]",
+          "d": "% یعنی هر تعداد (حتی صفر) کاراکتر دلخواه. _ یعنی دقیقاً یک کاراکتر دلخواه. [AMH] یعنی فقط یکی از این حروف. [^AMH] یعنی هر حرفی جز این‌ها. پس '[AMH]%' یعنی «حرف اول یکی از A یا M یا H، بعدش هر چیزی»."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+        "اجرا کن — همهٔ نام‌ها باید با A، M یا H شروع شوند.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w4-02",
+      "world": "W4",
+      "title": "IS NULL / IS NOT NULL — و NULL≠0≠''",
+      "syllabusTags": [
+        "IS NULL",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "دو نفر در جدول City ندارند — مقدارشان NULL است نه رشتهٔ خالی و نه صفر. NULL یعنی «مقدار نامعلوم» و با هیچ مقایسهٔ = جواب نمی‌دهد.",
+      "task": "افرادی را برگردان که City آن‌ها NULL است؛ و بعد در سندباکس امتحان کن که WHERE City = NULL چیزی برنمی‌گرداند!",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- نوشتن City = NULL اشتباه است؛ درستش را بنویس\n",
+      "hints": [
+        "مقایسهٔ = با NULL همیشه UNKNOWN می‌دهد و سطری برنمی‌گرداند.",
+        "نحو درست: WHERE City IS NULL",
+        "برای دارا بودن مقدار: IS NOT NULL"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "NULL با = و <> مقایسه نمی‌شود؛ نتیجهٔ مقایسه UNKNOWN است و WHERE فقط TRUE را رد می‌کند. NULL≠0≠'' — سه چیز کاملاً متفاوت: نامعلوم، عدد صفر، رشتهٔ خالی.",
+      "trap": "تلهٔ شمارهٔ ۸: در امتحان اگر گزینه‌ای نوشته بود WHERE City = NULL، همان لحظه ردش کن.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "NULL یعنی چه؟",
+          "d": "NULL یعنی «مقدار نامعلوم / داده نشده». نه صفر است نه رشتهٔ خالی '' — صفر یک عدد معلوم است ولی NULL یعنی «بلد نیستیم». ستون City یک نفر می‌تواند NULL باشد یعنی شهرش را ثبت نکرده‌ایم."
+        },
+        {
+          "t": "چرا City = NULL جواب نمی‌دهد؟",
+          "d": "چون مقایسه با NULL جواب «نامعلوم» می‌دهد، نه درست و نه غلط — و WHERE فقط سطرهای «درست» را برمی‌گرداند. حتی برای خود سطر NULL هم نامعلوم است. راه درست: عملگر IS.",
+          "x": "WHERE City IS NULL"
+        },
+        {
+          "t": "IS NULL / IS NOT NULL",
+          "d": "عملگر مخصوص چک‌کردن خالی‌بودن: IS NULL سطرهای بدون مقدار، IS NOT NULL سطرهای دارای مقدار را می‌گیرد. وظیفه‌اش پیدا‌کردن داده‌های ناقص است — یکی از پرتکرارترین شرط‌های دنیای واقعی."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT * FROM Person WHERE City IS NULL;",
+        "اجرا کن — فقط بی‌شهرها باید بیایند.",
+        "برای تمرین: WHERE City = NULL را هم در سندباکس امتحان کن و ببین خروجی خالی می‌شود!",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w4-03",
+      "world": "W4",
+      "title": "BETWEEN / NOT BETWEEN",
+      "syllabusTags": [
+        "BETWEEN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "بازهٔ سن‌ها را فیلتر می‌کنیم؛ یادت باشد BETWEEN شامل هر دو مرز است و روی تاریخ هم کار می‌کند.",
+      "task": "افرادی را برگردان که Age آن‌ها در بازهٔ ۳۰ تا ۳۷ است (شامل خود ۳۰ و خود ۳۷).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- بازهٔ شامل مرزها\n",
+      "hints": [
+        "WHERE Age BETWEEN 30 AND 37 — کوتاه‌نویس Age >= 30 AND Age <= 37 است.",
+        "مرتب‌سازی با ORDER BY Age نتیجه را خواناتر می‌کند.",
+        "برای بیرونِ بازه: NOT BETWEEN"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "BETWEEN روی عدد، متن و تاریخ کار می‌کند: [Date] BETWEEN '2024-01-01' AND '2024-12-31'. حواس‌ات باشد روی datetime، مرز پایانی را باید تا ۲۳:۵۹:۵۹ بکشی وگرنه سطرهای آخر روز جا می‌مانند.",
+      "trap": "تلهٔ شمارهٔ ۷: بین دو سر شامل است؛ در بعضی سیستم‌های دیگر رفتار فرق می‌کند ولی در SQL Server و این محیط شامل هر دو مرز است.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "BETWEEN / NOT BETWEEN",
+          "d": "BETWEEN a AND b بازهٔ «بسته» می‌سازد: خود a و خود b هم شامل‌اند (a ≤ x ≤ b). وظیفه‌اش فیلتر عددی و تاریخی سریع است. NOT BETWEEN یعنی «بیرون بازه». اگر سؤال گفت «بیشتر از ۳۰» (بدون مساوی)، BETWEEN مناسب نیست چون مرز را هم می‌گیرد.",
+          "x": "WHERE Age BETWEEN 30 AND 37"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
+        "اجرا کن؛ چک کن کسی با سن دقیق ۳۰ و دقیق ۳۷ هم آمده باشد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w4-04",
+      "world": "W4",
+      "title": "IN / NOT IN",
+      "syllabusTags": [
+        "IN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "به‌جای چند OR، فهرست مقادیر را با IN می‌دهیم — تمیزتر و کم‌خطاتر. در W7 همین نحو با زیرکوئری هم می‌آید.",
+      "task": "افرادی را برگردان که شهرشان Tehran یا Isfahan است (با IN، نه OR).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- فهرست شهرها با IN\n",
+      "hints": [
+        "شکل: WHERE City IN ('Tehran', 'Isfahan')",
+        "IN یعنی برابر با هر یک از مقادیر فهرست.",
+        "بیرون فهرست: NOT IN"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN ("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IN فهرست ثابت را به چند OR تبدیل می‌کند؛ NOT IN برعکسش است ولی اگر یکی از عناصر فهرست NULL باشد، NOT IN هیچ سطری برنمی‌گرداند (تلهٔ شمارهٔ ۹) — برای زیرکوئری‌ها به‌جایش NOT EXISTS بزن.",
+      "trap": "در NOT IN که زیرکوئری NULL برگرداند نتیجهٔ کل خالی می‌شود؛ با فهرست ثابت هم اگر NULL بنویسی همین‌طور.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "IN",
+          "d": "چیکار می‌کند؟ چک می‌کند مقدار ستون «یکی از اعضای لیست» باشد. وظیفه‌اش کوتاه‌کردن زنجیرهٔ ORهای طولانی است: City IN ('Tehran','Isfahan') دقیقاً معادل City='Tehran' OR City='Isfahan' است ولی خواناتر. NOT IN یعنی «هیچ‌کدام از لیست نیست» — تلهٔ معروفش با NULL را در تمرین تله‌ها می‌بینیم.",
+          "x": "WHERE City IN ('Tehran', 'Isfahan')"
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+        "اجرا کن — بدون هیچ ORی.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w4-05",
+      "world": "W4",
+      "title": "ISNULL / COALESCE",
+      "syllabusTags": [
+        "ISNULL",
+        "COALESCE"
+      ],
+      "difficulty": 2,
+      "story": "برای گزارش، شهرهای خالی را باید با برچسب جایگزین کنیم. ISNULL دو پارامتر دارد و مال T-SQL است؛ COALESCE چند پارامتر می‌گیرد و استانداردتر است.",
+      "task": "از جدول Person ستون FullName و شهری برگردان که به‌جای NULL مقدار 'Unknown' بنشیند و نام ستون خروجی CityInfo باشد (با AS).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, -- ستون شهر با جایگزین NULL\nFROM Person\n",
+      "hints": [
+        "ISNULL(x, y): اگر x=NULL باشد y برمی‌گرداند.",
+        "معادل COALESCE: COALESCE(City, 'Unknown')",
+        "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person"
+      ],
+      "solution": "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ISNULL"
+        ],
+        "mustNotInclude": [
+          "IFNULL",
+          "NVL("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IFNULL مال MySQL و NVL مال Oracle است — در SQL Server جوابشان رد می‌شود. ISNULL(x,y) نوع خروجی را از x برمی‌دارد؛ COALESCE بر اساس همهٔ آرگومان‌ها تصمیم می‌گیرد.",
+      "trap": "تلهٔ لهجه: IFNULL و NVL در امتحان SQL Server نادرست‌اند.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "ISNULL(value, replacement)",
+          "d": "چیکار می‌کند؟ اگر ورودی اول NULL باشد، مقدار دوم را به‌جایش می‌گذارد؛ وگرنه خود مقدار اول را برمی‌گرداند. وظیفه‌اش «پوشاندن» دادهٔ خالی با متن معقول است (مثلاً Unknown) — مخصوصاً برای گزارش‌ها. دادهٔ جدول عوض نمی‌شود؛ فقط خروجی کوئری تغییر می‌کند.",
+          "x": "ISNULL(City, 'Unknown') AS CityInfo"
+        },
+        {
+          "t": "COALESCE(a, b, c, ...)",
+          "d": "چیکار می‌کند؟ از بین چند مقدار، «اولین مقدار غیر NULL» را برمی‌گرداند. وظیفه‌اش مثل ISNULL است ولی استانداردتر و چندتایی: مثلاً COALESCE(NickName, FullName, 'بدون نام')."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+        "اجرا کن — جاهای خالی شهر باید Unknown شوند و نام ستون CityInfo باشد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w4-06",
+      "world": "W4",
+      "title": "GETDATE / DATEPART / DATEADD / DATEDIFF",
+      "syllabusTags": [
+        "GETDATE",
+        "DATEPART",
+        "DATEADD",
+        "DATEDIFF"
+      ],
+      "difficulty": 3,
+      "story": "گواهی‌هایی داریم که تاریخ‌شان در آینده است (ثبت‌شدهٔ سال‌های بعد). با توابع تاریخ می‌فهمیم کدام‌ها هنوز نگرفته شده‌اند و چقدر تا آن‌ها فاصله داریم.",
+      "task": "از جدول Certificate برای سطرهایی که [Date] آن‌ها بعد از امروز است (Date > GETDATE())، سه ستون برگردان: CertID، [Date] و فاصلهٔ روزها از امروز با DATEDIFF(DAY, GETDATE(), [Date]) با نام DaysAhead.",
+      "db": "certdb",
+      "starterSQL": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead\nFROM Certificate\nWHERE -- گواهی‌های آینده\n",
+      "hints": [
+        "تاریخ امروز: GETDATE() — معادل NOW() در MySQL.",
+        "شرط آینده: [Date] > GETDATE()",
+        "DATEDIFF(DAY, شروع, پایان) تعداد مرز روز بین دو تاریخ را می‌شمارد."
+      ],
+      "solution": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate WHERE [Date] > GETDATE();",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GETDATE",
+          "DATEDIFF"
+        ],
+        "mustNotInclude": [
+          "NOW(",
+          "DATE_FORMAT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "DATEPART(YEAR, d)، DATEADD(MONTH, 3, d)، DATEDIFF(DAY, a, b) مثلث تاریخ T-SQL‌اند. DATEDIFF تعداد «مرزهای» واحد را می‌شمارد نه کل فاصله: DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1.",
+      "trap": "پارامتر اول این توابع بدون کوتیشن است: DATEDIFF(DAY, ...) نه 'DAY'. و NOW() مال MySQL است.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GETDATE()",
+          "d": "چیکار می‌کند؟ تاریخ و ساعت «الان» سیستم را برمی‌گرداند. وظیفه‌اش نقطهٔ مقایسه برای کار با زمان است: امروز، دیروز، امسال و... همیشه نسبت به GETDATE محاسبه می‌شوند.",
+          "x": "WHERE [Date] > GETDATE()"
+        },
+        {
+          "t": "DATEDIFF(part, a, b)",
+          "d": "چیکار می‌کند؟ فاصلهٔ بین دو تاریخ را به یک واحد مشخص می‌دهد (DAY، MONTH، YEAR و...). چطور: DATEDIFF(DAY, GETDATE(), [Date]) یعنی «از امروز تا این تاریخ چند روز فاصله است؟» — برای تاریخ آینده عدد مثبت می‌شود.",
+          "x": "DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead"
+        },
+        {
+          "t": "DATEADD و DATEPART",
+          "d": "DATEADD(DAY, 7, تاریخ) یعنی ۷ روز بعدش؛ DATEPART(YEAR, تاریخ) یعنی سالِ آن تاریخ. وظیفهٔ هر سه تابع: ساختن و تجزیه‌کردن تاریخ‌ها."
+        },
+        {
+          "t": "براکت [ ]",
+          "d": "Date در SQL Server کلمهٔ حساس سیستم است؛ با براکت [Date] می‌گوییم «منظورم نام ستون است». هر وقت نام ستونی با کلمات رزروشده گیر کرد، براکت بگذار."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate",
+        "شرط: WHERE [Date] > GETDATE(); — فقط گواهی‌های آینده.",
+        "اجرا کن؛ ستون DaysAhead باید عدد روزهای مانده تا هر گواهی باشد.",
+        "ثبت جواب."
+      ]
+    }
+  ]
+}

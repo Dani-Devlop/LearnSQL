@@ -1,0 +1,374 @@
+{
+  "world": "W6",
+  "title": "Les JOIN",
+  "levels": [
+    {
+      "id": "w6-01",
+      "world": "W6",
+      "title": "INNER JOIN",
+      "syllabusTags": [
+        "INNER JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "INNER JOIN garde seulement les lignes qui ont une correspondance dans les deux tables. Nous voulons les clients qui ont passé des commandes, avec le nom de l'entreprise et l'identifiant de commande.",
+      "task": "Depuis la table Customers avec l'alias c et la table Orders avec l'alias o, renvoie les colonnes c.CompanyName et o.OrderID en utilisant INNER JOIN sur les colonnes clés.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nINNER JOIN Orders o\nON -- les colonnes de correspondance\n",
+      "hints": [
+        "Les clés : c.CustomerID = o.CustomerID",
+        "INNER JOIN est identique à un JOIN tout court.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INNER JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "INNER JOIN ne ramène que les correspondances ; un client sans commandes et une commande sans client sont éliminés. Les alias de tables dans un JOIN sont pratiquement obligatoires.",
+      "trap": "N'oublie pas la condition ON ; un JOIN sans ON donne une erreur de syntaxe.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Que signifie JOIN ?",
+          "d": "Que fait-il ? Il aligne des lignes de deux tables côte à côte à partir d'une « colonne partagée » — par exemple chaque commande avec les détails de son client. Son rôle : ouvrir les données normalisées : les données sont réparties dans différentes tables, et JOIN les montre à nouveau ensemble."
+        },
+        {
+          "t": "INNER JOIN ... ON",
+          "d": "Que fait-il ? Il ne ramène que les lignes qui ont une paire dans « les deux » tables : le client qui a des commandes et la commande qui a un client. Comment ça marche ? FROM première-table alias INNER JOIN deuxième-table alias ON la condition d'appariement — la condition ON est d'habitude une égalité de clés. Des alias courts comme c et o, pour la lisibilité.",
+          "x": "FROM Customers c INNER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "Écris : SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Relie : INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Exécute ; les clients sans commandes ne doivent pas apparaître (INNER !).",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w6-02",
+      "world": "W6",
+      "title": "LEFT JOIN",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "Maintenant nous voulons tous les clients — même « Bolido Comidas », qui n'a jamais passé de commande. Une ligne de gauche sans correspondance arrive avec des colonnes NULL côté droit.",
+      "task": "Tous les clients avec leurs identifiants de commande (s'il y en a) — avec LEFT JOIN. Noms de colonnes : CompanyName et OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- passe le type de JOIN à LEFT\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "LEFT JOIN garde chaque ligne de la table de gauche (Customers).",
+        "Pour un client sans commande, o.OrderID devient NULL.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN = LEFT OUTER JOIN. Les lignes de gauche sans correspondance arrivent une fois avec des NULL ; les lignes avec plusieurs correspondances reviennent une fois par correspondance (les commandes en double d'un client).",
+      "trap": "Le nombre de lignes qu'un LEFT JOIN renvoie peut être plus grand que le nombre de lignes de la table de gauche (à cause des correspondances multiples).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LEFT JOIN",
+          "d": "Que fait-il ? Il ramène « toutes » les lignes de la table de gauche (la première table du FROM) plus tout ce qui a correspondu dans la table de droite ; si une ligne de gauche n'a pas de correspondance, les colonnes de droite deviennent NULL. Son rôle, c'est la question « tous les X avec leur Y (s'ils en avaient) » : tous les clients, même sans commandes.",
+          "x": "FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER ou LEFT ?",
+          "d": "INNER : seulement les paires. LEFT : toute la gauche + les paires. Si un client sans commandes doit quand même apparaître dans la sortie, c'est sûrement LEFT. Dans la sortie, NULL dans les colonnes de la table de droite signifie « n'avait pas de correspondance »."
+        }
+      ],
+      "steps": [
+        "Écris la même requête INNER mais au lieu d'INNER écris : LEFT JOIN",
+        "Exécute ; cette fois les clients sans commandes arrivent aussi, et leur OrderID est NULL.",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w6-03",
+      "world": "W6",
+      "title": "RIGHT JOIN",
+      "syllabusTags": [
+        "RIGHT JOIN",
+        "JOIN"
+      ],
+      "difficulty": 2,
+      "story": "La table Orders a une « commande invité » sans client (son CustomerID est NULL). RIGHT JOIN garde chaque ligne de la table de droite ; cette commande arrive avec un nom d'entreprise NULL.",
+      "task": "Renvoie toutes les commandes avec leurs noms d'entreprise — avec RIGHT JOIN de Customers vers Orders. Colonnes : CompanyName et OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nRIGHT JOIN Orders o\nON -- les clés\n",
+      "hints": [
+        "Dans un RIGHT JOIN, la table à droite du JOIN (ici Orders) arrive en entier.",
+        "La commande invité arrive avec CompanyName=NULL.",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "RIGHT JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "RIGHT JOIN = RIGHT OUTER JOIN ; le même LEFT JOIN avec les rôles échangés. N'importe quel RIGHT JOIN peut s'écrire comme un LEFT JOIN équivalent — échange juste les deux tables.",
+      "trap": "Dans les corrigés, écrire l'équivalent LEFT d'un RIGHT est d'habitude accepté aussi ; mais si la question demande explicitement RIGHT JOIN, écris exactement ça.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "RIGHT JOIN",
+          "d": "Que fait-il ? L'inverse de LEFT : « toutes » les lignes de la table de droite + leurs paires à gauche ; une ligne sans paire reçoit NULL côté gauche. Son rôle : voir tous les X de la deuxième table : toutes les commandes avec le nom du client. Note : tout RIGHT peut s'écrire avec LEFT en échangeant les deux tables ; en pratique, la plupart des gens écrivent LEFT.",
+          "x": "FROM Customers c RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID"
+        }
+      ],
+      "steps": [
+        "Écris : SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Relie : RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Exécute ; toutes les commandes doivent revenir (même si leur client n'est pas dans la liste).",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w6-04",
+      "world": "W6",
+      "title": "FULL OUTER JOIN",
+      "syllabusTags": [
+        "FULL OUTER",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "FULL OUTER JOIN garde chaque ligne des deux côtés : le client sans commandes à gauche + la commande invité à droite. Ce niveau est exactement cette combinaison !",
+      "task": "Renvoie tous les clients et toutes les commandes avec FULL OUTER JOIN ; colonnes : CompanyName et OrderID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\n-- complète le type de JOIN : FULL OUTER JOIN\nON c.CustomerID = o.CustomerID\n",
+      "hints": [
+        "FULL OUTER JOIN ne fait aucune distinction gauche/droite ; les sans-correspondance des deux côtés arrivent avec des NULL.",
+        "Tu verras deux lignes « fantômes » dans le résultat : Bolido (sans commandes) et la commande 11 (sans client).",
+        "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "FULL OUTER JOIN = les correspondances + les gauches sans correspondance + les droites sans correspondance. C'est l'équivalent d'un UNION du résultat du LEFT JOIN et du RIGHT JOIN (avec les correspondances en doublon retirées).",
+      "trap": "FULL OUTER JOIN est le type le plus rare ; si tu prends sa réponse pour un INNER, tu perds les lignes sans correspondance.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FULL OUTER JOIN",
+          "d": "Que fait-il ? Tout des deux côtés : toute la table de gauche + toute la table de droite + les paires côte à côte ; tout côté sans paire reçoit NULL dans les colonnes de l'autre côté. Son rôle : trouver les décalages : quel client n'a aucune commande et quelle commande n'a aucun client.",
+          "x": "FROM Customers c FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID"
+        },
+        {
+          "t": "INNER / LEFT / RIGHT / FULL en une ligne",
+          "d": "INNER : seulement les paires. LEFT : toute la gauche. RIGHT : toute la droite. FULL : tout des deux. Routine d'examen : demande-toi d'abord « qui doit apparaître même sans paire ? », puis choisis le type de JOIN."
+        }
+      ],
+      "steps": [
+        "Écris : SELECT c.CompanyName, o.OrderID FROM Customers c",
+        "Relie : FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
+        "Exécute ; les clients sans commandes et les commandes sans clients doivent tous deux arriver avec des NULL.",
+        "Soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w6-05",
+      "world": "W6",
+      "title": "anti-join : LEFT JOIN + IS NULL",
+      "syllabusTags": [
+        "LEFT JOIN",
+        "IS NULL",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Nous voulons la liste des clients qui n'ont encore passé aucune commande. Le fameux modèle anti-join : LEFT JOIN + un filtre NULL.",
+      "task": "Avec LEFT JOIN et la condition IS NULL, renvoie seulement le CompanyName des clients qui n'ont aucune ligne dans Orders.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\n-- continue à partir d'ici\n",
+      "hints": [
+        "LEFT JOIN garde chaque ligne de la table de gauche.",
+        "Pour les lignes sans correspondance, les colonnes de la table de droite deviennent NULL.",
+        "Dans WHERE écris : o.OrderID IS NULL"
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LEFT JOIN",
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "LEFT JOIN + IS NULL est exactement l'anti-join ; c'est l'équivalent de NOT EXISTS, mais attention à une colonne de condition nullable dans NOT IN.",
+      "trap": "Si tu mets la condition de la table de droite dans ON au lieu de WHERE, le résultat change : ON o.OrderID IS NULL signifie filtrer au moment de la correspondance, pas après — essaie !",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Le modèle anti-join",
+          "d": "La question « lesquels n'en ont pas ? » (un client sans commandes) se résout avec LEFT JOIN + WHERE IS NULL : LEFT JOIN ramène tout le monde ; pour ceux sans commandes, les colonnes de la table de droite deviennent NULL ; donc WHERE o.OrderID IS NULL garde exactement ceux-là. Son rôle : trouver « les absents » avec un JOIN.",
+          "x": "WHERE o.OrderID IS NULL"
+        },
+        {
+          "t": "Pourquoi WHERE convient-il ici ?",
+          "d": "Dans le piège 11 tu verras qu'une condition sur la « table de droite » va d'habitude dans ON ; mais voici l'exception : comme nous voulons justement le NULL, la condition IS NULL doit venir après le JOIN dans WHERE pour qu'elle filtre les lignes sans paire."
+        }
+      ],
+      "steps": [
+        "Écris : SELECT c.CompanyName FROM Customers c",
+        "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
+        "Filtre : WHERE o.OrderID IS NULL; — seulement ceux sans commandes.",
+        "Exécute et soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w6-06",
+      "world": "W6",
+      "title": "Le JOIN à trois tables",
+      "syllabusTags": [
+        "JOIN",
+        "INNER JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Nom d'entreprise + identifiant de commande + nom de produit + quantité : pour cette combinaison, il faut aller de Orders vers Customers et de OrderDetails vers Products — la chaîne classique à trois tables de Northwind.",
+      "task": "Avec une chaîne de JOIN à travers Orders (o), Customers (c), OrderDetails (od) et Products (p), renvoie les colonnes c.CompanyName, o.OrderID, p.ProductName et od.Quantity ; seulement les commandes 1 à 3.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity\nFROM Orders o\nINNER JOIN Customers c ON o.CustomerID = c.CustomerID\n-- complète les deux autres JOIN\n",
+      "hints": [
+        "La chaîne : o → od via od.OrderID = o.OrderID ; od → p via p.ProductID = od.ProductID",
+        "Chaque nouveau JOIN a la même forme de ON.",
+        "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3"
+      ],
+      "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "Les JOIN s'exécutent de gauche à droite : le résultat de chaque JOIN devient la table de gauche du JOIN suivant. Avec INNER, l'ordre des JOIN ne change pas le résultat, mais il change la lisibilité.",
+      "trap": "Dans un JOIN à trois tables, référence toujours les colonnes de même nom (comme UnitPrice qui vit dans deux tables) avec l'alias complet, sinon tu obtiens 'ambiguous column'.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Les JOIN à trois tables et plus",
+          "d": "Que fait-il ? Chaque INNER JOIN attache une nouvelle table au résultat en cours ; ça construit une chaîne : commande → client, commande → détails, détails → produit. Son rôle : construire un rapport complet à partir de plusieurs tables. Comment : écris INNER JOIN ... ON ... l'un après l'autre ; chaque ON doit se référer aux tables disponibles jusqu'ici.",
+          "x": "INNER JOIN OrderDetails od ON od.OrderID = o.OrderID"
+        },
+        {
+          "t": "Guide pour écrire la chaîne",
+          "d": "Pars de la table « centrale » (ici Orders) et demande-toi chaque fois : « pour ma prochaine colonne, quelle table me faut-il et quelle clé la relie ? » — si tu te perds, regarde le panneau d'animation du JOIN."
+        }
+      ],
+      "steps": [
+        "Départ : SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o",
+        "Premier JOIN : INNER JOIN Customers c ON o.CustomerID = c.CustomerID",
+        "Deuxième JOIN : INNER JOIN OrderDetails od ON od.OrderID = o.OrderID",
+        "Troisième JOIN : INNER JOIN Products p ON p.ProductID = od.ProductID",
+        "Filtre et trie : WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
+        "Exécute et soumets ta réponse."
+      ]
+    },
+    {
+      "id": "w6-07",
+      "world": "W6",
+      "title": "bonus : self-join et alias",
+      "syllabusTags": [
+        "JOIN",
+        "AS"
+      ],
+      "difficulty": 4,
+      "bonus": true,
+      "story": "La table Employees se référence elle-même dans la colonne ManagerID. Pour voir « nom de l'employé + nom du manager », il faut JOINer la table avec elle-même deux fois sous deux alias différents — ça s'appelle un self-join.",
+      "task": "Utilise deux fois la table Employees : avec l'alias e pour l'employé et l'alias m pour le manager ; colonnes en sortie : e.FullName nommée Employee et m.FullName nommée Manager. Ramène chaque employé, même ceux sans manager (LEFT JOIN).",
+      "db": "shopdb",
+      "starterSQL": "SELECT e.FullName AS Employee, m.FullName AS Manager\nFROM Employees e\n-- JOINe la deuxième table ; condition : e.ManagerID = m.EmployeeID\n",
+      "hints": [
+        "Un self-join, c'est JOINer une table avec elle-même ; deux alias différents sont obligatoires.",
+        "Comme le manager de certains employés est NULL, utilise LEFT JOIN pour que chaque employé arrive.",
+        "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+      ],
+      "solution": "SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID ORDER BY e.EmployeeID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "JOIN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "join-animation",
+      "explain": "Sans alias, JOINer une table avec elle-même est impossible, car les références deviennent ambiguës. Le même modèle s'applique aux organigrammes, aux catégories en arbre et aux tables généalogiques.",
+      "trap": "Sans LEFT JOIN, les employés sans manager (Nancy et Andrew) disparaissent de la sortie.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "Self-join — une table avec elle-même",
+          "d": "Que fait-il ? Il ouvre « la même table » deux fois dans une seule requête — comme si tu mettais deux copies côte à côte. Son rôle : les relations à l'intérieur d'une table : employé ← manager, où les deux vivent dans la table Employees. Comment ça marche ? Deux alias différents sont obligatoires : e pour l'employé, m pour le manager ; JOIN sur e.ManagerID = m.EmployeeID.",
+          "x": "FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID"
+        },
+        {
+          "t": "Pourquoi LEFT ?",
+          "d": "Tout le monde n'a pas de manager (le grand patron ne rend de comptes à personne !) — avec INNER nous les perdrions. LEFT ramène chaque employé et met Manager à NULL pour ceux sans manager."
+        }
+      ],
+      "steps": [
+        "Écris : SELECT e.FullName AS Employee, m.FullName AS Manager FROM Employees e",
+        "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
+        "Exécute ; ceux sans manager avec Manager=NULL doivent arriver aussi.",
+        "Soumets ta réponse. (Ce niveau est un bonus — une étoile en plus !)"
+      ]
+    }
+  ]
+}

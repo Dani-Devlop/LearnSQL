@@ -1,0 +1,218 @@
+{
+  "world": "W2",
+  "title": "DML – Insert/Update/Delete",
+  "levels": [
+    {
+      "id": "w2-01",
+      "world": "W2",
+      "title": "INSERT: komplett, teilweise und mehrzeilig",
+      "syllabusTags": [
+        "INSERT",
+        "IDENTITY"
+      ],
+      "difficulty": 2,
+      "story": "Vier neue Personen wollen sich anmelden. Die Spalte PersonID kommt automatisch aus IDENTITY, deshalb listen wir sie im INSERT nie auf.",
+      "task": "Mach drei Inserts in Person: 1) eine komplette Zeile (Kian Farhadi, Stadt Yazd, Alter 22), 2) eine teilweise Zeile mit nur FullName=Lila Naderi, 3) einen mehrzeiligen INSERT für zwei Personen: Omid Tabatabaei/Qom/33 und Parisa Jamshidi/Kerman/29. Gib am Ende alle Zeilen zurück.",
+      "db": "certdb",
+      "starterSQL": "INSERT INTO Person (FullName, City, Age)\n-- schreibe die drei Inserts; beende mit SELECT * FROM Person\n",
+      "hints": [
+        "Die komplette Form: INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22)",
+        "Teilweiser Insert: Nenne nur die Spalten, für die du Werte hast; der Rest wird NULL.",
+        "Mehrzeilig: VALUES (...), (...)"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22);\nINSERT INTO Person (FullName) VALUES ('Lila Naderi');\nINSERT INTO Person (FullName, City, Age) VALUES ('Omid Tabatabaei', 'Qom', 33), ('Parisa Jamshidi', 'Kerman', 29);\nSELECT * FROM Person ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INSERT INTO"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "INSERT INTO t (spalten) VALUES (...); Die Spaltenliste ist optional, aber sie zu schreiben ist sicherer und lesbarer. Ein teilweiser Insert lässt NULL in den Spalten, die du überspringst; ist eine Spalte NOT NULL, bekommst du einen Fehler.",
+      "trap": "Manuelles Einfügen in eine IDENTITY-Spalte (etwa PersonID=9) ohne SET IDENTITY_INSERT schlägt fehl – Falle #13, vollständig geübt in W8.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "INSERT INTO ... VALUES",
+          "d": "Was macht er? Er fügt einer Tabelle eine „neue“ Zeile hinzu. Seine Aufgabe: Er füllt die Tabelle mit Daten. Wie funktioniert er? Schreibe die Spaltenliste explizit: INSERT INTO Person (FullName, City, Age), dann VALUES ('...', '...', ...); die Anzahl der Werte muss genau zur Anzahl der Spalten passen.",
+          "x": "INSERT INTO Person (FullName, City, Age) VALUES ('Ali', 'Tehran', 34);"
+        },
+        {
+          "t": "Teilweiser Insert",
+          "d": "Wenn du nur einige Spalten listest, bekommen die restlichen NULL (solange sie nicht NOT NULL sind). Schreibe die IDENTITY-Spalte gar nicht erst hin – SQL baut die ID von selbst."
+        },
+        {
+          "t": "Mehrzeiliger Insert",
+          "d": "Was macht er? Er fügt mehrere Zeilen mit einer Anweisung ein – schneller als mehrere einzelne. So geht's: mehrere Klammergruppen, getrennt durch Kommas.",
+          "x": "VALUES ('Omid', 'Qom', 33), ('Parisa', 'Kerman', 29)"
+        }
+      ],
+      "steps": [
+        "Insert 1 (komplett): die drei Spalten FullName, City, Age mit den Werten 'Kian Farhadi', 'Yazd', 22.",
+        "Insert 2 (teilweise): nur die Spalte FullName mit dem Wert 'Lila Naderi' – City und Age bleiben leer.",
+        "Insert 3 (mehrzeilig): ein INSERT für zwei Personen: 'Omid Tabatabaei'/'Qom'/33 und 'Parisa Jamshidi'/'Kerman'/29.",
+        "Führe am Ende SELECT * FROM Person; aus und sieh dir die neuen Zeilen an.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w2-02",
+      "world": "W2",
+      "title": "UPDATE und die Gefahr ohne WHERE",
+      "syllabusTags": [
+        "UPDATE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Mariam Ahmadis Stadt wurde falsch erfasst und muss korrigiert werden. Denk dran: Ein UPDATE ohne WHERE überschreibt jede einzelne Zeile – ein klassisches Desaster in Prüfung und Job!",
+      "task": "Ändere die Stadt (City) der Zeile mit PersonID 2 auf 'Shiraz' und gib die Zeile dann mit SELECT zurück.",
+      "db": "certdb",
+      "starterSQL": "UPDATE Person\nSET -- Spalte und Wert\n-- vergiss WHERE nicht!\n",
+      "hints": [
+        "Form: UPDATE tabelle SET spalte=wert WHERE bedingung",
+        "Mehrere Spalten werden mit Kommas getrennt: SET City='X', Age=30",
+        "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2"
+      ],
+      "solution": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;\nSELECT * FROM Person WHERE PersonID = 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UPDATE",
+          "WHERE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "UPDATE wählt zuerst die Zeilen mit WHERE aus und wendet dann SET auf alle an. Schau nach der Meldung „1 row updated“ im Tab „Meldungen“; ist die Zahl größer als erwartet, ist dein WHERE verloren gegangen.",
+      "trap": "UPDATE ohne WHERE = die ganze Tabelle ändern! Profi-Gewohnheit: Erst ein SELECT mit demselben WHERE ausführen, dann daraus ein UPDATE machen.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UPDATE ... SET",
+          "d": "Was macht er? Er ändert den Wert von Spalten in „bestehenden“ Zeilen – keine Zeile kommt dazu oder geht weg. Seine Aufgabe: Daten korrigieren. Wie funktioniert er? UPDATE tabellen_name SET spalte = neuer Wert, dann WHERE bedingung.",
+          "x": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;"
+        },
+        {
+          "t": "WHERE im UPDATE",
+          "d": "Seine Aufgabe: Er entscheidet, „welche Zeilen“ gemeint sind. Der gefährlichste Fehler in Prüfung und Praxis: UPDATE ohne WHERE! Dann ändert sich „jede“ Zeile der Tabelle, und nichts kommt zurück. Schreibe das WHERE immer zuerst.",
+          "x": "... WHERE PersonID = 2;"
+        }
+      ],
+      "steps": [
+        "Schreibe: UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2; – nur Zeile Nummer 2 ändert sich.",
+        "Führe es aus (eine Meldung sagt dir, wie viele Zeilen sich geändert haben).",
+        "Führe dann SELECT * FROM Person WHERE PersonID = 2; aus und sieh dir die Änderung an.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w2-03",
+      "world": "W2",
+      "title": "DELETE + WHERE",
+      "syllabusTags": [
+        "DELETE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Nach der neuen Regel müssen Personen über 40 die Testtabelle verlassen. Löschen ist genauso gefährlich wie Ändern; ohne WHERE heißt es: alles weg.",
+      "task": "Lösche (DELETE) die Zeilen der Tabelle Person, deren Age größer als 40 ist, und gib danach die übrig gebliebene Liste zurück.",
+      "db": "certdb",
+      "starterSQL": "DELETE FROM Person\n-- vervollständige die Bedingung; dann SELECT * FROM Person\n",
+      "hints": [
+        "Form: DELETE FROM tabelle WHERE bedingung",
+        "Nur Reza Karimi, 41 Jahre alt, geht.",
+        "DELETE FROM Person WHERE Age > 40; dann SELECT * FROM Person"
+      ],
+      "solution": "DELETE FROM Person WHERE Age > 40;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DELETE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "DELETE entfernt Zeilen, aber die Tabellenstruktur und der IDENTITY-Zähler bleiben. Das Löschen einer Zeile, auf die eine andere Tabelle über einen FK verweist, schlägt fehl (entferne zuerst die Kinder).",
+      "trap": "DELETE ohne WHERE wischt alle Zeilen weg – Falle #4: Lerne, DELETE vs. TRUNCATE vs. DROP auseinanderzuhalten.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "DELETE FROM",
+          "d": "Was macht er? Er „entfernt vollständig“ die Zeilen, die zur Bedingung passen; die Tabelle und ihre Struktur bleiben. Seine Aufgabe: ungewollte Daten ausräumen. Wie funktioniert er? DELETE FROM tabellen_name WHERE bedingung; Lässt du das WHERE weg, wird jede Zeile gelöscht – prüfe das WHERE also immer erst im Kopf.",
+          "x": "DELETE FROM Person WHERE Age > 40;"
+        }
+      ],
+      "steps": [
+        "Schreibe: DELETE FROM Person WHERE Age > 40;",
+        "Führe es aus.",
+        "Sieh dir die Überlebenden mit SELECT * FROM Person; an – niemand über 40 sollte übrig bleiben.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w2-04",
+      "world": "W2",
+      "title": "SELECT INTO und INSERT..SELECT",
+      "syllabusTags": [
+        "SELECT INTO",
+        "INSERT"
+      ],
+      "difficulty": 3,
+      "story": "Für ein Backup wollen wir aus den „Tehran“-Zeilen eine neue Tabelle bauen. SELECT INTO baut die Zieltabelle ganz von selbst; INSERT..SELECT füllt nur eine Tabelle, die es schon gibt.",
+      "task": "Erstelle mit SELECT INTO eine Tabelle namens PersonBackup mit den Spalten PersonID und FullName aus den Zeilen, in denen City='Tehran' ist; gib dann den Inhalt von PersonBackup zurück.",
+      "db": "certdb",
+      "starterSQL": "SELECT PersonID, FullName\n-- vervollständige INTO und FROM; dann SELECT * FROM PersonBackup\n",
+      "hints": [
+        "INTO kommt genau vor FROM: SELECT ... INTO neuetabelle FROM ...",
+        "Setze die Bedingung ins WHERE.",
+        "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+      ],
+      "solution": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';\nSELECT * FROM PersonBackup;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INTO"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "SELECT INTO baut eine neue Tabelle mit derselben Struktur wie die Ausgabespalten und füllt sie; perfekt für ein schnelles Backup. Existiert die Tabelle schon, bekommst du einen Fehler; dann nimmst du INSERT INTO ... SELECT.",
+      "trap": "INTO gehört nur zu SELECT INTO; bei INSERT INTO steht es woanders. Verwechsle sie nicht.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "SELECT INTO",
+          "d": "Was macht er? Beim Lesen der Daten erstellt er auch eine „ganz neue“ Tabelle und schüttet das Query-Ergebnis hinein. Seine Aufgabe: ein schnelles Backup oder ein Query-Ergebnis als Tabelle. Wie funktioniert er? Du schreibst INTO nach der Spaltenliste; der Name der neuen Tabelle darf noch nicht existieren – die Tabelle baut er selbst.",
+          "x": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+        },
+        {
+          "t": "Der Unterschied zu INSERT INTO ... SELECT",
+          "d": "SELECT INTO „baut die Tabelle selbst“; INSERT INTO ... SELECT füllt nur eine bereits gebaute Tabelle mit Daten. Beide kopieren das Ergebnis einer Query."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';",
+        "Führe es aus – die Tabelle PersonBackup ist jetzt erstellt.",
+        "Schau hinein mit SELECT * FROM PersonBackup; (nur die Tehran-Leute, zwei Spalten).",
+        "Schicke deine Antwort ab."
+      ]
+    }
+  ]
+}

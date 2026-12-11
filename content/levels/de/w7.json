@@ -1,0 +1,490 @@
+{
+  "world": "W7",
+  "title": "UNION / CASE / SUBQUERY",
+  "levels": [
+    {
+      "id": "w7-01",
+      "world": "W7",
+      "title": "UNION – Kombinieren und Duplikate entfernen",
+      "syllabusTags": [
+        "UNION",
+        "SELECT"
+      ],
+      "difficulty": 2,
+      "story": "Die Städte der Kunden (City) und die Versandziele (ShipCity) sind zwei getrennte Listen; mit UNION kannst du sie in eine Spalte zusammenführen. UNION entfernt Duplikate automatisch.",
+      "task": "Kombiniere die einzigartigen Städte: SELECT City FROM Customers und SELECT ShipCity FROM Orders mit UNION (ohne ALL).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- füge das UNION hinzu\n",
+      "hints": [
+        "Die Form: SELECT City FROM Customers UNION SELECT ShipCity FROM Orders",
+        "Beide SELECTs müssen dieselbe Anzahl und Reihenfolge an Spalten haben.",
+        "Standardmäßig verhält sich UNION wie DISTINCT."
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION"
+        ],
+        "mustNotInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "UNION wirkt wie ein DISTINCT über das ganze kombinierte Ergebnis; NULLs werden auch untereinander dedupliziert. Die Ausgabespaltennamen kommen vom ersten SELECT.",
+      "trap": "Falle #10: Die Spaltenanzahl und die Typ-Reihenfolge müssen in beiden SELECTs passen; und ORDER BY auch – nur einmal, ganz am Ende.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION",
+          "d": "Was macht es? Es stapelt die Ergebnisse zweier SELECTs „übereinander“ (nicht nebeneinander!) und entfernt Duplikate. Seine Aufgabe ist das Kombinieren gleichgeformter Listen: Kundenstädte + Bestellziele = eine einzigartige Liste von Städten. Wie funktioniert es? Du schreibst zwei SELECTs und setzt UNION dazwischen.",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders"
+        },
+        {
+          "t": "UNION-Regeln",
+          "d": "Die beiden SELECTs brauchen „gleiche Spaltenanzahl“ und „kompatible Typen“; die Ausgabespaltennamen kommen vom ersten SELECT; ORDER BY nur ganz am Ende (nächstes Level)."
+        }
+      ],
+      "steps": [
+        "Erstes SELECT: SELECT City FROM Customers",
+        "UNION",
+        "Zweites SELECT: SELECT ShipCity FROM Orders;",
+        "Führe es aus; die Duplikate sind weg – jede Stadt einmal.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-02",
+      "world": "W7",
+      "title": "UNION ALL – lass die Duplikate drin",
+      "syllabusTags": [
+        "UNION",
+        "UNION ALL"
+      ],
+      "difficulty": 2,
+      "story": "Dieselben zwei Städtelisten, diesmal ohne Duplikate zu entfernen: UNION ALL. Vergleiche die Zeilenzahlen, damit der Unterschied zwischen UNION und UNION ALL richtig sitzt.",
+      "task": "Kombiniere dieselben zwei SELECTs mit UNION ALL, damit jede Zeile kommt (Duplikate inklusive).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\n-- füge UNION ALL hinzu\n",
+      "hints": [
+        "UNION ALL hat kein Duplikat-Filtern und ist schneller.",
+        "Zeilen gelten anhand des kompletten Zeilenwerts als Duplikate.",
+        "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+      ],
+      "solution": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION ALL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "8 Kundenstädte + 11 Versandstädte = 19 Zeilen in UNION ALL; in UNION bleiben nur 8 Zeilen. Fragt die Prüfung nach „allen Einträgen, auch Duplikaten“, ist die Antwort UNION ALL.",
+      "trap": "UNION (ohne ALL) ist langsamer, weil es Duplikate aufräumt; wenn Tempo zählt und Duplikate kein Problem sind, ist UNION ALL die bessere Wahl.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UNION ALL",
+          "d": "Was macht es? Es stapelt wie UNION, aber „behält die Duplikate“. Seine Aufgabe ist das Zählen/Zeigen jedes Datensatzes; es ist auch schneller, weil es keine Duplikat-Prüfung gibt. Der Unterschied zwischen UNION und UNION ALL ist Prüfungsfalle #10.",
+          "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
+        }
+      ],
+      "steps": [
+        "Schreibe dieselbe Abfrage wie im letzten Level, aber statt UNION schreib: UNION ALL",
+        "Führe es aus; die Zeilenzahl ist höher als vorher, weil die Duplikate blieben.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-03",
+      "world": "W7",
+      "title": "UNION + ORDER BY am Ende",
+      "syllabusTags": [
+        "UNION",
+        "ORDER BY"
+      ],
+      "difficulty": 3,
+      "story": "In einer UNION-Kombination ist Sortieren nur einmal erlaubt und nur ganz am Ende des ganzen Ergebnisses – nicht in jedem einzelnen SELECT.",
+      "task": "Baue dieselbe Städte-Kombination mit UNION und sortiere das Endergebnis aufsteigend nach der Spalte City (ORDER BY nur am Ende).",
+      "db": "shopdb",
+      "starterSQL": "SELECT City FROM Customers\nUNION\nSELECT ShipCity FROM Orders\n-- die letzte Sortierung\n",
+      "hints": [
+        "ORDER BY nach dem letzten SELECT, ohne Wiederholung in den mittleren Zeilen.",
+        "Die Sortierung wirkt auf die finalen Ausgabespalten (hier City).",
+        "... UNION SELECT ShipCity FROM Orders ORDER BY City"
+      ],
+      "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UNION",
+          "ORDER BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "union-animation",
+      "explain": "In SQL Server darf nur der letzte SELECT der ganzen Kombination ein ORDER BY haben; gib den mittleren SELECTs ein ORDER BY, bekommst du einen Syntaxfehler (außer mit TOP). Der Sortier-Spaltenname nutzt die finalen Ausgabenamen.",
+      "trap": "Der falsche Abkürzungsweg: SELECT ... ORDER BY City UNION ... – weil es „einmal und am Ende“ heißt, zählen Ort und Reihenfolge von ORDER BY.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ORDER BY nur am Ende",
+          "d": "Was macht es? Es sortiert das ganze kombinierte Ergebnis. Die Regel: In einer UNION-Kombination schreibst du ORDER BY nur „einmal, nach dem letzten SELECT“; ein ORDER BY zwischen zwei SELECTs ist ein Fehler (SQL denkt, du wolltest nur den oberen SELECT sortieren). Die Sortierung gilt auf den Spaltennamen des ersten SELECTs.",
+          "x": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;"
+        }
+      ],
+      "steps": [
+        "Baue die Kombination wie in Level w7-01 mit UNION.",
+        "In derselben Zeile nach dem zweiten SELECT schreib: ORDER BY City;",
+        "Führe es aus; die Ausgabe muss alphabetisch sortiert sein.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-04",
+      "world": "W7",
+      "title": "Einfaches CASE",
+      "syllabusTags": [
+        "CASE"
+      ],
+      "difficulty": 2,
+      "story": "CASE ist das Bedingungs-Konstrukt von SQL. Die einfache Form: einen Ausdruck gegen feste Werte vergleichen – wie switch.",
+      "task": "Baue für jede Person eine Spalte namens CityLabel, die bei City='Tehran' „Capital“ liefert, bei City='Isfahan' „Historic“ und für alle anderen „Other“ – mit einfachem CASE.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE City\n    -- ergänze die WHEN/THENs\n  END AS CityLabel\nFROM Person\n",
+      "hints": [
+        "Die einfache Form: CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END",
+        "ELSE ist optional; ohne ELSE werden nicht getroffene Werte zu NULL.",
+        "Jedes CASE endet mit END."
+      ],
+      "solution": "SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE",
+          "END"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "Einfaches CASE = CASE ausdruck WHEN wert THEN ergebnis ... [ELSE ergebnis] END. Ein Vergleich gegen NULL wird im einfachen CASE nie TRUE, weil man NULL nicht mit = vergleichen kann; für NULL nimm die gesuchte Form (searched CASE).",
+      "trap": "NULL-Städte fallen in ELSE, nicht in WHEN NULL – ein subtiler Prüfungspunkt!",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE – Entscheidungen in SQL",
+          "d": "Was macht es? Wie if/switch in Programmiersprachen: Für jede Zeile prüft es die Bedingungen der Reihe nach und nimmt den Wert der ersten wahren. Seine Aufgabe ist das Bauen einer berechneten Spalte aus den Daten (Etikettieren, Kategorisieren). Wie funktioniert es? CASE öffnet, WHEN/THEN in der Mitte, ELSE für den Rest, END zum Schließen – vergiss END nicht!",
+          "x": "CASE City WHEN 'Tehran' THEN 'Capital' ELSE 'Other' END"
+        },
+        {
+          "t": "Die einfache Form von CASE",
+          "d": "CASE spaltenname WHEN wert THEN ergebnis – ein „Gleichheits“-Vergleich gegen eine Spalte; für jeden Wert, der dich interessiert, baust du ein WHEN; ELSE ist für den Fall, dass nichts getroffen hat; lässt du ELSE weg und nichts trifft, wird das Ergebnis NULL.",
+          "x": "CASE City WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel"
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
+        "Führe es aus; die neue Spalte zeigt das Etikett jeder Stadt.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-05",
+      "world": "W7",
+      "title": "Searched CASE",
+      "syllabusTags": [
+        "CASE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Die searched-Form heißt CASE WHEN bedingung THEN ... – beliebige Bedingungen mit Bereichsvergleichen. Wir machen aus den Altern Altersgruppen.",
+      "task": "Baue eine Spalte namens AgeGroup: wenn Age>=35 der Wert „Senior“, wenn Age>=28 der Wert „Mid“, sonst „Junior“; zusammen mit FullName.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName,\n  CASE\n    WHEN -- die Bedingungen, der Reihe nach\n  END AS AgeGroup\nFROM Person\n",
+      "hints": [
+        "Die Form: CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END",
+        "Die Bedingungen werden von oben nach unten ausgewertet, und die erste wahre gewinnt; die Reihenfolge zählt also.",
+        "Schreib die Reihenfolge falsch herum, und alle ab 28 landen in „Mid“!"
+      ],
+      "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE WHEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "In einem searched CASE steht nach WHEN eine vollständige Bedingung (auch mehrere, verbunden mit AND/OR). Ist Age NULL, wird kein WHEN wahr und ELSE läuft.",
+      "trap": "Die Reihenfolge der WHENs: engere Bedingungen müssen oben stehen, sonst erreichst du sie nie.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Searched CASE",
+          "d": "Die zweite Form von CASE ist für den Fall, dass du eine „Bedingung“ statt einfacher Gleichheit hast: CASE WHEN bedingung THEN ergebnis – für Bereiche (Alter), Vergleiche und mehrere Bedingungen. Nach CASE kommt keine Spalte; die ganze Bedingung wohnt im WHEN.",
+          "x": "CASE WHEN Age >= 35 THEN 'Senior' ELSE 'Junior' END"
+        },
+        {
+          "t": "Die Reihenfolge der WHENs zählt!",
+          "d": "SQL nimmt das erste wahre WHEN und schaut nie auf den Rest. Schreib also von „speziell/groß“ zu „allgemein/klein“: zuerst Age >= 35, dann Age >= 28 – schreibst du es falsch herum, fallen auch alle 40-Jährigen in die Mid-Gruppe, und die Antwort wird falsch."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup",
+        "FROM Person; – ändere die Reihenfolge der WHENs nicht!",
+        "Führe es aus; prüfe an den Altern, ob die Gruppen stimmen.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-06",
+      "world": "W7",
+      "title": "CASE in Aggregatfunktionen",
+      "syllabusTags": [
+        "CASE",
+        "SUM",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "Das berühmte Muster: SUM(CASE WHEN bedingung THEN 1 ELSE 0 END) für bedingtes Zählen ohne GROUP BY – „bedingtes Zählen“.",
+      "task": "Gib aus der Tabelle Certificate zwei Spalten in einer Zeile zurück: die Anzahl der Zertifikate mit Punkten ab 18 als Passed und unter 18 als Failed – mit SUM(CASE ...) oder COUNT(CASE ...).",
+      "db": "certdb",
+      "starterSQL": "SELECT -- zwei bedingte Zählungen mit CASE\nFROM Certificate\n",
+      "hints": [
+        "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) – ein NULL-Punkte-Wert fällt in ELSE und wird null!",
+        "Wenn die NULLs nicht mitgezählt werden sollen, mach die Bedingung strenger: WHEN Score >= 18 THEN 1 ELSE 0",
+        "Dasselbe geht mit COUNT(CASE WHEN Score >= 18 THEN 1 END); NULL wird nicht gezählt."
+      ],
+      "solution": "SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CASE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Zwei Zertifikate haben 18+ (18.5 und 19) und zwei unter 18 (16.2 und 17.75); das punktelose Zertifikat kam in keins von beiden, weil die Bedingung Score>=18 bei NULL unbekannt ist und als null in ELSE fällt. Dasselbe Muster baut in GROUP BY auch Pivots.",
+      "trap": "CASE ist auch in ORDER BY erlaubt: ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CASE in einer Aggregatfunktion",
+          "d": "Das berühmte „bedingtes Zählen“-Muster: SUM(CASE WHEN bedingung THEN 1 ELSE 0 END) – es baut für jede Zeile eine 1 oder 0, und ihre Summe = die Anzahl der Zeilen, die die Bedingung erfüllen. Seine Aufgabe ist das Abgreifen mehrerer verschiedener Kennzahlen in „einer Abfrage“; Prüfer lieben dieses Muster.",
+          "x": "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed"
+        },
+        {
+          "t": "Die COUNT-Form",
+          "d": "Dieselbe Aufgabe mit COUNT: COUNT(CASE WHEN Score >= 18 THEN 1 END) – da COUNT nur Werte ungleich NULL zählt, bleibt es NULL, wenn die Bedingung nicht trifft, und wird nicht gezählt. Beide Formen sind richtig."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed, SUM(CASE WHEN Score < 18 THEN 1 ELSE 0 END) AS Failed",
+        "FROM Certificate; – kein GROUP BY.",
+        "Führe es aus; sieh dir die zwei Zahlen an und vergleiche ihre Summe mit COUNT(*).",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-07",
+      "world": "W7",
+      "title": "Unterabfrage mit IN – zukünftige Zertifikate",
+      "syllabusTags": [
+        "SUBQUERY",
+        "IN",
+        "GETDATE"
+      ],
+      "difficulty": 3,
+      "story": "Wir wollen die Leute, die in der Liste der Halter von „zukünftig registrierten Zertifikaten“ stehen. Erst die Unterabfrage, dann der äußere Filter – das Visual-Panel animiert genau diese zwei Schritte.",
+      "task": "Schreib diese Abfrage: SELECT * FROM person p WHERE p.personid IN (SELECT personid FROM Certificate c WHERE c.[Date] > GETDATE()) – dieselbe Form, nur mit den Tabellen Person und Certificate und der richtigen Spalte [Date].",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person p\nWHERE p.PersonID\n-- ergänze das IN (SELECT ... )\n",
+      "hints": [
+        "Die Unterabfrage: (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE())",
+        "IN nimmt eine Liste aus der Ausgabe der Unterabfrage; sie darf nur eine Spalte zurückgeben.",
+        "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());"
+      ],
+      "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN",
+          "GETDATE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "altSolutions": [
+        {
+          "title": "Die EXISTS-Entsprechung",
+          "sql": "SELECT * FROM Person p WHERE EXISTS (SELECT 1 FROM Certificate c WHERE c.PersonID = p.PersonID AND c.[Date] > GETDATE());",
+          "explain": "EXISTS prüft für jede äußere Zeile: „Gibt es mindestens einen Treffer?“ – auf großen Tabellen ist es meist schneller als IN."
+        },
+        {
+          "title": "Die JOIN-Entsprechung",
+          "sql": "SELECT DISTINCT p.* FROM Person p INNER JOIN Certificate c ON c.PersonID = p.PersonID WHERE c.[Date] > GETDATE();",
+          "explain": "JOIN mit DISTINCT liefert dieselben Leute; Achtung: Ali hat zwei zukünftige Zertifikate, ohne DISTINCT käme er zweimal."
+        }
+      ],
+      "explain": "Die Unterabfrage läuft zuerst und baut die Liste der PersonIDs mit „zukünftigen Zertifikaten“ (Ali und Sara), dann kommen die Person-Zeilen zurück, die in dieser Liste stehen. Diese drei Wege (IN/EXISTS/JOIN+DISTINCT) sind in der Prüfung gleichwertig.",
+      "trap": "Die Unterabfrage im IN darf genau eine Spalte zurückgeben; zwei Spalten geben einen Fehler.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Unterabfrage (SUBQUERY)",
+          "d": "Was macht sie? Ein vollständiges SELECT in Klammern sitzt innerhalb eines anderen SELECT. Ihre Aufgabe ist das Verwandeln einer Frage in zwei Schritte: „Baue zuerst die Liste der X, dann nimm die Zeilen, die in dieser Liste stehen“. Wie funktioniert sie? SQL führt die Unterabfrage in Klammern zuerst aus, baut die Liste, und IN arbeitet mit dieser Liste.",
+          "x": "WHERE PersonID IN (SELECT PersonID FROM Certificate WHERE ...)"
+        },
+        {
+          "t": "Drei gleichwertige Wege",
+          "d": "Dieselbe Frage kannst du mit IN, mit EXISTS und auch mit einem JOIN schreiben – alle drei liefern dieselbe Antwort, und alle drei werden in der Prüfung akzeptiert. Öffne nach dem Abschicken den Tab „Drei Lösungen“ und sieh, wie sie sich unterscheiden."
+        }
+      ],
+      "steps": [
+        "Schreibe die Hauptabfrage: SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+        "Führe es aus; die Leute mit einem zukünftigen Zertifikat kommen zurück.",
+        "Führe im Tab „Drei Lösungen“ auch die EXISTS- und JOIN-Formen aus und vergleiche.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-08",
+      "world": "W7",
+      "title": "Skalare Unterabfrage",
+      "syllabusTags": [
+        "SUBQUERY",
+        "AVG"
+      ],
+      "difficulty": 3,
+      "story": "Eine skalare Unterabfrage gibt nur „einen Wert“ zurück, und du kannst dagegen vergleichen wie gegen eine normale Zahl. Wir wollen die Leute, deren Alter über dem Gesamtdurchschnitt liegt.",
+      "task": "Gib die Leute zurück, deren Age größer ist als das Durchschnittsalter aller – nimm den Durchschnitt mit einer Unterabfrage in WHERE.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE Age > -- die skalare Unterabfrage\n",
+      "hints": [
+        "Die Form: WHERE Age > (SELECT AVG(Age) FROM Person)",
+        "Eine skalare Unterabfrage muss genau eine Spalte und eine Zeile zurückgeben.",
+        "Erinnerung an Falle #6: AVG auf int gibt ein int zurück – 34."
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SELECT AVG"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "Die skalare Unterabfrage läuft zuerst (Durchschnitt = 34), dann vergleicht die äußere Abfrage dagegen. Gibt die Unterabfrage mehr als eine Zeile zurück, bekommst du den Fehler „subquery returned more than 1 value“.",
+      "trap": "Eine skalare Unterabfrage darf auch in SELECT stehen: SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Skalare Unterabfrage",
+          "d": "Skalar bedeutet „einwertig“: eine Unterabfrage, die genau eine Zahl zurückgibt und an Stelle eines normalen Werts stehen darf. Ihre Aufgabe ist das Vergleichen gegen „den Gesamtdurchschnitt / das Maximum / das Minimum“, ohne die Zahl zu kennen – SQL holt die Zahl selbst.",
+          "x": "WHERE Age > (SELECT AVG(Age) FROM Person)"
+        },
+        {
+          "t": "Warum die Klammern?",
+          "d": "Die Klammern sagen „rechne das zuerst aus“. SQL nimmt den Durchschnitt einmal, und dann wird jede Zeile gegen dieselbe Zahl verglichen. Gibt die Unterabfrage mehr als einen Wert zurück, gibt es hier einen Fehler."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT * FROM Person WHERE Age > (SELECT AVG(Age) FROM Person);",
+        "Führe es aus; nur die über dem Durchschnitt sollten kommen.",
+        "Zum besseren Verstehen: Führe SELECT AVG(Age) FROM Person einzeln aus und sieh dir die Zahl an.",
+        "Schicke deine Antwort ab."
+      ]
+    },
+    {
+      "id": "w7-09",
+      "world": "W7",
+      "title": "EXISTS / NOT EXISTS und korrelierte Unterabfragen",
+      "syllabusTags": [
+        "SUBQUERY",
+        "EXISTS",
+        "JOIN"
+      ],
+      "difficulty": 3,
+      "story": "Eine korrelierte Unterabfrage „heftet sich“ an jede Zeile der äußeren Tabelle und wird für sie ausgewertet; EXISTS fragt nur „Gibt es irgendeine Zeile?“ und stoppt, sobald es den ersten Treffer findet.",
+      "task": "Gib die Firmennamen der Kunden zurück, die mindestens eine Bestellung haben – mit WHERE EXISTS über Orders, korreliert mit c.CustomerID.",
+      "db": "shopdb",
+      "starterSQL": "SELECT c.CompanyName\nFROM Customers c\nWHERE -- EXISTS mit einer korrelierten Unterabfrage\n",
+      "hints": [
+        "Die Form: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)",
+        "SELECT 1 ist eine verbreitete Konvention; EXISTS interessieren die Spalten nicht.",
+        "Entsprechungen: INNER JOIN DISTINCT oder IN – aber NOT IN hat hier NULL-Probleme, weil die CustomerID der Bestellungen NULL sein kann! Am sichersten ist NOT EXISTS."
+      ],
+      "solution": "SELECT c.CompanyName FROM Customers c WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "EXISTS"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "subquery-animation",
+      "explain": "Ein korreliertes EXISTS läuft einmal pro Kunde, und seine Ausgabe ist „existiert / existiert nicht“; ohne Treffer fliegt die äußere Zeile raus. Für einen sicheren Anti-Join: NOT EXISTS – weil es das NOT-IN-Problem mit NULL nicht hat.",
+      "trap": "Falle #9: WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) gibt gar keine Zeilen zurück, wenn die Liste ein NULL enthält; NOT EXISTS tappt nicht in diese Falle.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "EXISTS",
+          "d": "Was macht es? Es stellt nur eine Ja/Nein-Frage: „Findet sich mindestens eine Zeile?“ – gefunden heißt wahr, nicht gefunden heißt falsch; und es zieht die Hand zurück, sobald es die erste Zeile gefunden hat (es ist schnell). Seine Aufgabe ist das Prüfen der Existenz, ohne jede Zeile zu lesen.",
+          "x": "WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID)"
+        },
+        {
+          "t": "Korrelierte Unterabfrage",
+          "d": "Hier bezieht sich die Unterabfrage auf eine Spalte der äußeren Tabelle (c.CustomerID) – das heißt, sie läuft „pro Kunde“ einmal und fragt: „Hat dieser Kunde eine Bestellung?“. SELECT 1 bedeutet: Der Wert ist egal, die Existenz zählt."
+        },
+        {
+          "t": "EXISTS oder IN?",
+          "d": "EXISTS hat einen großen Vorteil: Es hat keine Mühe mit NULLs (erinnerst du dich an die NOT-IN-Falle!) und ist auf großen Tabellen meist schneller. NOT EXISTS bedeutet „es wurde nie gefunden“."
+        }
+      ],
+      "steps": [
+        "Schreibe: SELECT c.CompanyName FROM Customers c",
+        "Existenz-Bedingung: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
+        "Führe es aus; nur die Kunden mit Bestellungen sollten kommen.",
+        "Schicke deine Antwort ab."
+      ]
+    }
+  ]
+}

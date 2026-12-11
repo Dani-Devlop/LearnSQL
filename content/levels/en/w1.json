@@ -1,0 +1,426 @@
+{
+  "world": "W1",
+  "title": "DDL — Building Things",
+  "levels": [
+    {
+      "id": "w1-01",
+      "world": "W1",
+      "title": "CREATE DATABASE",
+      "syllabusTags": [
+        "CREATE",
+        "USE"
+      ],
+      "difficulty": 1,
+      "story": "Before you can build a table, you need a database. In SQL Server, each database is a self-contained container for tables, VIEWs, and procedures.",
+      "task": "Create a database named TestDB.",
+      "db": "workshopdb",
+      "starterSQL": "-- Create the TestDB database\n",
+      "hints": [
+        "The DDL command for creating a database: CREATE DATABASE name",
+        "After creating it, you step inside with USE TestDB.",
+        "CREATE DATABASE TestDB"
+      ],
+      "solution": "CREATE DATABASE TestDB;",
+      "validate": {
+        "mode": "dbCreated",
+        "expect": {
+          "name": "TestDB"
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE DATABASE"
+        ],
+        "mustNotInclude": [
+          "LIMIT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "In this sandbox, CREATE DATABASE builds a database in memory; in real SQL Server, MDF/LDF files are created on disk. To move between databases, always use USE.",
+      "trap": "CREATE DATABASE doesn't put you inside the new database; you have to run USE as well. The next level practices exactly that.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "CREATE DATABASE",
+          "d": "What does it do? It creates a brand-new empty database. Its job is building the \"container\"; we build the tables inside it later. How does it work? Just CREATE DATABASE followed by any name you like; creating it does not put you inside — to get in, you write USE.",
+          "x": "CREATE DATABASE TestDB;"
+        }
+      ],
+      "steps": [
+        "Write: CREATE DATABASE TestDB;",
+        "Run it (a success message appears in the \"Messages\" tab).",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w1-02",
+      "world": "W1",
+      "title": "CREATE TABLE + data types",
+      "syllabusTags": [
+        "CREATE",
+        "DATA TYPES"
+      ],
+      "difficulty": 2,
+      "story": "The workshopdb database is empty. We want to build the students table; picking the right data type is part of your design-exam score.",
+      "task": "In the current database, create a Student table with three columns: StudentID as int, FullName as nvarchar(50), and Age as int.",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  -- complete the columns\n)\n",
+      "hints": [
+        "General shape: CREATE TABLE name ( column type, ... )",
+        "nvarchar keeps Unicode text safe; a whole number is int.",
+        "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int)"
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int,\n  FullName nvarchar(50),\n  Age int\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "type": "int"
+                },
+                {
+                  "name": "FullName",
+                  "type": "nvarchar"
+                },
+                {
+                  "name": "Age",
+                  "type": "int"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE TABLE"
+        ],
+        "mustNotInclude": [
+          "AUTO_INCREMENT",
+          "ENGINE="
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "int for whole numbers, nvarchar(n) for Unicode text up to n characters, varchar for non-Unicode text, decimal(p,s) for exact decimals, date/datetime for dates. NVARCHAR means every character takes 2 bytes, so Unicode text is stored intact.",
+      "trap": "AUTO_INCREMENT is a MySQL thing; in SQL Server the auto-counter is named IDENTITY (a few levels from now).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "CREATE TABLE",
+          "d": "What does it do? Inside the current database it builds a table with the columns you define. Its job is defining the \"shape of the data\": every column has a name + a data type. How does it work? After the table name, inside the parentheses, you define one column per line, separated by commas.",
+          "x": "CREATE TABLE Student (StudentID int, FullName nvarchar(50), Age int);"
+        },
+        {
+          "t": "int",
+          "d": "The whole-number data type — no decimals. A good fit for age, counts, IDs. A decimal like 1.5 cannot be kept in an int."
+        },
+        {
+          "t": "nvarchar(n)",
+          "d": "The text data type, up to n characters; the N means Unicode, so text like Persian or Arabic stays intact too. Use this one for names, cities, and any other text. (Plain varchar corrupts Unicode text.)"
+        }
+      ],
+      "steps": [
+        "Write: CREATE TABLE Student ( and press Enter.",
+        "First line: StudentID int — a whole number for the ID.",
+        "Second line: FullName nvarchar(50) — text up to 50 characters.",
+        "Third line: Age int — then close the parenthesis at the end and finish with a semicolon.",
+        "Run it, then submit your answer."
+      ]
+    },
+    {
+      "id": "w1-03",
+      "world": "W1",
+      "title": "PRIMARY KEY and NOT NULL",
+      "syllabusTags": [
+        "PRIMARY KEY",
+        "NOT NULL",
+        "CONSTRAINTS"
+      ],
+      "difficulty": 2,
+      "story": "A table without a primary key is like a notebook with no page numbers. The PK makes every row unique, and NOT NULL blocks empty values.",
+      "task": "Build the Student table so that StudentID is both PRIMARY KEY and NOT NULL, FullName is NOT NULL too, and City stays optional (nullable).",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int,\n  FullName nvarchar(50),\n  City nvarchar(50)\n)\n-- add the constraints\n",
+      "hints": [
+        "A PK guarantees uniqueness + NOT NULL at once, and a table can have only one.",
+        "You can write the constraint right after the column type: StudentID int PRIMARY KEY NOT NULL",
+        "CREATE TABLE Student (StudentID int NOT NULL PRIMARY KEY, FullName nvarchar(50) NOT NULL, City nvarchar(50))",
+        "After building it, experiment: insert a row with a duplicate PersonID to see the error (in the sandbox)."
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(50)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true,
+                  "notNull": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                },
+                {
+                  "name": "City"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "PRIMARY KEY"
+        ],
+        "mustNotInclude": [
+          "UNIQUE (StudentID)"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "PK = UNIQUE + NOT NULL; a table has only one PK, but several columns can be UNIQUE. A composite PK is possible too (two columns unique together). NOT NULL means inserting without a value for that column raises an error.",
+      "trap": "A PK is automatically UNIQUE as well; writing UNIQUE next to a PK is pointless. Don't constrain nullable columns.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "PRIMARY KEY",
+          "d": "What does it do? It makes a column the table's \"primary key\". Its job is letting every row tell itself apart from the others — like a national ID number. How does it work? You write PRIMARY KEY in front of the column type; it brings two free constraints along: no duplicate values + no empty (NULL) values. A table can have only one PK.",
+          "x": "StudentID int PRIMARY KEY"
+        },
+        {
+          "t": "NOT NULL",
+          "d": "What does it do? It says this column is not allowed to stay empty. Its job is keeping the data healthy: if anyone inserts a row without a value for this column, SQL blocks them with an error. A column without NOT NULL is \"optional\" and can accept NULL.",
+          "x": "FullName nvarchar(50) NOT NULL"
+        }
+      ],
+      "steps": [
+        "Build the Student table with three columns (like the previous level).",
+        "Next to StudentID write: PRIMARY KEY — it becomes unique and NOT NULL.",
+        "Next to FullName write: NOT NULL — the name is required.",
+        "Leave City without a constraint so it stays optional (nullable).",
+        "Run it and submit your answer."
+      ]
+    },
+    {
+      "id": "w1-04",
+      "world": "W1",
+      "title": "FOREIGN KEY — the relationship between two tables",
+      "syllabusTags": [
+        "FOREIGN KEY",
+        "PRIMARY KEY",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "In certdb, the Certificate table references the Person table through its PersonID column — exactly what we're building here: the two tables Student and Enrollment linked by an FK.",
+      "task": "Build two tables: Student with StudentID as PK and FullName NOT NULL; then Enrollment with EnrollmentID as PK and StudentID as an int that is a FOREIGN KEY to Student(StudentID).",
+      "db": "workshopdb",
+      "starterSQL": "CREATE TABLE Student\n(\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment\n(\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int\n  -- define the FK here\n);\n",
+      "hints": [
+        "Inline shape: StudentID int FOREIGN KEY REFERENCES Student(StudentID)",
+        "Table-level shape: FOREIGN KEY (StudentID) REFERENCES Student(StudentID)",
+        "An FK can be NULL — meaning a row not yet linked to any student."
+      ],
+      "solution": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL\n);\n\nCREATE TABLE Enrollment (\n  EnrollmentID int NOT NULL PRIMARY KEY,\n  StudentID int FOREIGN KEY REFERENCES Student(StudentID)\n);",
+      "validate": {
+        "mode": "schema",
+        "expect": {
+          "tables": [
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StudentID",
+                  "pk": true
+                },
+                {
+                  "name": "FullName",
+                  "notNull": true
+                }
+              ]
+            },
+            {
+              "name": "Enrollment",
+              "columns": [
+                {
+                  "name": "EnrollmentID",
+                  "pk": true
+                },
+                {
+                  "name": "StudentID",
+                  "references": {
+                    "table": "Student"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "textRules": {
+        "mustInclude": [
+          "FOREIGN KEY",
+          "REFERENCES"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "An FK means the value of this column must already exist in the referenced table; otherwise the insert fails with \"FOREIGN KEY constraint failed\". Unlike a PK, a table can have several FKs, and an FK value can be NULL.",
+      "trap": "Order matters: the referenced table (Student) must be built before the table holding the FK; dropping works the other way around: child first, then parent.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "FOREIGN KEY",
+          "d": "What does it do? It \"links\" a column of the second table to the PK column of the first, creating a real relationship between the two tables. Its job is keeping the data healthy: SQL no longer allows an Enrollment row for a student who doesn't exist in Student. How does it work? After the column type you write: FOREIGN KEY REFERENCES table_name(column_name).",
+          "x": "StudentID int FOREIGN KEY REFERENCES Student(StudentID)"
+        },
+        {
+          "t": "Build order",
+          "d": "The \"parent\" table (Student) has to come first, then the \"child\" table (Enrollment) that points to it — because an FK can't point at something that doesn't exist yet."
+        }
+      ],
+      "steps": [
+        "First build Student with StudentID int PRIMARY KEY and FullName nvarchar(50) NOT NULL.",
+        "Then build Enrollment with EnrollmentID int PRIMARY KEY.",
+        "In Enrollment, define StudentID int with FOREIGN KEY REFERENCES Student(StudentID).",
+        "Run it (you can run both CREATEs at once) and submit your answer."
+      ]
+    },
+    {
+      "id": "w1-05",
+      "world": "W1",
+      "title": "ALTER TABLE: ADD / ALTER COLUMN / DROP COLUMN",
+      "syllabusTags": [
+        "ALTER",
+        "CREATE"
+      ],
+      "difficulty": 3,
+      "story": "The Student table already exists (it's created at the very start of the level). Now the structure has to adapt to new needs: a phone number, a longer city text, and dropping an unneeded column.",
+      "task": "Do three jobs with ALTER TABLE: add a Phone column of type nvarchar(20), change the City column's type to nvarchar(100), and drop the Age column.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE Student (\n  StudentID int NOT NULL PRIMARY KEY,\n  FullName nvarchar(50) NOT NULL,\n  City nvarchar(30),\n  Age int\n);\nINSERT INTO Student (StudentID, FullName, City, Age) VALUES (1, 'Ali', 'Tehran', 20), (2, 'Sara', 'Qom', 22);",
+      "starterSQL": "-- The Student table is ready; now:\n-- ALTER TABLE Student ...\n",
+      "hints": [
+        "Adding: ALTER TABLE Student ADD Phone nvarchar(20)",
+        "Changing type: ALTER TABLE Student ALTER COLUMN City nvarchar(100)",
+        "Dropping a column: ALTER TABLE Student DROP COLUMN Age"
+      ],
+      "solution": "ALTER TABLE Student ADD Phone nvarchar(20);\nALTER TABLE Student ALTER COLUMN City nvarchar(100);\nALTER TABLE Student DROP COLUMN Age;\nSELECT * FROM Student;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER TABLE",
+          "ADD",
+          "DROP COLUMN"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "In this sandbox, ALTER COLUMN is simulated with a \"table rebuild\"; in real SQL Server the data is converted too, depending on the type. ADD COLUMN with NOT NULL only works if you also provide a DEFAULT.",
+      "trap": "You can't cleanly DROP a column that is a PK or FK; drop the constraint first.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER TABLE",
+          "d": "What does it do? It changes the \"structure\" of an existing table after it's been built — without destroying its data. Its job is gradual design fixes: in the real world, after months of use, you always end up adding or dropping a column. How does it work? After ALTER TABLE table_name, one of three subcommands follows: ADD, ALTER COLUMN, or DROP COLUMN.",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ADD",
+          "d": "What does it do? It appends a \"new\" column at the end of the table. Important note: the existing rows get NULL for this new column — because it didn't exist when they were inserted.",
+          "x": "ALTER TABLE Student ADD Phone nvarchar(20);"
+        },
+        {
+          "t": "ALTER COLUMN",
+          "d": "What does it do? It changes the \"type\" or length of an existing column. Its job is fitting the structure to new data (say, cities with longer names). How: you write the new type in full; if the existing data doesn't fit the new format, SQL blocks the change with an error.",
+          "x": "ALTER TABLE Student ALTER COLUMN City nvarchar(100);"
+        },
+        {
+          "t": "DROP COLUMN",
+          "d": "What does it do? It deletes the column \"along with all its data\" for good — there's no undo. Exam warning: if the column is a PK/FK or carries a constraint, the constraint must be removed first, or DROP errors out.",
+          "x": "ALTER TABLE Student DROP COLUMN Age;"
+        }
+      ],
+      "steps": [
+        "Job 1 — adding: ALTER TABLE Student ADD Phone nvarchar(20);",
+        "Job 2 — changing type: ALTER TABLE Student ALTER COLUMN City nvarchar(100);",
+        "Job 3 — dropping: ALTER TABLE Student DROP COLUMN Age;",
+        "Run the three statements one after another (you can send them all at once), then look at the result with SELECT * FROM Student.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w1-06",
+      "world": "W1",
+      "title": "DROP vs TRUNCATE + IDENTITY(1,1) and IDENTITY(10,5)",
+      "syllabusTags": [
+        "TRUNCATE",
+        "DROP",
+        "IDENTITY",
+        "DELETE"
+      ],
+      "difficulty": 3,
+      "story": "The WLog table (a log book) with an IDENTITY(1,1) column is full of data. We want to empty it completely but keep the structure, and have the auto-counter start over — that's exactly what TRUNCATE does. If it were IDENTITY(10,5), the first automatic value would be 10 and the next 15; here we're working with (1,1).",
+      "task": "Use TRUNCATE TABLE to empty WLog, then insert a new row (only the Msg column with the value 'after') and SELECT all rows of the table; you should see the ID start at 1 instead of continuing on.",
+      "db": "workshopdb",
+      "preSQL": "CREATE TABLE WLog (\n  ID int IDENTITY(1,1) PRIMARY KEY,\n  Msg nvarchar(50) NOT NULL\n);\nINSERT INTO WLog (Msg) VALUES ('first'), ('second'), ('third');",
+      "starterSQL": "-- TRUNCATE WLog, then insert a row and look at the result\n",
+      "hints": [
+        "TRUNCATE TABLE WLog — no WHERE, no condition; just the table name.",
+        "To insert with the auto-counter, leave the ID column out of the INSERT list.",
+        "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;"
+      ],
+      "solution": "TRUNCATE TABLE WLog;\nINSERT INTO WLog (Msg) VALUES ('after');\nSELECT * FROM WLog;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TRUNCATE"
+        ],
+        "mustNotInclude": [
+          "DROP TABLE",
+          "DELETE FROM WLog"
+        ],
+        "maxStatements": 3
+      },
+      "visual": null,
+      "explain": "The differences: DELETE removes rows one by one (it takes a WHERE, doesn't reset the IDENTITY counter, and can be rolled back); TRUNCATE removes all rows in one shot and resets the counter to the seed; DROP TABLE wipes out the whole table and its structure. IDENTITY(10,5) means the first value is 10 and every insert adds 5.",
+      "trap": "TRUNCATE errors out on a table that an FK points to; remove the FK first or use DELETE. (Try it right here: TRUNCATE TABLE Person in certdb errors out because Certificate references it.)",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "TRUNCATE TABLE",
+          "d": "What does it do? It empties \"all\" the rows of a table in one very fast shot; the table itself and its columns stay. The key difference from DELETE: TRUNCATE also resets the IDENTITY counter back to its starting point (the next ID becomes 1 again), and it accepts no WHERE.",
+          "x": "TRUNCATE TABLE WLog;"
+        },
+        {
+          "t": "IDENTITY(seed, step)",
+          "d": "What does it do? It turns a column into an \"auto-counter\": on every insert, SQL writes the next number itself. The two numbers inside the parentheses say where to start and how big a step to take: IDENTITY(1,1) means 1, 2, 3, ... and IDENTITY(10,5) means 10, 15, 20, .... Its job is so nobody has to type IDs by hand.",
+          "x": "ID int IDENTITY(1,1) PRIMARY KEY"
+        }
+      ],
+      "steps": [
+        "Empty all the rows with TRUNCATE TABLE WLog;",
+        "Insert a row that only fills Msg: INSERT INTO WLog (Msg) VALUES ('after');",
+        "Look with SELECT * FROM WLog: the new row's ID should be 1, not a continuation of the old ones.",
+        "Submit your answer."
+      ]
+    }
+  ]
+}

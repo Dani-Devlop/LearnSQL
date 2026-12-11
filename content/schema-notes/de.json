@@ -1,0 +1,68 @@
+{
+  "certdb": {
+    "intro": "certdb ist eine Zertifizierungsstelle: Sie führt eine Liste von Personen und zeichnet auf, welche Zertifikate jede Person erworben hat. Sie hat zwei Tabellen, die über eine Linie (einen Fremdschlüssel) miteinander verbunden sind.",
+    "tables": [
+      {
+        "name": "Person",
+        "what": "Die Hauptliste der Personen; jede Zeile = eine Person mit Name, Stadt und Alter.",
+        "keys": "PersonID ist der Primärschlüssel und IDENTITY, d. h. er nummeriert sich selbst automatisch ab 1 und wiederholt sich nie; FullName ist erforderlich (NOT NULL); City und Age sind optional und dürfen NULL sein — wie Reza Karimi, dessen Stadt nie erfasst wurde.",
+        "links": "Sie ist die Elterntabelle und mit keiner anderen Tabelle verbunden; Certificate verbindet sich per Fremdschlüssel mit ihr."
+      },
+      {
+        "name": "Certificate",
+        "what": "Enthält die ausgestellten Zertifikate; jede Zeile = ein Zertifikat mit Ausstellungsdatum und Prüfungsergebnis.",
+        "keys": "CertID ist der automatische Primärschlüssel; PersonID ist ein Fremdschlüssel (FK), der sagt, zu welcher Person dieses Zertifikat gehört; Score darf NULL sein — wie das letzte Zertifikat, das noch kein Ergebnis hat.",
+        "links": "Sie verbindet sich über PersonID mit Person; eine Person kann mehrere Zertifikate haben (eine 1:n-Beziehung) — zum Beispiel hat Ali Rezaei zwei Zertifikate und Mariam Ahmadi nur eines."
+      }
+    ],
+    "relations": [
+      "Certificate.PersonID ← Person.PersonID — 1:n: Jedes Zertifikat hat genau einen Besitzer, und jede Person kann mehrere Zertifikate erwerben. Manche Personen (wie Reza Karimi) haben gar keine Zertifikate; um sie neben den Zertifikaten zu sehen, brauchst du einen LEFT JOIN, keinen INNER JOIN."
+    ]
+  },
+  "shopdb": {
+    "intro": "shopdb ist ein kleiner Laden: Kunden geben Bestellungen auf, Mitarbeiter erfassen die Bestellungen, und jede Bestellung besteht aus mehreren Produkten. Sie hat 5 Tabellen, die über Fremdschlüssel-Linien miteinander verbunden sind.",
+    "tables": [
+      {
+        "name": "Customers",
+        "what": "Enthält die Kunden; jede Zeile = ein Käufer (eine Firma oder eine Person) mit Stadt, Land und Ansprechpartner.",
+        "keys": "CustomerID ist der automatische Primärschlüssel; alle anderen Spalten sind optional außer CompanyName.",
+        "links": "Orders verbindet sich über CustomerID mit dieser Tabelle. Hinweis: In den Daten gibt es eine Gastbestellung mit CustomerID = NULL (eine Bestellung ohne Kunden) — ideal, um RIGHT/FULL JOIN zu üben."
+      },
+      {
+        "name": "Employees",
+        "what": "Enthält die Vertriebsmitarbeiter; jede Zeile = ein Mitarbeiter des Ladens.",
+        "keys": "EmployeeID ist der automatische Primärschlüssel; ManagerID ist ein Fremdschlüssel, der auf diese dieselbe Tabelle zeigt und sagt, wer der Vorgesetzte eines jeden Mitarbeiters ist (eine Baumstruktur — eine Selbstreferenz). Zum Beispiel berichtet Janet an Nancy.",
+        "links": "Orders verbindet sich über EmployeeID mit ihr; und sie verbindet sich über ManagerID mit sich selbst — das heißt SELF JOIN."
+      },
+      {
+        "name": "Products",
+        "what": "Der Produktkatalog; jede Zeile = ein Produkt mit Kategorie, Stückpreis und Lagerbestand.",
+        "keys": "ProductID ist der automatische Primärschlüssel; UnitPrice ist der Preis (Dezimalzahl); UnitsInStock ist der Lagerbestand — das Produkt Teatime hat keinen Bestand.",
+        "links": "OrderDetails verbindet sich über ProductID mit ihr; so findest du heraus, „welches Produkt in welcher Bestellung war“."
+      },
+      {
+        "name": "Orders",
+        "what": "Enthält die Bestellungen; jede Zeile = ein Kaufereignis: welcher Kunde, mit welchem Mitarbeiter, an welchem Datum, Versand an welche Stadt.",
+        "keys": "OrderID ist der automatische Primärschlüssel; CustomerID und EmployeeID sind zwei Fremdschlüssel; OrderDate und ShipCity dürfen NULL sein.",
+        "links": "Sie verbindet sich mit Customers und Employees, und OrderDetails verbindet sich ebenfalls mit ihr — der Knotenpunkt des Bestellungszweigs."
+      },
+      {
+        "name": "OrderDetails",
+        "what": "Enthält die Positionen jeder Bestellung; jede Zeile = ein Produkt innerhalb einer Bestellung, mit Menge, Preis zum Verkaufszeitpunkt und Rabatt.",
+        "keys": "Sie hat zwei Fremdschlüssel: OrderID (zu welcher Bestellung diese Position gehört) und ProductID (welches Produkt); Quantity und UnitPrice sind erforderlich; Discount ist optional.",
+        "links": "Sie bildet die Brücke zwischen Orders und Products — eine n:m-Beziehung: Eine Bestellung hat mehrere Produkte, und ein Produkt taucht in mehreren Bestellungen auf. Der Drei-Tabellen-JOIN entsteht aus dieser Brücke."
+      }
+    ],
+    "relations": [
+      "Orders.CustomerID ← Customers.CustomerID — jede Bestellung hat höchstens einen Kunden, und jeder Kunde hat mehrere Bestellungen (1:n).",
+      "Orders.EmployeeID ← Employees.EmployeeID — jede Bestellung wurde von einem Mitarbeiter erfasst (1:n).",
+      "Employees.ManagerID ← Employees.EmployeeID — Selbstreferenz: Der Vorgesetzte eines jeden Mitarbeiters ist selbst Mitarbeiter; um den Namen des Vorgesetzten zu sehen, musst du die Tabelle erneut mit sich selbst verbinden (JOIN).",
+      "OrderDetails.OrderID ← Orders.OrderID und OrderDetails.ProductID ← Products.ProductID — die Tabelle OrderDetails ist die n:m-Brücke; deshalb braucht „Verkäufe pro Produktkategorie“ drei Tabellen."
+    ]
+  },
+  "workshopdb": {
+    "intro": "Diese Datenbank ist absichtlich leer: In diesen Schritten baust du die Tabellen selbst mit CREATE TABLE und definierst die Spalten. Nachdem du deinen Code ausgeführt hast, füllt sich dieses Diagramm mit deinen eigenen Tabellen.",
+    "tables": [],
+    "relations": []
+  }
+}

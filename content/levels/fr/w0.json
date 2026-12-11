@@ -1,0 +1,119 @@
+{
+  "world": "W0",
+  "title": "Premiers pas",
+  "levels": [
+    {
+      "id": "w0-01",
+      "world": "W0",
+      "title": "Ta première requête : USE et SELECT *",
+      "syllabusTags": [
+        "USE",
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "Bienvenue dans ton espace de travail ! La base de données certdb contient une table Person (des personnes) et une table Certificate (des certificats). Première étape : choisir la base et voir toutes les données.",
+      "task": "Exécute l'instruction USE certdb, puis utilise SELECT * pour ramener toutes les lignes de la table Person.",
+      "db": "certdb",
+      "starterSQL": "-- Écris deux instructions :\n-- 1) USE certdb\n-- 2) SELECT de toutes les colonnes de Person\n",
+      "hints": [
+        "Pour entrer dans une base de données en SQL Server, tu écris USE nom_de_base.",
+        "L'étoile * veut dire « toutes les colonnes ».",
+        "USE certdb; puis SELECT * FROM Person;"
+      ],
+      "solution": "USE certdb;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "USE",
+          "SELECT"
+        ],
+        "mustNotInclude": [
+          "LIMIT",
+          "NOW("
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "USE ne fait que changer de « base de données courante » et n'affiche rien ; SELECT * ramène chaque colonne de chaque ligne. À l'examen, utilise * seulement pour regarder les données — dans les vraies réponses, nomme les colonnes.",
+      "trap": "Dans de vrais environnements, si tu oublies USE, ta requête s'exécute sur la mauvaise base de données et tu reçois en général une erreur « l'objet n'existe pas ».",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "C'est quoi, une base de données et une table ?",
+          "d": "Une base de données est un grand conteneur de données — comme un fichier Excel avec plusieurs feuilles. Une table, c'est comme une feuille : chaque « ligne » est un enregistrement (par exemple, une personne) et chaque « colonne » est une propriété (nom, ville, âge)."
+        },
+        {
+          "t": "USE",
+          "d": "Que fait-il ? Il connecte ton travail à une base de données précise. Son rôle : choisir l'« espace de travail » pour que les instructions suivantes sachent sur quelles tables s'exécuter. Comment ça marche ? Après USE, tu écris simplement le nom de la base ; ensuite, tout s'exécute là jusqu'au prochain USE.",
+          "x": "USE certdb;"
+        },
+        {
+          "t": "SELECT ... FROM",
+          "d": "Que fait-il ? Il « lit » des données et te les montre — il ne change rien. Son rôle : poser des questions aux données (une requête). Comment ça marche ? Après SELECT, tu écris les colonnes, et après FROM le nom de la table ; l'étoile * veut dire « toutes les colonnes ».",
+          "x": "SELECT * FROM Person;"
+        }
+      ],
+      "steps": [
+        "Dans l'éditeur, écris : USE certdb; — cela veut dire « entre dans la base de données certdb ».",
+        "En dessous, écris : SELECT * FROM Person; — cela veut dire « montre chaque colonne et chaque ligne de la table Person ».",
+        "Appuie sur le bouton « ▶ Exécuter » et regarde la sortie dans l'onglet « Résultat » : tu dois voir la table des personnes.",
+        "Si la sortie semble correcte, appuie sur le bouton « ✔ Soumettre la réponse »."
+      ]
+    },
+    {
+      "id": "w0-02",
+      "world": "W0",
+      "title": "Lire du code : de * aux colonnes précises",
+      "syllabusTags": [
+        "SELECT"
+      ],
+      "difficulty": 1,
+      "story": "Au niveau précédent, toutes les colonnes sont revenues. Dans le monde réel et à l'examen, tu n'as souvent besoin que de quelques colonnes — et lire les requêtes des autres commence juste ici.",
+      "task": "Depuis la table Person, renvoie seulement les deux colonnes FullName et City ; n'utilise pas *.",
+      "db": "certdb",
+      "starterSQL": "SELECT * FROM Person\n-- fais-le renvoyer seulement FullName et City\n",
+      "hints": [
+        "Au lieu de *, écris les noms des colonnes séparés par des virgules.",
+        "L'ordre des colonnes dans le résultat est exactement l'ordre que tu as écrit dans SELECT.",
+        "SELECT FullName, City FROM Person"
+      ],
+      "solution": "SELECT FullName, City FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FullName",
+          "City"
+        ],
+        "mustNotInclude": [
+          "*"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "SELECT fait une « projection » : de chaque ligne, seules les colonnes demandées sortent. L'ordre des noms dans SELECT décide de l'ordre des colonnes du résultat.",
+      "trap": "Si une requête renvoie deux colonnes avec le même nom (par exemple, dans un JOIN où les deux tables renvoient PersonID), le résultat se retrouve avec deux colonnes homonymes ; on réglera ça avec des alias de tables plus tard.",
+      "examWeight": 1,
+      "teach": [
+        {
+          "t": "Choisir des colonnes précises",
+          "d": "Que fait-il ? Au lieu de *, il va chercher seulement les colonnes que tu nommes. Son rôle : garder un résultat petit et lisible — les vraies tables ont des dizaines de colonnes et tu n'en as presque jamais besoin de toutes. Comment ça marche ? Tu listes les noms des colonnes séparés par des virgules ; l'ordre des colonnes du résultat est exactement l'ordre que tu as écrit, pas celui de la table.",
+          "x": "SELECT FullName, City FROM Person;"
+        }
+      ],
+      "steps": [
+        "Écris : SELECT, puis les deux noms de colonnes : FullName et City (séparés par une virgule).",
+        "Écris : FROM Person; — n'utilise pas *.",
+        "Exécute ; le résultat ne doit avoir que deux colonnes.",
+        "Soumets ta réponse."
+      ]
+    }
+  ]
+}

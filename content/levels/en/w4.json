@@ -1,0 +1,337 @@
+{
+  "world": "W4",
+  "title": "Filters",
+  "levels": [
+    {
+      "id": "w4-01",
+      "world": "W4",
+      "title": "LIKE with % _ and [charlist] [^charlist]",
+      "syllabusTags": [
+        "LIKE"
+      ],
+      "difficulty": 2,
+      "story": "Four wildcards in SQL Server: % any number of characters, _ exactly one character, [chars] one of those characters, [^chars] none of them. The Person table has names and cities to try each pattern on.",
+      "task": "Return the people whose last name starts with one of the letters A, M or H — that is, the pattern [AMH]% on the FullName column.",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName\nFROM Person\nWHERE -- the [AMH]% pattern\n",
+      "hints": [
+        "Shape: WHERE FullName LIKE '[AMH]%'",
+        "For the opposite, NOT LIKE '[AMH]%' is used (try it in the sandbox).",
+        "% after the brackets means \"anything can come after\"."
+      ],
+      "solution": "SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "LIKE",
+          "["
+        ],
+        "mustNotInclude": [
+          "REGEXP",
+          "RLIKE"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "LIKE only means something on strings. Patterns: 'T%' starts with T, '%n' ends with n, '%an%' contains an, '_la' has l as the second letter and a as the third. [^AMH]% means starting with none of A/M/H. For ASCII text, LIKE is case-insensitive (default collation).",
+      "trap": "Brackets only carry this meaning inside a LIKE pattern; SQLite doesn't have them, but we run the pattern through an equivalent function — and the same syntax works in real SQL Server too.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "LIKE",
+          "d": "What does it do? It compares text \"by pattern\", not by exact equality. Its job is searching part of a text (starting with a given letter, containing a given word, and so on). How does it work? WHERE column LIKE 'pattern' — the pattern is built from the special characters below.",
+          "x": "WHERE FullName LIKE '[AMH]%'"
+        },
+        {
+          "t": "Pattern characters: % _ [ ] [^]",
+          "d": "% means any number (even zero) of whatever characters. _ means exactly one whatever character. [AMH] means exactly one of these letters. [^AMH] means any letter except these. So '[AMH]%' means \"the first letter is A or M or H, then anything\"."
+        }
+      ],
+      "steps": [
+        "Write: SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
+        "Run it — every name should start with A, M or H.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w4-02",
+      "world": "W4",
+      "title": "IS NULL / IS NOT NULL — and NULL≠0≠''",
+      "syllabusTags": [
+        "IS NULL",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Two people in the table have no City — their value is NULL, not an empty string and not zero. NULL means \"an unknown value\", and no = comparison will ever match it.",
+      "task": "Return the people whose City is NULL; then try it in the sandbox and see that WHERE City = NULL returns nothing!",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- writing City = NULL is wrong; write the right way\n",
+      "hints": [
+        "Comparing with = against NULL always gives UNKNOWN and returns no rows.",
+        "The right syntax: WHERE City IS NULL",
+        "For having a value: IS NOT NULL"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IS NULL;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IS NULL"
+        ],
+        "mustNotInclude": [
+          "= NULL"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "NULL isn't compared with = or <>; the comparison comes out UNKNOWN, and WHERE only lets TRUE through. NULL≠0≠'' — three completely different things: unknown, the number zero, an empty string.",
+      "trap": "Trap #8: on the exam, if an option says WHERE City = NULL, cross it out on the spot.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "What does NULL mean?",
+          "d": "NULL means \"an unknown / not-provided value\". It's not zero and it's not the empty string '' — zero is a known number, but NULL means \"we don't know\". A person's City can be NULL, meaning we never recorded their city."
+        },
+        {
+          "t": "Why doesn't City = NULL work?",
+          "d": "Because a comparison with NULL comes out \"unknown\", neither true nor false — and WHERE only returns rows that are \"true\". Even for the NULL row itself, it's unknown. The right way: the IS operator.",
+          "x": "WHERE City IS NULL"
+        },
+        {
+          "t": "IS NULL / IS NOT NULL",
+          "d": "The operator made for checking emptiness: IS NULL grabs the rows without a value, IS NOT NULL grabs the rows with one. Its job is finding incomplete data — one of the most common conditions in the real world."
+        }
+      ],
+      "steps": [
+        "Write: SELECT * FROM Person WHERE City IS NULL;",
+        "Run it — only the city-less people should come back.",
+        "For practice: also try WHERE City = NULL in the sandbox and watch the output come out empty!",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w4-03",
+      "world": "W4",
+      "title": "BETWEEN / NOT BETWEEN",
+      "syllabusTags": [
+        "BETWEEN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "We're filtering an age range; remember that BETWEEN includes both boundaries and works on dates too.",
+      "task": "Return the people whose Age is in the 30 to 37 range (30 itself and 37 itself included).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- the range that includes the boundaries\n",
+      "hints": [
+        "WHERE Age BETWEEN 30 AND 37 — shorthand for Age >= 30 AND Age <= 37.",
+        "Sorting with ORDER BY Age makes the result easier to read.",
+        "For outside the range: NOT BETWEEN"
+      ],
+      "solution": "SELECT FullName, Age FROM Person WHERE Age BETWEEN 30 AND 37 ORDER BY Age;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "BETWEEN"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "BETWEEN works on numbers, text and dates: [Date] BETWEEN '2024-01-01' AND '2024-12-31'. Careful with datetime: you have to stretch the ending boundary to 23:59:59, otherwise rows late in the day slip through.",
+      "trap": "Trap #7: between includes both ends; some other systems behave differently, but in SQL Server and this sandbox both boundaries are included.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "BETWEEN / NOT BETWEEN",
+          "d": "BETWEEN a AND b builds a \"closed\" range: a itself and b itself are included (a ≤ x ≤ b). Its job is quick numeric and date filtering. NOT BETWEEN means \"outside the range\". If the question says \"more than 30\" (no equals), BETWEEN isn't the right tool because it grabs the boundary too.",
+          "x": "WHERE Age BETWEEN 30 AND 37"
+        }
+      ],
+      "steps": [
+        "Write: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
+        "Run it; check that someone aged exactly 30 and exactly 37 made it in.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w4-04",
+      "world": "W4",
+      "title": "IN / NOT IN",
+      "syllabusTags": [
+        "IN",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Instead of several ORs, we hand over a list of values with IN — cleaner and less error-prone. In W7 the same syntax comes back with subqueries.",
+      "task": "Return the people whose city is Tehran or Isfahan (with IN, not OR).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, City\nFROM Person\nWHERE -- the city list with IN\n",
+      "hints": [
+        "Shape: WHERE City IN ('Tehran', 'Isfahan')",
+        "IN means equal to any one of the values in the list.",
+        "Outside the list: NOT IN"
+      ],
+      "solution": "SELECT FullName, City FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "IN ("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IN turns a fixed list into several ORs; NOT IN is its opposite, but if one element of the list is NULL, NOT IN returns no rows at all (trap #9) — for subqueries, use NOT EXISTS instead.",
+      "trap": "If a NOT IN's subquery returns NULL, the whole result goes empty; with a fixed list, writing NULL does the same thing.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "IN",
+          "d": "What does it do? It checks whether the column's value is \"one of the list's members\". Its job is shrinking a long chain of ORs: City IN ('Tehran','Isfahan') is exactly the same as City='Tehran' OR City='Isfahan' but more readable. NOT IN means \"in none of the list\" — we'll meet its famous NULL trap in the traps exercise.",
+          "x": "WHERE City IN ('Tehran', 'Isfahan')"
+        }
+      ],
+      "steps": [
+        "Write: SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
+        "Run it — without a single OR.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w4-05",
+      "world": "W4",
+      "title": "ISNULL / COALESCE",
+      "syllabusTags": [
+        "ISNULL",
+        "COALESCE"
+      ],
+      "difficulty": 2,
+      "story": "For a report, the empty cities have to be replaced with a label. ISNULL takes two parameters and belongs to T-SQL; COALESCE takes several and is more standard.",
+      "task": "From Person, return FullName plus a city column where NULL is replaced by 'Unknown', and name the output column CityInfo (with AS).",
+      "db": "certdb",
+      "starterSQL": "SELECT FullName, -- the city column with the NULL replacement\nFROM Person\n",
+      "hints": [
+        "ISNULL(x, y): if x is NULL it returns y.",
+        "The COALESCE equivalent: COALESCE(City, 'Unknown')",
+        "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person"
+      ],
+      "solution": "SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ISNULL"
+        ],
+        "mustNotInclude": [
+          "IFNULL",
+          "NVL("
+        ],
+        "maxStatements": 1
+      },
+      "visual": "where-animation",
+      "explain": "IFNULL belongs to MySQL and NVL to Oracle — SQL Server rejects both of them. ISNULL(x,y) takes its output type from x; COALESCE decides based on all the arguments.",
+      "trap": "Dialect trap: IFNULL and NVL are wrong on the SQL Server exam.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "ISNULL(value, replacement)",
+          "d": "What does it do? If the first input is NULL, it puts the second value in its place; otherwise it returns the first value itself. Its job is \"covering\" empty data with something sensible (like Unknown) — especially for reports. The table's data never changes; only the query output does.",
+          "x": "ISNULL(City, 'Unknown') AS CityInfo"
+        },
+        {
+          "t": "COALESCE(a, b, c, ...)",
+          "d": "What does it do? Out of several values, it returns the \"first non-NULL one\". Its job is like ISNULL but more standard and multi-valued: for example COALESCE(NickName, FullName, 'No name')."
+        }
+      ],
+      "steps": [
+        "Write: SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
+        "Run it — the empty city spots should become Unknown and the column should be named CityInfo.",
+        "Submit your answer."
+      ]
+    },
+    {
+      "id": "w4-06",
+      "world": "W4",
+      "title": "GETDATE / DATEPART / DATEADD / DATEDIFF",
+      "syllabusTags": [
+        "GETDATE",
+        "DATEPART",
+        "DATEADD",
+        "DATEDIFF"
+      ],
+      "difficulty": 3,
+      "story": "We have certificates whose dates are in the future (registered for later years). With date functions we can tell which ones haven't been earned yet and how far away they are.",
+      "task": "From the Certificate table, for rows whose [Date] is after today (Date > GETDATE()), return three columns: CertID, [Date], and the days-from-today gap via DATEDIFF(DAY, GETDATE(), [Date]) named DaysAhead.",
+      "db": "certdb",
+      "starterSQL": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead\nFROM Certificate\nWHERE -- future certificates\n",
+      "hints": [
+        "Today's date: GETDATE() — the equivalent of NOW() in MySQL.",
+        "Future condition: [Date] > GETDATE()",
+        "DATEDIFF(DAY, start, end) counts how many day boundaries fall between two dates."
+      ],
+      "solution": "SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate WHERE [Date] > GETDATE();",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GETDATE",
+          "DATEDIFF"
+        ],
+        "mustNotInclude": [
+          "NOW(",
+          "DATE_FORMAT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "DATEPART(YEAR, d), DATEADD(MONTH, 3, d), DATEDIFF(DAY, a, b) are T-SQL's date trio. DATEDIFF counts the number of unit \"boundaries\", not the whole gap: DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1.",
+      "trap": "The first parameter of these functions takes no quotes: DATEDIFF(DAY, ...) not 'DAY'. And NOW() belongs to MySQL.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GETDATE()",
+          "d": "What does it do? It returns the system's date and time \"right now\". Its job is being the reference point for working with time: today, yesterday, this year and so on are always computed relative to GETDATE.",
+          "x": "WHERE [Date] > GETDATE()"
+        },
+        {
+          "t": "DATEDIFF(part, a, b)",
+          "d": "What does it do? It measures the gap between two dates in one given unit (DAY, MONTH, YEAR, and so on). How: DATEDIFF(DAY, GETDATE(), [Date]) means \"how many days from today until that date?\" — a future date comes out positive.",
+          "x": "DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead"
+        },
+        {
+          "t": "DATEADD and DATEPART",
+          "d": "DATEADD(DAY, 7, date) means 7 days later; DATEPART(YEAR, date) means the year of that date. The job of all three functions: building and breaking apart dates."
+        },
+        {
+          "t": "Brackets [ ]",
+          "d": "Date is a reserved system word in SQL Server; with brackets, [Date] says \"I mean the column name\". Whenever a column name collides with a reserved word, wrap it in brackets."
+        }
+      ],
+      "steps": [
+        "Write: SELECT CertID, [Date], DATEDIFF(DAY, GETDATE(), [Date]) AS DaysAhead FROM Certificate",
+        "Condition: WHERE [Date] > GETDATE(); — only the future certificates.",
+        "Run it; the DaysAhead column should be the number of days left until each certificate.",
+        "Submit your answer."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+[
+  {
+    "id": "eq1", "type": "query", "db": "certdb", "tags": ["WHERE", "LIKE"],
+    "prompt": "返回城市以字母 T 开头的人；输出列：FullName 和 City。",
+    "starter": "SELECT FullName, City\nFROM Person\nWHERE ...",
+    "solution": "SELECT FullName, City FROM Person WHERE City LIKE 'T%';",
+    "ordered": false,
+    "explanation": "模式 'T%' 表示“以 T 开头”，后面跟任意内容。LIKE 是 SQL Server 中做模式搜索的正确工具。"
+  },
+  {
+    "id": "eq2", "type": "query", "db": "certdb", "tags": ["TOP", "ORDER BY"],
+    "prompt": "返回分数最高的三张证书（CertID 和 Score）——按 Score 降序排序。",
+    "starter": "SELECT ...",
+    "solution": "SELECT TOP 3 CertID, Score FROM Certificate ORDER BY Score DESC;",
+    "ordered": false,
+    "explanation": "没有 ORDER BY 的 TOP 并不意味着“最高”；要先排序，再截取。SQL Server 里没有 LIMIT。"
+  },
+  {
+    "id": "eq3", "type": "query", "db": "certdb", "tags": ["COUNT", "DISTINCT"],
+    "prompt": "从 Certificate 表返回：证书总数记为 Total、有分数的证书数记为 Scored、不同的人数记为 Persons。",
+    "starter": "SELECT ...",
+    "solution": "SELECT COUNT(*) AS Total, COUNT(Score) AS Scored, COUNT(DISTINCT PersonID) AS Persons FROM Certificate;",
+    "ordered": false,
+    "explanation": "COUNT(*) 统计所有行；COUNT(col) 只统计非 NULL 的行；COUNT(DISTINCT col) 统计唯一值。没有分数的证书只会出现在 COUNT(*) 里。"
+  },
+  {
+    "id": "eq4", "type": "query", "db": "shopdb", "tags": ["GROUP BY", "HAVING", "COUNT"],
+    "prompt": "返回至少下过两张订单的顾客：CustomerID 和订单数 OrderCount。",
+    "starter": "SELECT ...",
+    "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+    "ordered": false,
+    "explanation": "分组之后再过滤，只能用 HAVING；WHERE 作用于行，把聚合函数放进它会直接报错。"
+  },
+  {
+    "id": "eq5", "type": "query", "db": "shopdb", "tags": ["LEFT JOIN", "IS NULL"],
+    "prompt": "返回从未下过订单的顾客的公司名称。",
+    "starter": "SELECT ...",
+    "solution": "SELECT c.CompanyName FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID WHERE o.OrderID IS NULL;",
+    "ordered": false,
+    "explanation": "反连接模式：LEFT JOIN + 对右表列使用 IS NULL。"
+  },
+  {
+    "id": "eq6", "type": "query", "db": "shopdb", "tags": ["JOIN"],
+    "prompt": "对于 1 号和 2 号订单，返回公司名称、订单 ID、商品名称和数量。",
+    "starter": "SELECT ...",
+    "solution": "SELECT c.CompanyName, o.OrderID, p.ProductName, od.Quantity FROM Orders o INNER JOIN Customers c ON o.CustomerID = c.CustomerID INNER JOIN OrderDetails od ON od.OrderID = o.OrderID INNER JOIN Products p ON p.ProductID = od.ProductID WHERE o.OrderID <= 2 ORDER BY o.OrderID;",
+    "ordered": false,
+    "explanation": "JOIN 链条：Orders→Customers、Orders→OrderDetails、OrderDetails→Products。"
+  },
+  {
+    "id": "eq7", "type": "query", "db": "shopdb", "tags": ["UNION"],
+    "prompt": "把顾客的各个城市与发货城市合并成一列（去除重复）并按城市排序。",
+    "starter": "SELECT ...",
+    "solution": "SELECT City FROM Customers UNION SELECT ShipCity FROM Orders ORDER BY City;",
+    "ordered": false,
+    "explanation": "UNION 会去除重复；ORDER BY 只出现一次，位于最末尾。"
+  },
+  {
+    "id": "eq8", "type": "query", "db": "certdb", "tags": ["CASE"],
+    "prompt": "为每个人生成一个名为 AgeGroup 的列：35 岁及以上为 'Senior'，28 到 34 岁为 'Mid'，其余为 'Junior'。",
+    "starter": "SELECT ...",
+    "solution": "SELECT FullName, CASE WHEN Age >= 35 THEN 'Senior' WHEN Age >= 28 THEN 'Mid' ELSE 'Junior' END AS AgeGroup FROM Person;",
+    "ordered": false,
+    "explanation": "在搜索式 CASE 中，WHEN 的先后顺序很重要；要把更严格的条件放在前面。"
+  },
+  {
+    "id": "eq9", "type": "query", "db": "certdb", "tags": ["SUBQUERY", "IN", "GETDATE"],
+    "prompt": "返回出现在“未来”证书持有者名单中的人——用对 Certificate 的 IN 子查询，条件是 [Date] > GETDATE()。",
+    "starter": "SELECT * FROM Person p\nWHERE p.PersonID IN (...)",
+    "solution": "SELECT * FROM Person p WHERE p.PersonID IN (SELECT PersonID FROM Certificate c WHERE c.[Date] > GETDATE());",
+    "ordered": false,
+    "explanation": "子查询返回单列；用 EXISTS 或 JOIN+DISTINCT 的等价写法也同样正确。"
+  },
+  {
+    "id": "eq10", "type": "query", "db": "workshopdb", "tags": ["CREATE", "PRIMARY KEY", "INSERT"],
+    "prompt": "创建 Product 表（ProductID int 且 PRIMARY KEY，Name nvarchar(30) NOT NULL，Price decimal(10,2)），插入两行：(1,'Chai',18.50) 和 (2,'Chang',19.00)，然后 SELECT 整张表。",
+    "starter": "CREATE TABLE Product (...)",
+    "solution": "CREATE TABLE Product (ProductID int PRIMARY KEY, Name nvarchar(30) NOT NULL, Price decimal(10,2));\nINSERT INTO Product VALUES (1, 'Chai', 18.50), (2, 'Chang', 19.00);\nSELECT * FROM Product;",
+    "ordered": false,
+    "explanation": "PK 在定义上同时也意味着 NOT NULL；decimal 的值不要加引号。"
+  },
+  {
+    "id": "eq11", "type": "output", "db": "shopdb", "tags": ["GROUP BY"],
+    "prompt": "下面这条查询的输出是哪个表格？",
+    "showSQL": "SELECT Country, COUNT(*) AS Cnt\nFROM Customers\nGROUP BY Country\nORDER BY Country;",
+    "options": [
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 2], ["Mexico", 2], ["Spain", 1], ["Sweden", 1], ["UK", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 2], ["Mexico", 1], ["Spain", 1], ["Sweden", 1], ["UK", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["Germany", 2], ["Mexico", 2], ["UK", 1], ["Sweden", 1], ["Spain", 1], ["France", 1]] },
+      { "columns": ["Country", "Cnt"], "rows": [["France", 1], ["Germany", 3], ["Mexico", 2], ["Spain", 1], ["Sweden", 1], ["UK", 1]] }
+    ],
+    "correct": 0,
+    "explanation": "Germany 有两个城市（Berlin 和 Mannheim），Mexico 有两位顾客；按字母升序排列。"
+  },
+  {
+    "id": "eq12", "type": "output", "db": "shopdb", "tags": ["LEFT JOIN", "ORDER BY"],
+    "prompt": "下面这条查询的输出是哪个表格？",
+    "showSQL": "SELECT c.CompanyName, o.OrderID\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\nORDER BY o.OrderID;",
+    "options": [
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10], ["Bolido Comidas", null]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Alfreds Futterkiste", 1], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10], ["Bolido Comidas", null]] },
+      { "columns": ["CompanyName", "OrderID"], "rows": [["Bolido Comidas", null], ["Alfreds Futterkiste", 1], ["Alfreds Futterkiste", 2], ["Ana Trujillo", 3], ["Around the Horn", 4], ["Berglunds Snabbkop", 5], ["Bon app", 6], ["Antonio Moreno", 7], ["Blauer See Delikatessen", 8], ["Ana Trujillo", 9], ["Blauer See Delikatessen", 10]] }
+    ],
+    "correct": 0,
+    "explanation": "LEFT JOIN 会把没有订单的顾客（Bolido）也带进来，其 OrderID 为 NULL，而在 SQL Server 的 ASC 排序中 NULL 排在最后。"
+  },
+  {
+    "id": "eq13", "type": "output", "db": "shopdb", "tags": ["COUNT", "DISTINCT"],
+    "prompt": "下面这条查询的输出是哪一行？",
+    "showSQL": "SELECT COUNT(*) AS AllOrders,\n       COUNT(ShipCity) AS NamedCities,\n       COUNT(DISTINCT EmployeeID) AS DistinctEmployees\nFROM Orders;",
+    "options": [
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 10, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 11, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[10, 10, 6]] },
+      { "columns": ["AllOrders", "NamedCities", "DistinctEmployees"], "rows": [[11, 10, 7]] }
+    ],
+    "correct": 0,
+    "explanation": "共 11 张订单；游客订单没有 ShipCity，所以 NamedCities=10；不同员工数为 6。"
+  },
+  {
+    "id": "eq14", "type": "output", "db": "certdb", "tags": ["TOP", "WITH TIES", "ORDER BY"],
+    "prompt": "下面这条查询的输出是哪个表格？",
+    "showSQL": "SELECT TOP 2 WITH TIES FullName, Age\nFROM Person\nORDER BY Age DESC;",
+    "options": [
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37]] },
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37]] },
+      { "columns": ["FullName", "Age"], "rows": [["Reza Karimi", 41], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37], ["Ali Rezaei", 34]] },
+      { "columns": ["FullName", "Age"], "rows": [["Ali Rezaei", 34], ["Sara Mousavi", 37], ["Hassan Ghasemi", 37], ["Reza Karimi", 41]] }
+    ],
+    "correct": 0,
+    "explanation": "TOP 2 先取出两行，但 WITH TIES 会把与最后一行并列的行也加进来（第二个 37 岁）；所以是 3 行。"
+  },
+  {
+    "id": "eq15", "type": "output", "db": "certdb", "tags": ["CASE"],
+    "prompt": "下面这条查询的输出是哪个表格？",
+    "showSQL": "SELECT FullName,\n  CASE WHEN Age >= 35 THEN 'Senior'\n       WHEN Age >= 28 THEN 'Mid'\n       ELSE 'Junior' END AS AgeGroup\nFROM Person\nORDER BY FullName;",
+    "options": [
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Senior"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Mid"], ["Mariam Ahmadi", "Mid"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Mid"], ["Sara Mousavi", "Mid"]] },
+      { "columns": ["FullName", "AgeGroup"], "rows": [["Ali Rezaei", "Mid"], ["Hassan Ghasemi", "Senior"], ["Mariam Ahmadi", "Junior"], ["Negar Tavakoli", "Mid"], ["Reza Karimi", "Senior"], ["Sara Mousavi", "Senior"]] }
+    ],
+    "correct": 0,
+    "explanation": "34→Mid，28→Mid（命中第二个条件），41/37→Senior，30→Mid。按姓名的字母顺序排序。"
+  },
+  {
+    "id": "eq16", "type": "mcq", "tags": ["BETWEEN"],
+    "prompt": "对 Age 列使用 BETWEEN 30 AND 37，会返回哪些行？",
+    "options": [
+      "只有 Age 严格介于 31 到 36 之间的行",
+      "Age 从 30 到 37 的行，包括 30 本身和 37 本身",
+      "Age 从 30 到 36 的行（不含 37）",
+      "取决于数据库的设置"
+    ],
+    "correct": 1,
+    "explanation": "SQL Server 的 BETWEEN 包含范围的两侧边界；等价于 Age >= 30 AND Age <= 37。"
+  },
+  {
+    "id": "eq17", "type": "mcq", "tags": ["AS", "WHERE"],
+    "prompt": "哪条查询能不出错地运行？",
+    "options": [
+      "SELECT FullName AS Name FROM Person WHERE Name LIKE 'A%';",
+      "SELECT FullName AS Name FROM Person WHERE FullName LIKE 'A%' ORDER BY Name;",
+      "SELECT FullName AS Name FROM Person WHERE Name = 'Ali' GROUP BY Name;",
+      "SELECT FullName AS Name FROM Person HAVING FullName LIKE 'A%';"
+    ],
+    "correct": 1,
+    "explanation": "列别名不允许用在 WHERE、GROUP BY 或 HAVING 中；但允许用在 ORDER BY 里，因为它在 SELECT 之后运行。"
+  },
+  {
+    "id": "eq18", "type": "mcq", "tags": ["NOT IN", "SUBQUERY"],
+    "prompt": "如果 NOT IN 里的子查询返回了哪怕一个 NULL 值，结果会怎样？最佳替代方案是什么？",
+    "options": [
+      "只有 NULL 行被去掉；NOT IN 是安全的",
+      "整个结果变空；最佳替代是 NOT EXISTS",
+      "结果依然正确；NULL 的表现和零一样",
+      "会出现语法错误"
+    ],
+    "correct": 1,
+    "explanation": "x NOT IN (1,2,NULL) 涉及 x<>NULL 的比较，其结果是 UNKNOWN；所以没有任何行能为 TRUE。NOT EXISTS 没有这个问题。"
+  },
+  {
+    "id": "eq19", "type": "mcq", "tags": ["DELETE", "TRUNCATE", "DROP"],
+    "prompt": "关于 SQL Server 中 DELETE、TRUNCATE 和 DROP 的说法，哪一项是正确的？",
+    "options": [
+      "TRUNCATE 连表的结构也一并删除",
+      "DELETE 会重置 IDENTITY 计数器，而 TRUNCATE 不会",
+      "TRUNCATE 删除所有行并把 IDENTITY 计数器重置回种子值；DROP 则删除整张表",
+      "三者完全一样，只是速度不同"
+    ],
+    "correct": 2,
+    "explanation": "DELETE 逐行删除、可以带 WHERE，并保留计数器；TRUNCATE 清空全部数据并重置计数器；DROP 则删除表对象本身。"
+  },
+  {
+    "id": "eq20", "type": "mcq", "tags": ["UNION"],
+    "prompt": "UNION 里的两个 SELECT 各有 3 列；关于 UNION 规则的说法，哪一项是正确的？",
+    "options": [
+      "可以在每个 SELECT 里各写一个 ORDER BY",
+      "UNION ALL 去除重复行，而 UNION 保留重复行",
+      "列的数量和顺序必须一致，ORDER BY 只在末尾出现一次；UNION 会去除重复",
+      "输出列名取自第二个 SELECT"
+    ],
+    "correct": 2,
+    "explanation": "规则是：列数和顺序相等，ORDER BY 只能出现在最末尾，UNION 去重而 UNION ALL 保留重复；列名取自第一个 SELECT。"
+  }
+]

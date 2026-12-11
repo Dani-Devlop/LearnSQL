@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="LearnSQL — interactive, beginner-friendly SQL and SQL Server (T-SQL) course. 66 levels, 12 drills, exam simulator. Works offline, in your browser.">
+  <title data-i18n-page="app.title">LearnSQL — Interactive SQL & SQL Server Course</title>
+  <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
+  <link rel="stylesheet" href="vendor/codemirror/addon/hint/show-hint.css">
+  <link rel="stylesheet" href="styles/main.css?v=4">
+</head>
+<body>
+  <div id="loading" class="loading">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-text" data-i18n="loading.text">Loading the SQL engine...</div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <button id="menu-btn" class="btn-mini menu-btn" data-i18n-title="tip.menu">☰</button>
+    <div class="brand">
+      <span class="brand-logo">▦</span>
+      <span class="brand-name">LearnSQL</span>
+    </div>
+    <nav class="header-nav">
+      <a href="index.html" class="active" data-i18n="nav.learning">Learn</a>
+      <a href="sandbox.html" data-i18n="nav.sandbox">Sandbox</a>
+      <a href="exam.html" data-i18n="nav.exam">Exam</a>
+      <a id="cheat-link" href="cheatsheet.html" data-i18n="nav.cheatsheet">Cheatsheet</a>
+    </nav>
+    <span class="chip chip-xp" id="xp-chip">⭐ 0 XP</span>
+    <span class="chip chip-streak" id="streak-chip">🔥 0</span>
+    <div class="header-tools">
+      <button id="help-btn" class="btn-mini" data-i18n-title="tip.help">؟</button>
+      <button id="path-btn" class="btn-mini" data-i18n-title="tip.path">🧭</button>
+      <button id="theme-btn" class="btn-mini" data-i18n-title="tip.theme">🌗</button>
+      <button id="settings-btn" class="btn-mini" data-i18n-title="tip.settings">⚙</button>
+      <div class="lang-wrap">
+        <button id="lang-btn" class="btn-mini" data-i18n-title="tip.lang">🌐</button>
+        <div id="lang-menu" class="more-menu lang-menu hidden"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <main id="app" class="layout hidden">
+    <aside class="panel panel-tree" id="level-tree"></aside>
+
+    <section class="panel panel-center">
+      <div id="level-dialog" class="level-dialog-holder"></div>
+      <div id="hint-area" class="hint-area hidden"></div>
+      <div class="editor-holder" id="editor"></div>
+      <div class="editor-buttons">
+        <button id="btn-run" class="btn btn-primary btn-big" data-i18n="btn.run">▶ Run</button>
+        <button id="btn-submit" class="btn btn-success btn-big" data-i18n="btn.submit">✔ Submit</button>
+        <button id="btn-hint" class="btn btn-big" data-i18n="btn.hint">💡 Hint</button>
+        <div class="more-wrap">
+          <button id="btn-more" class="btn btn-big" data-i18n="btn.more" data-i18n-title="tip.more">⋯ More</button>
+          <div id="more-menu" class="more-menu hidden">
+            <button id="btn-solution" class="more-item" data-i18n="btn.solution">🔑 Show solution</button>
+            <button id="btn-reset" class="more-item" data-i18n="btn.resetData">↺ Reset data</button>
+            <button id="btn-copy" class="more-item" data-i18n="btn.copy">📋 Copy code (for SSMS)</button>
+            <button id="btn-download" class="more-item" data-i18n="btn.download">⬇ Download .sql file</button>
+          </div>
+        </div>
+      </div>
+      <div class="tabs" id="level-tabs">
+        <button data-tab="result" class="active" data-i18n="tab.result">Result</button>
+        <button data-tab="messages" data-i18n="tab.messages">Messages</button>
+        <button data-tab="translation" data-i18n="tab.translation">Behind the scenes</button>
+        <button data-tab="compare" data-i18n="tab.compare">Compare answer</button>
+      </div>
+      <div class="tab-panes">
+        <div id="tab-result" class="tab-pane active"></div>
+        <div id="tab-messages" class="tab-pane"></div>
+        <div id="tab-translation" class="tab-pane"></div>
+        <div id="tab-compare" class="tab-pane"></div>
+      </div>
+    </section>
+
+    <aside class="panel panel-viz" id="viz-panel"></aside>
+  </main>
+
+  <!-- تنظیمات -->
+  <div id="settings-sheet" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 data-i18n="settings.title">⚙ Settings</h3>
+      <div class="settings-row">
+        <label for="engine-toggle" data-i18n="settings.engine">Query engine</label>
+        <select id="engine-toggle" class="input input-sm">
+          <option value="wasm" data-i18n="engine.wasm">Browser engine (default, always works)</option>
+          <option value="server" data-i18n="engine.server">Real SQL Server (optional, with Docker)</option>
+        </select>
+      </div>
+      <div class="settings-grid">
+        <button id="glossary-btn" class="btn" data-i18n="settings.glossary">📖 Glossary</button>
+        <button id="export-btn" class="btn" data-i18n="settings.export">⬆ Export progress</button>
+        <button id="import-btn" class="btn" data-i18n="settings.import">⬇ Import progress</button>
+        <button id="reset-progress-btn" class="btn btn-danger" data-i18n="settings.reset">🗑 Erase all progress</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" data-close data-i18n="settings.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/sqljs/sql-wasm.js"></script>
+  <script src="vendor/codemirror/lib/codemirror.js"></script>
+  <script src="vendor/codemirror/mode/sql/sql.js"></script>
+  <script src="vendor/codemirror/addon/hint/show-hint.js"></script>
+  <script src="vendor/codemirror/addon/hint/sql-hint.js"></script>
+  <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="vendor/codemirror/addon/selection/active-line.js"></script>
+  <script src="vendor/codemirror/addon/display/placeholder.js"></script>
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

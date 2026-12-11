@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlacademy-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-YourStrong!Passw0rd}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"${SA_PASSWORD:-YourStrong!Passw0rd}\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - mssql-data:/var/opt/mssql
+      - ./init-databases.sql:/init-databases.sql:ro
+
+  # یک‌بار بعد از بالا آمدن mssql اجرا کنید تا seedها ساخته شوند:
+  #   docker compose exec mssql /bin/bash -c "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$SA_PASSWORD\" -C -i /init-databases.sql"
+  # (متغیر SA_PASSWORD داخل کانتینر با MSSQL_SA_PASSWORD ست می‌شود)
+
+  api:
+    image: node:20-alpine
+    container_name: sqlacademy-api
+    working_dir: /app
+    environment:
+      SA_PASSWORD: "${SA_PASSWORD:-YourStrong!Passw0rd}"
+      MSSQL_HOST: mssql
+      MSSQL_PORT: "1433"
+      PORT: "3001"
+      ALLOWED_DBS: "certdb,shopdb,master"
+      ROW_LIMIT: "500"
+    command: sh -c "npm install --no-fund --no-audit && node server/server.js"
+    volumes:
+      - .:/app
+    ports:
+      - "3001:3001"
+    depends_on:
+      mssql:
+        condition: service_healthy
+
+volumes:
+  mssql-data:

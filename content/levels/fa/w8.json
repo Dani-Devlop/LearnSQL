@@ -1,0 +1,327 @@
+{
+  "world": "W8",
+  "title": "VIEW / PROC / IDENTITY",
+  "levels": [
+    {
+      "id": "w8-01",
+      "world": "W8",
+      "title": "CREATE VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "CREATE"
+      ],
+      "difficulty": 2,
+      "story": "VIEW یک «جدول مجازی» است: کوئری ذخیره‌شده که هر بار اجرا می‌شود و دادهٔ زندهٔ جدول‌های زیرین را نشان می‌دهد. نماها را با CREATE VIEW می‌سازند.",
+      "task": "دو دستور اجرا کن: اول CREATE VIEW به نام TehranPersons که PersonID، FullName و Age افرادِ تهرانی را برگرداند؛ بعد SELECT * FROM TehranPersons.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW TehranPersons AS\nSELECT -- ستون‌ها و شرط شهر\n;\n\nSELECT * FROM TehranPersons;\n",
+      "hints": [
+        "شکل: CREATE VIEW نام AS SELECT ...",
+        "بدنهٔ VIEW یک SELECT است که شرط WHERE City = 'Tehran' دارد.",
+        "بعد از ساخت، VIEW را مثل یک جدول SELECT می‌کنی."
+      ],
+      "solution": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE VIEW"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "VIEW داده را ذخیره نمی‌کند؛ تعریف را ذخیره می‌کند. اگر سطر تازه‌ای با City='Tehran' درج شود، VIEW همان را نشان می‌دهد (برخلاف جدول SELECT INTO).",
+      "trap": "VIEWی که خودش ORDER BY بدون TOP داشته باشد اصلاً ساخته نمی‌شود — مرحلهٔ w8-04.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "VIEW چیست؟",
+          "d": "چیکار می‌کند؟ یک کوئری را با اسم ذخیره می‌کند. وظیفه‌اش این است که کوئری‌های پیچیده را یک‌بار بنویسی و همیشه با SELECT ساده صدا بزنی — مثل ذخیره‌کردن شورت‌کات. مهم: VIEW «جدول نیست، داده نگه نمی‌دارد»؛ هر بار که صدا بزنی، کوئری زیرین تازه اجرا می‌شود و نتیجهٔ لحظه‌ای می‌بینی.",
+          "x": "CREATE VIEW TehranPersons AS SELECT ..."
+        },
+        {
+          "t": "CREATE VIEW",
+          "d": "چطور کار می‌کند؟ CREATE VIEW نام AS بعد کوئری کامل. بعد از این، از TehranPersons مثل یک جدول واقعی SELECT می‌کنی."
+        }
+      ],
+      "steps": [
+        "بنویس: CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+        "بعد در همان اجرا: SELECT * FROM TehranPersons;",
+        "اجرا کن؛ اول VIEW ساخته می‌شود، بعد محتوایش می‌آید.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w8-02",
+      "world": "W8",
+      "title": "کوئری روی VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "VIEW از قبل ساخته شده (همان TehranPersons). حالا روی آن فیلتر و مرتب‌سازی می‌زنیم — درست مثل یک جدول معمولی.",
+      "task": "از VIEW آمادهٔ TehranPersons فقط FullName و Age افرادی را برگردان که Age آن‌ها ۳۵ یا بیشتر است.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "SELECT -- از VIEW موجود فیلتر کن\nFROM TehranPersons\n",
+      "hints": [
+        "VIEW را مثل جدول در FROM می‌گذارند: FROM TehranPersons",
+        "فیلتر سنی با WHERE Age >= 35",
+        "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35"
+      ],
+      "solution": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "FROM TehranPersons"
+        ],
+        "maxStatements": 1
+      },
+      "visual": null,
+      "explain": "موتور SQL کوئری روی VIEW را با کوئری داخلش «مجموع» می‌کند و روی جدول اصلی اجرا می‌کند؛ یعنی WHERE تو به WHERE ساختار VIEW اضافه می‌شود.",
+      "trap": "ستونی که در VIEW انتخاب نشده (اینجا City) در کوئری روی VIEW قابل استفاده نیست.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "کوئری روی VIEW",
+          "d": "چیکار می‌کند؟ روی VIEW دقیقاً مثل جدول کار می‌کنی: WHERE، ORDER BY، JOIN و... . وظیفه‌اش ساده‌سازی است: SQL شرط تو را به کوئری زیرین می‌چسباند و فقط دادهٔ لازم را می‌آورد. فرقش با جدول این است که داده «لحظه‌ای» از جدول اصلی می‌آید.",
+          "x": "SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;"
+        }
+      ],
+      "steps": [
+        "این مرحله preSQL دارد: VIEW از قبل ساخته شده است.",
+        "بنویس: SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
+        "اجرا کن و ثبت جواب."
+      ]
+    },
+    {
+      "id": "w8-03",
+      "world": "W8",
+      "title": "ALTER VIEW و DROP VIEW",
+      "syllabusTags": [
+        "VIEW",
+        "ALTER",
+        "DROP"
+      ],
+      "difficulty": 2,
+      "story": "تعریف VIEW باید تغییر کند: حالا فقط افراد تهرانیِ ۳۰ سال به بالا. تعریف را با ALTER VIEW جایگزین می‌کنیم (CREATE OR REPLACE مال MySQL است!).",
+      "task": "VIEW موجود TehranPersons را طوری تغییر بده که WHERE آن City='Tehran' AND Age >= 30 باشد؛ بعد SELECT * FROM TehranPersons اجرا کن.",
+      "db": "certdb",
+      "preSQL": "CREATE VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran';",
+      "starterSQL": "-- تعریف VIEW را ALTER کن؛ بعد SELECT * FROM TehranPersons\n",
+      "hints": [
+        "شکل: ALTER VIEW TehranPersons AS SELECT ...",
+        "ALTER VIEW تعریف قبلی را کامل جایگزین می‌کند.",
+        "برای حذف کامل: DROP VIEW TehranPersons"
+      ],
+      "solution": "ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;\nSELECT * FROM TehranPersons;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "ALTER VIEW"
+        ],
+        "mustNotInclude": [
+          "CREATE OR REPLACE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "ALTER VIEW = حذف تعریف قبلی + ساخت تعریف جدید؛ دادهٔ جدول‌های زیرین دست‌نخورده می‌ماند. DROP VIEW شیء را کامل پاک می‌کند ولی جدول‌ها سالم می‌مانند.",
+      "trap": "CREATE OR REPLACE VIEW در SQL Server وجود ندارد؛ جوابش رد می‌شود (تلهٔ لهجه).",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "ALTER VIEW",
+          "d": "چیکار می‌کند؟ تعریف یک VIEW موجود را عوض می‌کند — بدون حذف و بازسازی. وظیفه‌اش ویرایش کوئری ذخیره‌شده است. نکتهٔ امتحانی: در بعضی دیتابیس‌ها CREATE OR REPLACE VIEW هست ولی در SQL Server این syntax وجود ندارد — راه درست ALTER VIEW است.",
+          "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
+        },
+        {
+          "t": "DROP VIEW",
+          "d": "چیکار می‌کند؟ تعریف VIEW را حذف می‌کند. داده‌ای از بین نمی‌رود چون VIEW اصلاً داده ندارد — فقط کوئری ذخیره‌شده پاک می‌شود."
+        }
+      ],
+      "steps": [
+        "تعریف جدید را بنویس: ALTER VIEW TehranPersons AS SELECT PersonID, FullName, Age FROM Person WHERE City = 'Tehran' AND Age >= 30;",
+        "بعد: SELECT * FROM TehranPersons;",
+        "اجرا کن؛ خروجی باید محدودتر از قبل باشد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w8-04",
+      "world": "W8",
+      "title": "تلهٔ ORDER BY در VIEW + راه‌حل TOP",
+      "syllabusTags": [
+        "VIEW",
+        "ORDER BY",
+        "TOP"
+      ],
+      "difficulty": 3,
+      "story": "تلهٔ شمارهٔ ۱۴: در SQL Server نمی‌توان در VIEW بدون TOP از ORDER BY استفاده کرد. راه‌حل مجاز: TOP 100 PERCENT. اینجا همان راه‌حل رسمی را می‌سازیم تا ترتیب داخل VIEW حفظ شود.",
+      "task": "VIEW به نام PersonsByAge بساز که FullName و Age همهٔ افراد را برگرداند و ترتیب Age نزولی در خود VIEW تضمین شده باشد — با TOP 100 PERCENT و ORDER BY. بعد SELECT * FROM PersonsByAge اجرا کن.",
+      "db": "certdb",
+      "starterSQL": "CREATE VIEW PersonsByAge AS\nSELECT -- TOP 100 PERCENT و ستون‌ها\nFROM Person\nORDER BY Age DESC;\n\nSELECT * FROM PersonsByAge;\n",
+      "hints": [
+        "الگوی مجاز: SELECT TOP 100 PERCENT ... FROM ... ORDER BY ...",
+        "TOP 100 PERCENT یعنی «همهٔ سطرها» ولی مجوز ORDER BY را می‌دهد.",
+        "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;"
+      ],
+      "solution": "CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;\nSELECT * FROM PersonsByAge;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "TOP",
+          "ORDER BY"
+        ],
+        "maxStatements": 2
+      },
+      "visual": "execution-order-animation",
+      "explain": "اگر همان ORDER BY را بدون TOP بنویسی، خطای «The ORDER BY clause is invalid in views...» می‌گیری — امتحانش کن در سندباکس! دلیل فنی: VIEW مجموعه است و ترتیبِ ذاتی ندارد؛ TOP ترتیب را به پرس‌وجو گره می‌زند.",
+      "trap": "ORDER BY بی‌TOP در VIEW خطا می‌دهد؛ ولی در پروسیجر و کوئری معمولی آزاد است.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "تله: ORDER BY داخل VIEW",
+          "d": "SQL Server اجازه نمی‌دهد در VIEW بدون قید ORDER BY بنویسی (خطای معروف: The ORDER BY clause is invalid in views...). چرا؟ چون VIEW «مجموعه» است نه ترتیب‌دار؛ ترتیب باید موقع خواندن تعیین شود."
+        },
+        {
+          "t": "راه‌حل: TOP 100 PERCENT",
+          "d": "با TOP 100 PERCENT هم «همهٔ سطرها» را می‌گیری (۱۰۰٪!) و هم SQL اجازهٔ ORDER BY را می‌دهد. این راه رسمی تضمین ترتیب داخل VIEW است — تلهٔ شمارهٔ ۱۴ امتحان.",
+          "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
+        }
+      ],
+      "steps": [
+        "بنویس: CREATE VIEW PersonsByAge AS SELECT TOP 100 PERCENT FullName, Age FROM Person ORDER BY Age DESC;",
+        "بعد: SELECT * FROM PersonsByAge;",
+        "اجرا کن؛ خروجی باید نزولی بر اساس Age باشد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w8-05",
+      "world": "W8",
+      "title": "CREATE PROCEDURE + EXEC با پارامتر",
+      "syllabusTags": [
+        "STORED PROCEDURE",
+        "EXEC"
+      ],
+      "difficulty": 3,
+      "story": "رویهٔ ذخیره‌شده (Stored Procedure) کوئری ذخیره‌شدهٔ پارامتری است: منطق را سرور نگه می‌دارد و ما فقط EXEC می‌زنیم. دو استایل صدا زدن: با نام پارامتر یا به‌ترتیب.",
+      "task": "دو دستور اجرا کن: CREATE PROCEDURE به نام GetCertsByPerson با یک پارامتر @PersonID int که CertID و Score گواهی‌های آن شخص را برگرداند؛ سپس با EXEC صدا بزن برای شخص ۱ (@PersonID = 1).",
+      "db": "certdb",
+      "starterSQL": "CREATE PROCEDURE GetCertsByPerson\n  @PersonID int\nAS\nBEGIN\n  SELECT CertID, Score\n  FROM Certificate\n  WHERE -- پارامتر\nEND;\n\nEXEC -- صدا بزن\n",
+      "hints": [
+        "پارامترها با @ شروع می‌شوند: @PersonID int",
+        "داخل بدنه همان‌طور که به ستون ارجاع می‌دهی به پارامتر هم ارجاع بده: WHERE PersonID = @PersonID",
+        "EXEC GetCertsByPerson @PersonID = 1; یا EXEC GetCertsByPerson 1;"
+      ],
+      "solution": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS BEGIN SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID END;\nEXEC GetCertsByPerson @PersonID = 1;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "CREATE PROCEDURE",
+          "EXEC",
+          "@PersonID"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "رویه ذخیره می‌شود و هر EXEC بدنه را با مقادیر پارامترها اجرا می‌کند (در این محیط با جایگزینی پارامترها). در هر اجرای جدید دیتابیس، تعریف PROCEDURE باید دوباره اجرا شود.",
+      "trap": "بدون مقدار پارامتر اجرا نکن؛ خطای «پارامتر مقدار نگرفته» می‌گیری. پارامترهای پیش‌فرض با @pid int = 0 تعریف می‌شوند.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "PROCEDURE چیست؟",
+          "d": "چیکار می‌کند؟ یک «برنامهٔ کوچک» را داخل دیتابیس ذخیره می‌کند: چند دستور با منطق و پارامتر. وظیفه‌اش بسته‌بندی عملیات تکراری است — به‌جای ارسال کوئری طولانی، فقط صدا می‌زنی. فرقش با VIEW: VIEW فقط یک SELECT است، ولی PROC می‌تواند چند دستور، پارامتر و منطق داشته باشد.",
+          "x": "CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT ..."
+        },
+        {
+          "t": "پارامتر و EXEC",
+          "d": "پارامتر با @ تعریف می‌شود (@PersonID int) و داخل بدنه مثل متغیر استفاده می‌شود. اجرا با EXEC نام‌رویه مقدار: EXEC GetCertsByPerson @PersonID = 1 — SQL مقدار را داخل کوئری می‌گذارد و اجرا می‌کند."
+        }
+      ],
+      "steps": [
+        "رویه را بساز: CREATE PROCEDURE GetCertsByPerson @PersonID int AS SELECT CertID, Score FROM Certificate WHERE PersonID = @PersonID;",
+        "صدا بزن: EXEC GetCertsByPerson @PersonID = 1;",
+        "اجرا کن؛ گواهی‌های شخص ۱ می‌آید.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w8-06",
+      "world": "W8",
+      "title": "IDENTITY، SCOPE_IDENTITY و IDENTITY_INSERT",
+      "syllabusTags": [
+        "IDENTITY",
+        "INSERT"
+      ],
+      "difficulty": 4,
+      "story": "سه نکتهٔ IDENTITY: درج خودکار مقدار می‌سازد؛ SCOPE_IDENTITY() آخرین مقدار ساخته‌شده در همین scope را می‌دهد؛ و برای درج دستی باید SET IDENTITY_INSERT روشن شود (تلهٔ شمارهٔ ۱۳).",
+      "task": "چهار دستور اجرا کن: ۱) INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20)؛ ۲) SELECT SCOPE_IDENTITY() AS NewID؛ ۳) SET IDENTITY_INSERT Person ON؛ درج دستی با PersonID=100 و FullName='Manual Person'؛ و SET IDENTITY_INSERT Person OFF؛ ۴) در آخر SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID.",
+      "db": "certdb",
+      "starterSQL": "-- ۱) درج خودکار\n-- ۲) SCOPE_IDENTITY()\n-- ۳) IDENTITY_INSERT ON/OFF + درج دستی 100\n-- ۴) SELECT نهایی\n",
+      "hints": [
+        "SCOPE_IDENTITY() بدون پارامتر، درست بعد از درج می‌آید.",
+        "شکل درج دستی: SET IDENTITY_INSERT Person ON; INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person'); SET IDENTITY_INSERT Person OFF;",
+        "اگر IDENTITY_INSERT را ON نکنی، درج دستی خطای «Cannot insert explicit value for identity column» می‌دهد."
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);\nSELECT SCOPE_IDENTITY() AS NewID;\nSET IDENTITY_INSERT Person ON;\nINSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');\nSET IDENTITY_INSERT Person OFF;\nSELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "SCOPE_IDENTITY",
+          "IDENTITY_INSERT"
+        ],
+        "maxStatements": 7
+      },
+      "visual": null,
+      "explain": "SCOPE_IDENTITY مقدار ۷ را می‌دهد (ادامهٔ IDENTITY). @@IDENTITY مشابه است ولی از تریگرها هم متأثر می‌شود؛ در T-SQL مدرن SCOPE_IDENTITY امن‌تر است. بعد از درج دستی ۱۰۰، شمارندهٔ خودکار به بالای ۱۰۰ می‌پرد.",
+      "trap": "IDENTITY_INSERT فقط روی یک جدول در هر session روشن می‌ماند و بعد از کار باید OFF شود؛ درج بدون ستون IDENTITY نیاز به ON ندارد.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "SCOPE_IDENTITY()",
+          "d": "چیکار می‌کند؟ «آخرین ID خودکاری که همین الان در همین scope تولید شد» را برمی‌گرداند. وظیفه‌اش این است که بعد از درج، بدانی SQL چه IDی ساخت — بدون درج دستی IDENTITY را نمی‌شود دانست چون خود SQL تولیدش می‌کند.",
+          "x": "INSERT INTO Person (FullName) VALUES ('X'); SELECT SCOPE_IDENTITY() AS NewID;"
+        },
+        {
+          "t": "SET IDENTITY_INSERT ON/OFF",
+          "d": "چیکار می‌کند؟ کلید «درج دستی در ستون IDENTITY» را باز و بسته می‌کند. وظیفه‌اش انتقال دادهٔ قدیمی با ID اصلی است (مثلاً مهاجرت داده). قواعد امتحانی: فقط وقتی ON است می‌توانی برای ID مقدار دستی بدهی، و بعدش حتماً OFF کن.",
+          "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
+        }
+      ],
+      "steps": [
+        "درج عادی: INSERT INTO Person (FullName, City, Age) VALUES ('Test Person', 'Yazd', 20);",
+        "ID تازه را ببین: SELECT SCOPE_IDENTITY() AS NewID;",
+        "کلید را باز کن: SET IDENTITY_INSERT Person ON;",
+        "درج دستی: INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
+        "کلید را ببند: SET IDENTITY_INSERT Person OFF;",
+        "در آخر: SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; و ثبت جواب."
+      ]
+    }
+  ]
+}

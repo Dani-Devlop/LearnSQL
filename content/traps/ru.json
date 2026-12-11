@@ -1,0 +1,100 @@
+[
+  {
+    "n": 1,
+    "title": "Порядок выполнения предложений",
+    "front": "В запросе есть TOP, ORDER BY и HAVING; что выполнится первым?",
+    "back": "Логический порядок выполнения: FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP. Поэтому псевдоним столбца работает в ORDER BY, но даёт ошибку в WHERE, а TOP всегда отсекает последним.",
+    "code": "FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP"
+  },
+  {
+    "n": 2,
+    "title": "Псевдоним в WHERE",
+    "front": "SELECT FullName AS Name ... WHERE Name LIKE 'A%' — почему возникает ошибка?",
+    "back": "Псевдоним столбца нельзя использовать в WHERE, GROUP BY и HAVING — он ещё не построен. В ORDER BY можно. Исправление: в WHERE используй исходное имя столбца (FullName).",
+    "code": "WHERE FullName LIKE 'A%' ORDER BY Name"
+  },
+  {
+    "n": 3,
+    "title": "WHERE или HAVING?",
+    "front": "Условие «возраст больше 30» и условие «в группе >= 2 строк» — какое куда?",
+    "back": "Условие уровня строк (до агрегации) → WHERE. Условие уровня групп (после GROUP BY) → HAVING. Агрегатная функция в WHERE даёт ошибку «misuse of aggregate».",
+    "code": "WHERE Age > 30 ... HAVING COUNT(*) >= 2"
+  },
+  {
+    "n": 4,
+    "title": "DELETE vs TRUNCATE vs DROP",
+    "front": "Три инструмента удаления; что каждый делает с данными, структурой и счётчиком IDENTITY?",
+    "back": "DELETE: построчно, принимает WHERE, счётчик продолжает идти, медленнее. TRUNCATE: все строки, без WHERE, счётчик сбрасывается, быстро, ошибка на таблице, на которую ссылается FK. DROP: удаляется вся таблица вместе со структурой.",
+    "code": "TRUNCATE TABLE t; — DELETE FROM t WHERE ...; — DROP TABLE t;"
+  },
+  {
+    "n": 5,
+    "title": "Три лица COUNT",
+    "front": "В чём разница между COUNT(*), COUNT(col) и COUNT(DISTINCT col)?",
+    "back": "COUNT(*) считает каждую строку; COUNT(col) — только строки, где col не NULL; COUNT(DISTINCT col) — уникальные не-NULL значения. Строку с NULL посчитает только COUNT(*).",
+    "code": "COUNT(*) / COUNT(Score) / COUNT(DISTINCT PersonID)"
+  },
+  {
+    "n": 6,
+    "title": "AVG по int",
+    "front": "Средний возраст 34.5, а запрос возвращает 34; почему?",
+    "back": "AVG по столбцу int в SQL Server возвращает int (округление к нулю). Исправление: CAST(AVG(Age) AS DECIMAL(10,2)). На столбцах decimal CAST не нужен.",
+    "code": "CAST(AVG(Age) AS DECIMAL(10,2))"
+  },
+  {
+    "n": 7,
+    "title": "BETWEEN включает границы",
+    "front": "BETWEEN 30 AND 37 поймает и число 37?",
+    "back": "Да; в SQL Server оба конца диапазона включаются (то же, что >= и <=). Для открытого диапазона используй > и <. Для datetime растяни верхнюю границу до 23:59:59.",
+    "code": "BETWEEN 30 AND 37 ≡ Age >= 30 AND Age <= 37"
+  },
+  {
+    "n": 8,
+    "title": "NULL не сравнивается через =",
+    "front": "Сколько строк вернёт WHERE City = NULL?",
+    "back": "Ноль строк! Сравнение с NULL через = даёт UNKNOWN, а WHERE пропускает только TRUE. Правильный синтаксис: IS NULL / IS NOT NULL. NULL, 0 и '' — три разные вещи.",
+    "code": "WHERE City IS NULL"
+  },
+  {
+    "n": 9,
+    "title": "NOT IN с NULL",
+    "front": "Подзапрос внутри NOT IN вернул NULL; что будет с результатом?",
+    "back": "Весь результат окажется пустым, потому что x<>NULL — всегда UNKNOWN. Безопасная альтернатива: NOT EXISTS. В анти-join также безопасен LEFT JOIN + IS NULL.",
+    "code": "WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.x = a.x)"
+  },
+  {
+    "n": 10,
+    "title": "Правила UNION",
+    "front": "Какие три правила про UNION спрашивают на экзамене?",
+    "back": "1) У обоих SELECT одинаковое число столбцов; 2) типы совместимы по порядку; 3) ORDER BY встречается один раз, в конце всей комбинации. UNION убирает дубликаты; UNION ALL сохраняет их. Имена столбцов берутся из первого SELECT.",
+    "code": "SELECT ... UNION [ALL] SELECT ... ORDER BY col"
+  },
+  {
+    "n": 11,
+    "title": "ON vs WHERE в OUTER JOIN",
+    "front": "Куда положить условие на правую таблицу LEFT JOIN, чтобы несопоставленные строки выжили?",
+    "back": "В ON. Если положить в WHERE, строки, дополненные NULL, отфильтруются, и LEFT JOIN тихо превратится в INNER JOIN. Условие на левую таблицу может жить в WHERE.",
+    "code": "ON a.x = b.x AND b.y > 10 — (not WHERE b.y > 10)"
+  },
+  {
+    "n": 12,
+    "title": "Правила PK и FK",
+    "front": "Сколько у таблицы PK и FK? Могут ли они быть NULL?",
+    "back": "PK = UNIQUE + NOT NULL; только один на таблицу (даже составной). FK может быть NULL (связь неизвестна), может повторяться, и у одной таблицы может быть несколько FK.",
+    "code": "PK: UNIQUE + NOT NULL — FK: nullable, repeatable"
+  },
+  {
+    "n": 13,
+    "title": "IDENTITY_INSERT",
+    "front": "INSERT INTO Person (PersonID, ...) с ручным значением — что требуется?",
+    "back": "Вставить ручное значение в IDENTITY-столбец можно только с SET IDENTITY_INSERT table ON; когда закончишь, выключи OFF. Без него получишь ошибку «Cannot insert explicit value for identity column». Обычный INSERT, который не называет IDENTITY-столбец, получает значение автоматически.",
+    "code": "SET IDENTITY_INSERT t ON; INSERT ...; SET IDENTITY_INSERT t OFF;"
+  },
+  {
+    "n": 14,
+    "title": "ORDER BY в VIEW",
+    "front": "CREATE VIEW v AS SELECT ... ORDER BY x — в чём проблема?",
+    "back": "В SQL Server ORDER BY в VIEW без TOP запрещён; будет ошибка (VIEW — это множество, у него нет встроенного порядка). Официальный обход: SELECT TOP 100 PERCENT ... ORDER BY ...",
+    "code": "SELECT TOP 100 PERCENT ... ORDER BY ..."
+  }
+]

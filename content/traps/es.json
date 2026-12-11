@@ -1,0 +1,100 @@
+[
+  {
+    "n": 1,
+    "title": "Orden de ejecución de las cláusulas",
+    "front": "Tienes una consulta con TOP y ORDER BY y HAVING; ¿cuál se ejecuta primero?",
+    "back": "El orden lógico de ejecución: FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → TOP. Por eso un alias de columna funciona en ORDER BY pero da error en WHERE, y TOP siempre recorta al final.",
+    "code": "FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP"
+  },
+  {
+    "n": 2,
+    "title": "Alias en WHERE",
+    "front": "SELECT FullName AS Name ... WHERE Name LIKE 'A%' — ¿por qué da un error?",
+    "back": "Un alias de columna no se permite en WHERE, GROUP BY ni HAVING porque todavía no se ha construido. Sí se permite en ORDER BY. La solución: usa el nombre original de la columna en WHERE (FullName).",
+    "code": "WHERE FullName LIKE 'A%' ORDER BY Name"
+  },
+  {
+    "n": 3,
+    "title": "¿WHERE o HAVING?",
+    "front": "La condición «edad mayor de 30» y la condición «recuento del grupo >= 2» — ¿cuál va en cada una?",
+    "back": "Una condición a nivel de fila (antes de la agregación) → WHERE. Una condición a nivel de grupo (después de GROUP BY) → HAVING. Una función de agregación en WHERE da el error «misuse of aggregate».",
+    "code": "WHERE Age > 30 ... HAVING COUNT(*) >= 2"
+  },
+  {
+    "n": 4,
+    "title": "DELETE vs TRUNCATE vs DROP",
+    "front": "Tres herramientas de borrado; ¿qué hace cada una con los datos, la estructura y el contador de IDENTITY?",
+    "back": "DELETE: fila por fila, acepta WHERE, el contador sigue su curso, más lento. TRUNCATE: todas las filas, sin WHERE, el contador se restablece, rápido, da error en una tabla referenciada por una FK. DROP: se elimina la tabla entera con su estructura.",
+    "code": "TRUNCATE TABLE t; — DELETE FROM t WHERE ...; — DROP TABLE t;"
+  },
+  {
+    "n": 5,
+    "title": "Las tres formas de COUNT",
+    "front": "¿Cuál es la diferencia entre COUNT(*), COUNT(col) y COUNT(DISTINCT col)?",
+    "back": "COUNT(*) cuenta todas las filas; COUNT(col) solo las filas donde col no es NULL; COUNT(DISTINCT col) los valores no NULL únicos. Una fila NULL solo la cuenta COUNT(*).",
+    "code": "COUNT(*) / COUNT(Score) / COUNT(DISTINCT PersonID)"
+  },
+  {
+    "n": 6,
+    "title": "AVG sobre int",
+    "front": "El promedio de edad es 34.5 pero la consulta devuelve 34; ¿por qué?",
+    "back": "AVG sobre una columna int en SQL Server devuelve un int (redondeo hacia cero). La solución: CAST(AVG(Age) AS DECIMAL(10,2)). En columnas decimal no hace falta ningún CAST.",
+    "code": "CAST(AVG(Age) AS DECIMAL(10,2))"
+  },
+  {
+    "n": 7,
+    "title": "BETWEEN incluye los límites",
+    "front": "¿BETWEEN 30 AND 37 también atrapa el número 37?",
+    "back": "Sí; en SQL Server se incluyen ambos extremos del rango (igual que >= y <=). Para un rango abierto usa > y <. Con datetime, estira el límite final hasta 23:59:59.",
+    "code": "BETWEEN 30 AND 37 ≡ Age >= 30 AND Age <= 37"
+  },
+  {
+    "n": 8,
+    "title": "NULL no se compara con =",
+    "front": "¿Cuántas filas devuelve WHERE City = NULL?",
+    "back": "¡Cero filas! Comparar con = contra NULL da UNKNOWN, y WHERE solo deja pasar TRUE. La sintaxis correcta: IS NULL / IS NOT NULL. NULL, 0 y '' son tres cosas distintas.",
+    "code": "WHERE City IS NULL"
+  },
+  {
+    "n": 9,
+    "title": "NOT IN con NULL",
+    "front": "La subconsulta de NOT IN devolvió un NULL; ¿cuál es el resultado?",
+    "back": "El resultado entero vuelve vacío; porque x<>NULL es siempre UNKNOWN. La alternativa segura: NOT EXISTS. En un anti-join, LEFT JOIN + IS NULL también es seguro.",
+    "code": "WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.x = a.x)"
+  },
+  {
+    "n": 10,
+    "title": "Reglas de UNION",
+    "front": "¿Cuáles son las tres reglas para las preguntas de UNION en el examen?",
+    "back": "1) Los dos SELECT deben tener el mismo número de columnas; 2) los tipos deben ser compatibles en orden; 3) ORDER BY aparece solo una vez, al final de toda la combinación. UNION elimina los duplicados; UNION ALL los conserva. Los nombres de las columnas salen del primer SELECT.",
+    "code": "SELECT ... UNION [ALL] SELECT ... ORDER BY col"
+  },
+  {
+    "n": 11,
+    "title": "ON vs WHERE en OUTER JOIN",
+    "front": "¿Dónde debes poner la condición sobre la tabla de la derecha del LEFT JOIN para que las filas sin pareja sobrevivan?",
+    "back": "En ON. Si la pones en WHERE, las filas rellenadas con NULL se filtran y el LEFT JOIN se convierte calladamente en un INNER JOIN. Una condición sobre la tabla izquierda puede vivir en WHERE.",
+    "code": "ON a.x = b.x AND b.y > 10 — (not WHERE b.y > 10)"
+  },
+  {
+    "n": 12,
+    "title": "Reglas de PK y FK",
+    "front": "¿Cuántas PK y FK tiene una tabla? ¿Pueden ser NULL?",
+    "back": "PK = UNIQUE + NOT NULL; solo una por tabla (incluso compuesta). Una FK puede ser NULL (relación desconocida), puede repetirse y una tabla puede tener varias FK.",
+    "code": "PK: UNIQUE + NOT NULL — FK: nullable, repeatable"
+  },
+  {
+    "n": 13,
+    "title": "IDENTITY_INSERT",
+    "front": "INSERT INTO Person (PersonID, ...) con un valor manual — ¿qué se necesita?",
+    "back": "Insertar un valor manual en una columna IDENTITY solo es posible con SET IDENTITY_INSERT tabla ON; desactívalo con OFF cuando termines. Sin eso obtienes el error «Cannot insert explicit value for identity column». Un INSERT normal que no nombra la columna IDENTITY recibe un valor automáticamente.",
+    "code": "SET IDENTITY_INSERT t ON; INSERT ...; SET IDENTITY_INSERT t OFF;"
+  },
+  {
+    "n": 14,
+    "title": "ORDER BY en VIEW",
+    "front": "CREATE VIEW v AS SELECT ... ORDER BY x — ¿cuál es el problema?",
+    "back": "En SQL Server, ORDER BY no se permite en una VIEW sin TOP; da error (una VIEW es un conjunto y no tiene un orden incorporado). La solución oficial: SELECT TOP 100 PERCENT ... ORDER BY ...",
+    "code": "SELECT TOP 100 PERCENT ... ORDER BY ..."
+  }
+]

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>برگه تقلب یک‌صفحه‌ای — SQL Server</title>
+  <link rel="stylesheet" href="styles/main.css?v=3">
+  <link rel="stylesheet" href="styles/cheatsheet.css?v=3">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="brand"><span class="brand-logo">▦</span><span class="brand-name">برگه تقلب</span></div>
+    <nav class="header-nav">
+      <a href="index.html">یادگیری</a>
+      <a href="sandbox.html">سندباکس</a>
+      <a href="exam.html">آزمون</a>
+      <a href="cheatsheet.html" class="active">برگه تقلب</a>
+    </nav>
+    <button onclick="window.print()" class="btn">🖨 چاپ (A4)</button>
+  </header>
+
+  <main class="cheat-sheet">
+    <h1 class="cs-title">چیت‌شیت SQL Server — نسخهٔ امتحان (فقط سیلابس)</h1>
+
+    <div class="cs-grid">
+      <section class="cs-card">
+        <h2>DQL — خواندن داده</h2>
+        <pre dir="ltr">SELECT TOP n [PERCENT] [WITH TIES] cols
+FROM tbl [alias]
+[WHERE cond]              -- فیلتر سطر
+[GROUP BY cols]           -- سطل‌بندی
+[HAVING agg-cond]         -- فیلتر گروه
+[ORDER BY col [ASC|DESC]] -- مرتب‌سازی؛ alias مجاز
+SELECT DISTINCT City FROM Person;
+SELECT City FROM A
+UNION [ALL]               -- حذف تکراری / نگه‌داشتن تکراری
+SELECT City FROM B        -- ORDER BY فقط یک‌بار آخر
+CASE WHEN x>1 THEN 'a' ELSE 'b' END</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>WHERE — عملگرها</h2>
+        <pre dir="ltr">=  <>  !=  >  <  >=  <=
+AND   OR   NOT   ( ... )
+BETWEEN a AND b         -- دو سر بازه شامل است
+IN ('a','b')  NOT IN (...)
+LIKE '%x%'  'T%'  '_la' '[AB]%' '[^AB]%'
+IS NULL  IS NOT NULL    -- NULL با = مقایسه نمی‌شود!
+-- ترتیب: پرانتز، NOT، AND، OR</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>DDL — تعریف ساختار</h2>
+        <pre dir="ltr">CREATE DATABASE MyDb;
+CREATE TABLE Person (
+  PersonID int IDENTITY(1,1) PRIMARY KEY,
+  FullName nvarchar(50) NOT NULL,
+  City nvarchar(50) NULL,
+  Age int,
+  FOREIGN KEY (X) REFERENCES T(Y)
+);
+ALTER TABLE Person ADD Phone varchar(20);
+ALTER TABLE Person ALTER COLUMN City nvarchar(100);
+ALTER TABLE Person DROP COLUMN Age;
+DROP TABLE Person;      DROP DATABASE MyDb;
+TRUNCATE TABLE Person;  -- خالی‌کردن + ریست IDENTITY</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>DML — تغییر داده</h2>
+        <pre dir="ltr">INSERT INTO Person (FullName, City)
+VALUES ('Ali','Tehran'), ('Sara','Qom');
+INSERT INTO Person (FullName)
+VALUES ('Reza');        -- ستون‌های NULLپذیر جا می‌مانند
+UPDATE Person SET City='Yazd'
+WHERE PersonID = 3;     -- بدون WHERE خطرناک است!
+DELETE FROM Person WHERE Age > 40;
+SELECT PersonID, FullName
+INTO PersonBackup FROM Person WHERE City='Tehran';
+INSERT INTO B (c1,c2) SELECT c1,c2 FROM A;</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>JOIN ها</h2>
+        <pre dir="ltr">SELECT c.Name, o.OrderID
+FROM Customers c
+INNER JOIN Orders o ON c.CustomerID = o.CustomerID;
+-- LEFT: همهٔ چپ + تطبیق‌ها (بی‌نظیرها NULL)
+-- RIGHT: همهٔ راست + تطبیق‌ها
+-- FULL OUTER: همهٔ هر دو
+-- anti-join (بی‌سفارش‌ها):
+LEFT JOIN Orders o ON ...
+WHERE o.OrderID IS NULL
+-- شرطِ جدول راست در ON ≠ در WHERE!
+-- JOIN سه‌جدوله: Orders→OrderDetails→Products</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>تجمیع</h2>
+        <pre dir="ltr">SUM(x)  AVG(x)  MIN(x)  MAX(x)
+COUNT(*)            -- تعداد همهٔ سطرها
+COUNT(col)          -- غیرNULLهای آن ستون
+COUNT(DISTINCT col) -- مقدارهای یکتا
+-- AVG روی int خروجی int می‌دهد:
+AVG(Age)              → 34
+CAST(AVG(Age) AS DECIMAL(10,2)) → 34.50
+SELECT City, COUNT(*) AS Cnt
+FROM Person WHERE Age IS NOT NULL
+GROUP BY City
+HAVING COUNT(*) >= 2;</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>توابع و NULL</h2>
+        <pre dir="ltr">ISNULL(City, 'Unknown')
+COALESCE(a, b, c)         -- اولین غیرNULL
+GETDATE()   SYSDATETIME()
+DATEPART(YEAR, [Date])    -- ماه، روز، weekday...
+DATEADD(DAY, 7, GETDATE())
+DATEDIFF(DAY, '2024-01-01', [Date])
+LEN(s)  UPPER(s)  LOWER(s)
+SUBSTRING(s, 1, 4)        -- شروع از 1
+CAST(x AS int)  CONVERT(varchar, x, 120)</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>VIEW / PROCEDURE / IDENTITY</h2>
+        <pre dir="ltr">CREATE VIEW TehranPersons AS
+  SELECT PersonID, FullName FROM Person
+  WHERE City = 'Tehran';
+-- در VIEW فقط با TOP مجاز است ORDER BY!
+ALTER VIEW v AS SELECT ...;
+DROP VIEW v;
+CREATE PROCEDURE GetCerts @pid int AS
+BEGIN
+  SELECT * FROM Certificate WHERE PersonID=@pid
+END;
+EXEC GetCerts @pid = 1;   -- یا EXEC GetCerts 1
+SET IDENTITY_INSERT Person ON;
+INSERT INTO Person (PersonID, ...) VALUES (100, ...);
+SET IDENTITY_INSERT Person OFF;
+INSERT INTO Person (...) VALUES (...);
+SELECT SCOPE_IDENTITY();  -- آخرین IDENTITY این scope</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>زیرکوئری</h2>
+        <pre dir="ltr">-- IN:
+SELECT * FROM Person p
+WHERE p.PersonID IN
+  (SELECT PersonID FROM Certificate
+   WHERE [Date] > GETDATE());
+-- اسکالر:
+SELECT FullName FROM Person
+WHERE Age > (SELECT AVG(Age) FROM Person);
+-- correlated:
+WHERE EXISTS (SELECT 1 FROM Orders o
+              WHERE o.CustomerID = c.CustomerID)
+-- NOT IN + NULL در زیرکوئری = نتیجهٔ خالی!
+-- معادل امن: NOT EXISTS</pre>
+      </section>
+
+      <section class="cs-card">
+        <h2>انواع دادهٔ پرکاربرد</h2>
+        <pre dir="ltr">int  bigint  smallint
+decimal(5,2)  numeric(10,2)  money
+float  real
+varchar(50)  nvarchar(50)  nvarchar(MAX)
+char(10)  text
+date  datetime  smalldatetime  time
+bit  uniqueidentifier</pre>
+      </section>
+
+      <section class="cs-card wide">
+        <h2>تله‌های جزوه — جدول تصحیح لهجه (MySQL/Access → SQL Server)</h2>
+        <table class="fix-table">
+          <tr><th>ننویس</th><th>بنویس (SQL Server)</th></tr>
+          <tr><td dir="ltr">LIMIT 5</td><td dir="ltr">TOP 5</td></tr>
+          <tr><td dir="ltr">NOW()</td><td dir="ltr">GETDATE()</td></tr>
+          <tr><td dir="ltr">UCASE / LCASE</td><td dir="ltr">UPPER / LOWER</td></tr>
+          <tr><td dir="ltr">MID(s,1,4)</td><td dir="ltr">SUBSTRING(s,1,4)</td></tr>
+          <tr><td dir="ltr">IFNULL / NVL</td><td dir="ltr">ISNULL</td></tr>
+          <tr><td dir="ltr">AUTO_INCREMENT</td><td dir="ltr">IDENTITY(1,1)</td></tr>
+          <tr><td dir="ltr">CREATE OR REPLACE VIEW</td><td dir="ltr">CREATE VIEW / ALTER VIEW</td></tr>
+          <tr><td dir="ltr">FIRST() / LAST()</td><td dir="ltr">TOP 1 + ORDER BY</td></tr>
+          <tr><td dir="ltr">FORMAT(x,'YYYY-MM-DD')</td><td dir="ltr">CONVERT(varchar, x, 120) یا FORMAT(x,'yyyy-MM-dd')</td></tr>
+        </table>
+      </section>
+
+      <section class="cs-card wide">
+        <h2>۱۴ تلهٔ امتحانی</h2>
+        <ol class="trap-list">
+          <li>ترتیب اجرا: <b dir="ltr">FROM→JOIN→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP</b></li>
+          <li>alias ستونی در <b>WHERE مجاز نیست</b>؛ در ORDER BY مجاز است.</li>
+          <li>WHERE روی سطر؛ HAVING روی گروه.</li>
+          <li>DELETE حذف سطرها با WHERE؛ TRUNCATE خالی‌کردن سریع + ریست IDENTITY؛ DROP حذف کل ساختار.</li>
+          <li>COUNT(*) همهٔ سطرها؛ COUNT(col) غیرNULL؛ COUNT(DISTINCT col) یکتا.</li>
+          <li>AVG روی int خروجی int می‌دهد؛ برای اعشار CAST لازم است.</li>
+          <li>BETWEEN هر دو سر بازه را شامل می‌شود.</li>
+          <li>NULL با = مقایسه نمی‌شود؛ فقط IS NULL / IS NOT NULL.</li>
+          <li>NOT IN وقتی زیرکوئری NULL دارد هیچ سطری برنمی‌گرداند → از NOT EXISTS استفاده کن.</li>
+          <li>UNION تکراری را حذف می‌کند؛ UNION ALL نگه می‌دارد؛ تعداد/نوع ستون‌ها باید یکی باشد و ORDER BY فقط یک‌بار در آخر.</li>
+          <li>در OUTER JOIN شرط جدول راست در ON یا WHERE نتیجه را عوض می‌کند (WHERE آن را به INNER تبدیل می‌کند).</li>
+          <li>PK = UNIQUE + NOT NULL و فقط یکی در جدول؛ FK می‌تواند NULL باشد و چندتا در جدول.</li>
+          <li>درج دستی در ستون IDENTITY فقط با SET IDENTITY_INSERT ON.</li>
+          <li>در VIEW فقط با TOP مجاز است ORDER BY داشته باشی.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

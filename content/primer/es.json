@@ -1,0 +1,108 @@
+{
+  "title": "¿Por dónde deberías empezar con SQL?",
+  "close": "Entendido",
+  "tabs": {
+    "db": "¿Qué es una base de datos?",
+    "types": "Tipos de bases de datos",
+    "diff": "¿SQL o SQL Server?",
+    "roadmap": "Ruta y mapa"
+  },
+  "db": {
+    "intro": [
+      "Una base de datos es un contenedor organizado para almacenar datos, de modo que guardarlos, buscarlos y cambiarlos siga siendo rápido y fiable. La analogía más simple: un libro de Excel con varias hojas — o un archivador con cajones etiquetados.",
+      "El programa que administra una base de datos se llama DBMS (Database Management System, sistema de gestión de bases de datos). MySQL, PostgreSQL y SQL Server son todos DBMS — como tres aplicaciones distintas que pueden abrir el mismo libro.",
+      "Dentro de una base de datos relacional, los datos viven en «tablas»: cada tabla es como una hoja; cada fila es un registro (digamos, una persona) y cada columna es un atributo (nombre, ciudad, edad)."
+    ],
+    "bullets": [
+      "Tabla: una hoja de datos — p. ej. una tabla Person para las personas.",
+      "Fila: un registro completo — p. ej. todo lo relativo a una persona.",
+      "Columna: un atributo — p. ej. City significa «qué ciudad».",
+      "Primary Key: el número único de cada fila — como el documento de identidad; nunca se repite.",
+      "Foreign Key: un enlace de una tabla a otra; p. ej. «¿qué persona es dueña de este certificado?»",
+      "Consulta: una pregunta escrita en SQL; p. ej. «mostrar a todos los que viven en Teherán»."
+    ]
+  },
+  "types": {
+    "intro": "No todas las bases de datos son iguales. Para cada trabajo hay un tipo que encaja mejor:",
+    "lblExamples": "Ejemplos:",
+    "lblUse": "¿Dónde se usa?",
+    "lblExample": "Ejemplo del mundo real:",
+    "items": [
+      { "name": "Relacional", "eng": "Relational (RDBMS)", "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle", "use": "Datos estructurados con relaciones claras: tablas y claves", "example": "Tu cuenta bancaria, los pedidos de una tienda, los registros de un hospital" },
+      { "name": "Documental", "eng": "Document", "examples": "MongoDB, CouchDB", "use": "Datos semiestructurados como JSON, con una forma que cambia", "example": "Catálogos de productos con atributos distintos, perfiles de usuarios" },
+      { "name": "Clave-Valor", "eng": "Key-Value", "examples": "Redis, Memcached", "use": "Almacenamiento temporal rápido indexado por un ID simple", "example": "Cachés, carritos de compra, sesiones de usuarios" },
+      { "name": "Columnas anchas", "eng": "Wide-column", "examples": "Cassandra, HBase", "use": "Volúmenes enormes de datos repartidos entre muchos servidores", "example": "Datos de sensores IoT, estadísticas de redes sociales en tiempo real" },
+      { "name": "Grafos", "eng": "Graph", "examples": "Neo4j, ArangoDB", "use": "Relaciones complejas en forma de red entre entidades", "example": "Amigos en común en una red social, recomendaciones de películas" },
+      { "name": "Series temporales", "eng": "Time-series", "examples": "InfluxDB, TimescaleDB", "use": "Datos registrados a lo largo del tiempo", "example": "Precios de acciones por segundo, temperatura minuto a minuto, registros de servidores" }
+    ],
+    "note": "Este curso se centra en el tipo relacional — el más usado del mundo y el corazón de casi todos los sistemas financieros y de compras. Su lenguaje común es SQL."
+  },
+  "diff": {
+    "intro": [
+      "SQL es un «lenguaje» — el estándar mundial para hacer preguntas a bases de datos relacionales; como el inglés, se entiende en todas partes.",
+      "SQL Server es un «programa» — el producto de Microsoft que ejecuta una base de datos relacional, hablando su propio dialecto llamado T-SQL. MySQL y PostgreSQL también son programas, cada uno con dialectos un poco distintos.",
+      "Así que «aprender SQL» se refiere al lenguaje compartido; «SQL Server» es ese lenguaje más las características propias de Microsoft. Buenas noticias: cerca del 90% de SQL es idéntico en todos los motores."
+    ],
+    "colAspect": "Tema",
+    "rows": [
+      { "aspect": "¿Qué es?", "sql": "Un lenguaje estándar (ISO)", "ss": "El producto DBMS de Microsoft" },
+      { "aspect": "Primeras filas", "sql": "LIMIT 5 (MySQL/Postgres)", "ss": "TOP 5" },
+      { "aspect": "Fecha y hora actuales", "sql": "NOW() o CURRENT_TIMESTAMP", "ss": "GETDATE()" },
+      { "aspect": "Numeración automática", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
+      { "aspect": "Sustituto de NULL", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
+      { "aspect": "Entrecomillar nombres", "sql": "Acentos graves `name`", "ss": "Corchetes [name]" },
+      { "aspect": "Código almacenado", "sql": "Limitado o propio de cada motor", "ss": "CREATE PROCEDURE + EXEC" },
+      { "aspect": "Herramienta oficial", "sql": "Depende del motor (pgAdmin, Workbench...)", "ss": "SSMS y Azure Data Studio" }
+    ],
+    "note": "En el curso que estás viendo se enseña la sintaxis de T-SQL (SQL Server) y, donde los dialectos difieren, una advertencia amarilla de «entre bastidores» te lo muestra — ¡así aprendes ambos a la vez!"
+  },
+  "tracks": {
+    "sql": {
+      "title": "SQL general",
+      "sub": "Para trabajar con cualquier base de datos relacional: MySQL, PostgreSQL, SQLite y más",
+      "points": [
+        "Aprende el lenguaje compartido de todas las bases de datos relacionales",
+        "Ideal para empezar en desarrollo web y análisis de datos",
+        "Donde los dialectos difieren, también verás notas de MySQL/Postgres"
+      ],
+      "roadmapTitle": "🧭 Ruta de SQL general",
+      "roadmap": [
+        "Conceptos de base de datos, tabla, fila y columna — y tu primer SELECT",
+        "Construir tablas: CREATE TABLE y tipos de datos",
+        "Llenar y cambiar datos: INSERT / UPDATE / DELETE",
+        "Leer como un profesional: elegir columnas, alias y ordenación",
+        "Filtros: WHERE, LIKE, IN, BETWEEN y comparación con NULL",
+        "Resumir: COUNT/SUM/AVG con GROUP BY y HAVING",
+        "Enlazar tablas: INNER/LEFT/RIGHT/FULL JOIN",
+        "Combinar resultados: UNION, condiciones CASE y subconsultas",
+        "Herramientas pro: VIEWs, procedimientos y numeración automática",
+        "12 ejercicios de trampas de examen + un examen simulado de 20 preguntas"
+      ]
+    },
+    "sqlserver": {
+      "title": "SQL Server (T-SQL)",
+      "sub": "Para empresas del ecosistema Microsoft: SSMS, Azure SQL y más",
+      "points": [
+        "Sintaxis exacta de T-SQL, la que piden los exámenes y los trabajos del mundo Microsoft",
+        "Compatible con SSMS: copia cualquier código y ejecútalo allí",
+        "Trampas típicas de los exámenes de SQL Server (TOP, GETDATE, IDENTITY y más)"
+      ],
+      "roadmapTitle": "🧭 Ruta de SQL Server",
+      "roadmap": [
+        "Conceptos de base de datos y USE certdb — entrar al área de trabajo",
+        "CREATE TABLE con tipos de T-SQL: NVARCHAR, DECIMAL, IDENTITY",
+        "INSERT/UPDATE/DELETE y las advertencias por falta de WHERE",
+        "SELECT de columnas y alias bajo las reglas de T-SQL",
+        "WHERE avanzado con comparación de NULL y LIKE",
+        "GROUP BY/HAVING y la diferencia de salida de AVG en T-SQL",
+        "JOINs sobre las tablas reales de shopdb",
+        "UNION/CASE/SUBQUERY bajo las reglas estrictas de SQL Server",
+        "VIEW, CREATE PROCEDURE + EXEC y IDENTITY",
+        "12 ejercicios de trampas de examen de SQL Server + un examen simulado"
+      ]
+    }
+  },
+  "choose": "Elegir esta ruta",
+  "current": "Tu ruta actual ✔",
+  "switchNote": "Puedes cambiar de ruta cuando quieras — todos los niveles se comparten entre ambas rutas; solo cambian las notas de dialecto."
+}

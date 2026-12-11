@@ -1,0 +1,218 @@
+{
+  "world": "W2",
+  "title": "DML — вставка/обновление/удаление",
+  "levels": [
+    {
+      "id": "w2-01",
+      "world": "W2",
+      "title": "INSERT: полная, частичная и многострочная",
+      "syllabusTags": [
+        "INSERT",
+        "IDENTITY"
+      ],
+      "difficulty": 2,
+      "story": "Четверо новых людей хотят записаться. Столбец PersonID приходит автоматически из IDENTITY, поэтому мы никогда не указываем его в INSERT.",
+      "task": "Сделай три вставки в Person: 1) полную строку (Kian Farhadi, город Yazd, возраст 22), 2) частичную строку, где есть только FullName=Lila Naderi, 3) многострочный INSERT для двух людей: Omid Tabatabaei/Qom/33 и Parisa Jamshidi/Kerman/29. В конце верни все строки.",
+      "db": "certdb",
+      "starterSQL": "INSERT INTO Person (FullName, City, Age)\n-- напиши три INSERT; в конце сделай SELECT * FROM Person\n",
+      "hints": [
+        "Полный вид: INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22)",
+        "Частичная вставка: называй только те столбцы, для которых у тебя есть значения; остальные станут NULL.",
+        "Многострочно: VALUES (...), (...)"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22);\nINSERT INTO Person (FullName) VALUES ('Lila Naderi');\nINSERT INTO Person (FullName, City, Age) VALUES ('Omid Tabatabaei', 'Qom', 33), ('Parisa Jamshidi', 'Kerman', 29);\nSELECT * FROM Person ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INSERT INTO"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "INSERT INTO t (cols) VALUES (...); список столбцов необязателен, но его запись безопаснее и читаемее. Частичная вставка оставит NULL в пропущенных столбцах; если столбец NOT NULL, получишь ошибку.",
+      "trap": "Ручная вставка в столбец IDENTITY (например, PersonID=9) без SET IDENTITY_INSERT упадёт с ошибкой — ловушка #13, полностью отрабатывается в W8.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "INSERT INTO ... VALUES",
+          "d": "Что он делает? Добавляет «новую» строку в таблицу. Его задача — наполнять таблицу данными. Как он работает? Явно пиши список столбцов: INSERT INTO Person (FullName, City, Age), затем VALUES ('...', '...', ...); количество значений должно точно совпадать с количеством столбцов.",
+          "x": "INSERT INTO Person (FullName, City, Age) VALUES ('Ali', 'Tehran', 34);"
+        },
+        {
+          "t": "Частичная вставка",
+          "d": "Если ты перечислил не все столбцы, остальные получат NULL (пока они не NOT NULL). Столбец IDENTITY вообще не пиши — ID SQL построит сам."
+        },
+        {
+          "t": "Многострочная вставка",
+          "d": "Что он делает? Вставляет несколько строк одной инструкцией — быстрее, чем несколько отдельных. Как: несколько групп скобок через запятую.",
+          "x": "VALUES ('Omid', 'Qom', 33), ('Parisa', 'Kerman', 29)"
+        }
+      ],
+      "steps": [
+        "Вставка 1 (полная): три столбца FullName, City, Age со значениями 'Kian Farhadi', 'Yazd', 22.",
+        "Вставка 2 (частичная): только столбец FullName со значением 'Lila Naderi' — City и Age останутся пустыми.",
+        "Вставка 3 (многострочная): один INSERT для двух людей: 'Omid Tabatabaei'/'Qom'/33 и 'Parisa Jamshidi'/'Kerman'/29.",
+        "В конце выполни SELECT * FROM Person; и увидь новые строки.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w2-02",
+      "world": "W2",
+      "title": "UPDATE и опасность запроса без WHERE",
+      "syllabusTags": [
+        "UPDATE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "Город Mariam Ahmadi записали неправильно, и его нужно исправить. Помни: UPDATE без WHERE перезаписывает каждую-каждую строку — классическая катастрофа на экзаменах и на работе!",
+      "task": "Измени город (City) у строки, у которой PersonID равен 2, на 'Shiraz', затем сделай SELECT этой строки.",
+      "db": "certdb",
+      "starterSQL": "UPDATE Person\nSET -- столбец и значение\n-- не забудь WHERE!\n",
+      "hints": [
+        "Вид: UPDATE таблица SET столбец=значение WHERE условие",
+        "Несколько столбцов разделяются запятыми: SET City='X', Age=30",
+        "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2"
+      ],
+      "solution": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;\nSELECT * FROM Person WHERE PersonID = 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UPDATE",
+          "WHERE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "UPDATE сначала выбирает строки с помощью WHERE, затем применяет SET ко всем им. Ищи сообщение «1 row updated» на вкладке «Сообщения»; если число больше, чем ты ожидал, — твой WHERE потерялся.",
+      "trap": "UPDATE без WHERE = изменение всей таблицы! Профессиональная привычка: сначала выполни SELECT с тем же WHERE, а потом преврати его в UPDATE.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UPDATE ... SET",
+          "d": "Что он делает? Меняет значение столбцов в «существующих» строках — ни одна строка не добавляется и не удаляется. Его задача — исправлять данные. Как он работает? UPDATE имя_таблицы SET столбец = новое значение, затем WHERE условие.",
+          "x": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;"
+        },
+        {
+          "t": "WHERE в UPDATE",
+          "d": "Его задача — выбрать «какие строки». Самая опасная ошибка на экзаменах и в реальном мире: UPDATE без WHERE! Тогда меняется «каждая» строка таблицы, и ничего не вернётся назад. Сначала пиши WHERE.",
+          "x": "... WHERE PersonID = 2;"
+        }
+      ],
+      "steps": [
+        "Напиши: UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2; — изменится только строка номер 2.",
+        "Запусти (сообщение подскажет, сколько строк изменилось).",
+        "Затем выполни SELECT * FROM Person WHERE PersonID = 2; и увидь изменение.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w2-03",
+      "world": "W2",
+      "title": "DELETE + WHERE",
+      "syllabusTags": [
+        "DELETE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "По новой политике люди старше 40 должны покинуть тестовую таблицу. Удаление так же опасно, как и обновление; без WHERE оно означает стереть всё.",
+      "task": "Удали (DELETE) строки таблицы Person, у которых Age больше 40, затем верни оставшийся список.",
+      "db": "certdb",
+      "starterSQL": "DELETE FROM Person\n-- дополни условие; затем SELECT * FROM Person\n",
+      "hints": [
+        "Вид: DELETE FROM таблица WHERE условие",
+        "Уходит только Reza Karimi, ему 41 год.",
+        "DELETE FROM Person WHERE Age > 40; затем SELECT * FROM Person"
+      ],
+      "solution": "DELETE FROM Person WHERE Age > 40;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DELETE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "DELETE удаляет строки, но структура таблицы и счётчик IDENTITY остаются. Удаление строки, на которую другая таблица ссылается через FK, упадёт с ошибкой (сначала удали дочерние строки).",
+      "trap": "DELETE без WHERE стирает каждую строку — ловушка #4: научись различать DELETE, TRUNCATE и DROP.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "DELETE FROM",
+          "d": "Что он делает? «Полностью убирает» строки, подходящие под условие; таблица и её структура остаются. Его задача — убирать ненужные данные. Как он работает? DELETE FROM имя_таблицы WHERE условие; если пропустить WHERE, удалятся все строки — так что всегда сначала проверяй WHERE в голове.",
+          "x": "DELETE FROM Person WHERE Age > 40;"
+        }
+      ],
+      "steps": [
+        "Напиши: DELETE FROM Person WHERE Age > 40;",
+        "Запусти.",
+        "Посмотри на выживших через SELECT * FROM Person; — никого старше 40 остаться не должно.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w2-04",
+      "world": "W2",
+      "title": "SELECT INTO и INSERT..SELECT",
+      "syllabusTags": [
+        "SELECT INTO",
+        "INSERT"
+      ],
+      "difficulty": 3,
+      "story": "Для резервной копии мы хотим построить новую таблицу из строк с «Tehran». SELECT INTO сам строит таблицу-приёмник; INSERT..SELECT только вливает данные в таблицу, которая уже существует.",
+      "task": "С помощью SELECT INTO создай таблицу с именем PersonBackup, содержащую столбцы PersonID и FullName из строк, где City='Tehran'; затем сделай SELECT содержимого PersonBackup.",
+      "db": "certdb",
+      "starterSQL": "SELECT PersonID, FullName\n-- дополни INTO и FROM; затем SELECT * FROM PersonBackup\n",
+      "hints": [
+        "INTO стоит ровно перед FROM: SELECT ... INTO новая_таблица FROM ...",
+        "Условие положи в WHERE.",
+        "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+      ],
+      "solution": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';\nSELECT * FROM PersonBackup;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INTO"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "SELECT INTO строит новую таблицу с той же структурой, что и выходные столбцы, и наполняет её; идеально для быстрой резервной копии. Если таблица уже существует, будет ошибка; тогда используй INSERT INTO ... SELECT.",
+      "trap": "INTO принадлежит только SELECT INTO; в INSERT INTO он стоит в другом месте. Не путай их.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "SELECT INTO",
+          "d": "Что он делает? Читая данные, заодно создаёт «совершенно новую» таблицу и вливает в неё результат запроса. Его задача — быстрый бэкап или превращение результата запроса в таблицу. Как он работает? INTO пишется после списка столбцов; имя новой таблицы не должно уже существовать — он построит таблицу сам.",
+          "x": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+        },
+        {
+          "t": "Чем отличается от INSERT INTO ... SELECT",
+          "d": "SELECT INTO «сам строит таблицу»; INSERT INTO ... SELECT только наполняет данными таблицу, которая уже была построена. Оба копируют результат запроса."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';",
+        "Запусти — таблица PersonBackup теперь создана.",
+        "Посмотри внутрь через SELECT * FROM PersonBackup; (только жители Tehran, два столбца).",
+        "Отправь свой ответ."
+      ]
+    }
+  ]
+}

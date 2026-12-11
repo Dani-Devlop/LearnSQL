@@ -1,0 +1,68 @@
+{
+  "certdb": {
+    "intro": "certdb 是一个发证中心：它保存人员名单，并记录每个人获得了哪些证书。它有两张表，通过一条线（外键）相互连接。",
+    "tables": [
+      {
+        "name": "Person",
+        "what": "人员主名单；每一行 = 一个人，带姓名、城市和年龄。",
+        "keys": "PersonID 是主键且带 IDENTITY，也就是说它从 1 开始自动编号、永不重复；FullName 是必填的（NOT NULL）；City 和 Age 是可选的、可以为 NULL——比如 Reza Karimi，他的城市就没有登记过。",
+        "links": "它是父表，不与任何其他表相连；Certificate 通过外键连接到它。"
+      },
+      {
+        "name": "Certificate",
+        "what": "存放已发出的证书；每一行 = 一张证书，带签发日期和考试分数。",
+        "keys": "CertID 是自动编号的主键；PersonID 是外键（FK），表明这张证书属于哪个人；Score 可以为 NULL——比如最后一张证书还没有分数。",
+        "links": "它通过 PersonID 连接到 Person；一个人可以拥有多张证书（一对多关系）——例如 Ali Rezaei 有两张证书，而 Mariam Ahmadi 只有一张。"
+      }
+    ],
+    "relations": [
+      "Certificate.PersonID ← Person.PersonID —— 一对多：每张证书恰好有一个拥有者，而每个人可以获得多张证书。有些人（如 Reza Karimi）一张证书也没有；要把他们和证书一起列出来，需要 LEFT JOIN，而不是 INNER JOIN。"
+    ]
+  },
+  "shopdb": {
+    "intro": "shopdb 是一家小商店：顾客下单，员工登记订单，每张订单由多个商品组成。它有 5 张表，通过外键相互连接。",
+    "tables": [
+      {
+        "name": "Customers",
+        "what": "存放顾客；每一行 = 一个买家（公司或个人），带城市、国家和联系人姓名。",
+        "keys": "CustomerID 是自动编号的主键；除 CompanyName 外，其余列都是可选的。",
+        "links": "Orders 通过 CustomerID 连接到本表。注意：数据里有一张游客订单，其 CustomerID = NULL（没有顾客的订单）——非常适合练习 RIGHT/FULL JOIN。"
+      },
+      {
+        "name": "Employees",
+        "what": "存放销售员工；每一行 = 一名商店员工。",
+        "keys": "EmployeeID 是自动编号的主键；ManagerID 是指向本表自身的外键，表明每个员工的经理是谁（树形结构——自引用）。例如 Janet 向 Nancy 汇报。",
+        "links": "Orders 通过 EmployeeID 连接到它；它还通过 ManagerID 与自身相连——这叫 SELF JOIN。"
+      },
+      {
+        "name": "Products",
+        "what": "商品目录；每一行 = 一个商品，带类别、单价和现有库存。",
+        "keys": "ProductID 是自动编号的主键；UnitPrice 是价格（小数）；UnitsInStock 是仓库库存——Teatime 这个商品的库存为零。",
+        "links": "OrderDetails 通过 ProductID 连接到它；由此就能查出“哪个商品出现在哪张订单里”。"
+      },
+      {
+        "name": "Orders",
+        "what": "存放订单；每一行 = 一次购买事件：哪个顾客、由哪位员工经办、在哪一天、发货到哪个城市。",
+        "keys": "OrderID 是自动编号的主键；CustomerID 和 EmployeeID 是两个外键；OrderDate 和 ShipCity 可以为 NULL。",
+        "links": "它连接 Customers 和 Employees，OrderDetails 也连接到它——是订单分支的枢纽。"
+      },
+      {
+        "name": "OrderDetails",
+        "what": "存放每张订单的明细；每一行 = 一张订单里的一个商品，带数量、成交时的价格和折扣。",
+        "keys": "它有两个外键：OrderID（属于哪张订单）和 ProductID（哪个商品）；Quantity 和 UnitPrice 必填；Discount 可选。",
+        "links": "它是 Orders 与 Products 之间的桥——多对多关系：一张订单有多个商品，一个商品出现在多张订单里。三表 JOIN 就来自这座桥。"
+      }
+    ],
+    "relations": [
+      "Orders.CustomerID ← Customers.CustomerID —— 每张订单至多有一个顾客，而每个顾客有多张订单（一对多）。",
+      "Orders.EmployeeID ← Employees.EmployeeID —— 每张订单由一名员工登记（一对多）。",
+      "Employees.ManagerID ← Employees.EmployeeID —— 自引用：每个员工的经理也是员工；要显示经理的姓名，就得把这张表与它自身再 JOIN 一次。",
+      "OrderDetails.OrderID ← Orders.OrderID 以及 OrderDetails.ProductID ← Products.ProductID —— OrderDetails 表是多对多的桥；这就是“按商品类别统计销量”需要三张表的原因。"
+    ]
+  },
+  "workshopdb": {
+    "intro": "这个数据库是特意留空的：在这些步骤中，你要自己用 CREATE TABLE 建表并定义列。运行你的代码之后，这张图会被你自己创建的表填满。",
+    "tables": [],
+    "relations": []
+  }
+}

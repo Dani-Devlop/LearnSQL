@@ -1,0 +1,218 @@
+{
+  "world": "W2",
+  "title": "DML — درج/ویرایش/حذف",
+  "levels": [
+    {
+      "id": "w2-01",
+      "world": "W2",
+      "title": "INSERT: کامل، جزئی و چندسطری",
+      "syllabusTags": [
+        "INSERT",
+        "IDENTITY"
+      ],
+      "difficulty": 2,
+      "story": "چهار نفر جدید می‌خواهند ثبت‌نام کنند. ستون PersonID خودکار از IDENTITY می‌آید، پس هرگز آن را در فهرست INSERT نمی‌نویسیم.",
+      "task": "در جدول Person سه درج انجام بده: ۱) یک سطر کامل (Kian Farhadi، شهر Yazd، سن 22)، ۲) یک سطر جزئی که فقط FullName=Lila Naderi دارد، ۳) یک INSERT چندسطری برای دو نفر: Omid Tabatabaei/Qom/33 و Parisa Jamshidi/Kerman/29. در آخر همهٔ سطرها را برگردان.",
+      "db": "certdb",
+      "starterSQL": "INSERT INTO Person (FullName, City, Age)\n-- سه درج بنویس؛ در آخر SELECT * FROM Person\n",
+      "hints": [
+        "شکل کامل: INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22)",
+        "درج جزئی: فقط ستون‌هایی که مقدار داری را نام ببر؛ بقیه NULL می‌شوند.",
+        "چندسطری: VALUES (...), (...)"
+      ],
+      "solution": "INSERT INTO Person (FullName, City, Age) VALUES ('Kian Farhadi', 'Yazd', 22);\nINSERT INTO Person (FullName) VALUES ('Lila Naderi');\nINSERT INTO Person (FullName, City, Age) VALUES ('Omid Tabatabaei', 'Qom', 33), ('Parisa Jamshidi', 'Kerman', 29);\nSELECT * FROM Person ORDER BY PersonID;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": true,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INSERT INTO"
+        ],
+        "maxStatements": 4
+      },
+      "visual": null,
+      "explain": "INSERT INTO t (cols) VALUES (...); فهرست ستون‌ها اختیاری است ولی نوشتنش هم امن‌تر است هم خواناتر. درج جزئی برای ستون‌های بدون مقدار NULL می‌گذارد؛ اگر ستون NOT NULL باشد خطا می‌گیری.",
+      "trap": "درج دستی در ستون IDENTITY (مثلاً PersonID=9) بدون SET IDENTITY_INSERT خطا می‌دهد — تلهٔ شمارهٔ ۱۳ که در W8 کامل تمرین می‌شود.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "INSERT INTO ... VALUES",
+          "d": "چیکار می‌کند؟ یک سطر «جدید» به جدول اضافه می‌کند. وظیفه‌اش پر کردن جدول با داده است. چطور کار می‌کند؟ لیست ستون‌ها را صریح بنویس: INSERT INTO Person (FullName, City, Age) و بعد VALUES ('...', '...', ...)؛ تعداد مقادیر باید دقیقاً با تعداد ستون‌ها یکی باشد.",
+          "x": "INSERT INTO Person (FullName, City, Age) VALUES ('Ali', 'Tehran', 34);"
+        },
+        {
+          "t": "درج جزئی",
+          "d": "اگر فقط بعضی ستون‌ها را بنویسی، بقیه NULL می‌گیرند (اگر NOT NULL نباشند). ستون IDENTITY را هم اصلاً ننویس — SQL خودش ID می‌سازد."
+        },
+        {
+          "t": "درج چندسطری",
+          "d": "چیکار می‌کند؟ با یک دستور چند سطر درج می‌کند — سریع‌تر از چند دستور جدا. چطور: چند گروه پرانتز با ویرگول.",
+          "x": "VALUES ('Omid', 'Qom', 33), ('Parisa', 'Kerman', 29)"
+        }
+      ],
+      "steps": [
+        "درج ۱ (کامل): سه ستون FullName, City, Age با مقادیر 'Kian Farhadi'، 'Yazd'، 22.",
+        "درج ۲ (جزئی): فقط ستون FullName با مقدار 'Lila Naderi' — City و Age خالی می‌مانند.",
+        "درج ۳ (چندسطری): یک INSERT برای دو نفر: 'Omid Tabatabaei'/'Qom'/33 و 'Parisa Jamshidi'/'Kerman'/29.",
+        "در آخر SELECT * FROM Person; را اجرا کن و سطرهای جدید را ببین.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w2-02",
+      "world": "W2",
+      "title": "UPDATE و خطر بی‌WHERE",
+      "syllabusTags": [
+        "UPDATE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "شهر شهرستانِ Mariam Ahmadi اشتباه ثبت شده و باید اصلاح شود. یادت باشد: UPDATE بدون WHERE همهٔ سطرها را بازنویسی می‌کند — فاجعهٔ رایج امتحان و کار!",
+      "task": "شهر (City) سطری که PersonID آن 2 است را به 'Shiraz' تغییر بده و بعد سطر را SELECT کن.",
+      "db": "certdb",
+      "starterSQL": "UPDATE Person\nSET -- ستون و مقدار\n-- WHERE را فراموش نکن!\n",
+      "hints": [
+        "شکل: UPDATE جدول SET ستون=مقدار WHERE شرط",
+        "چند ستون با کاما جدا می‌شوند: SET City='X', Age=30",
+        "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2"
+      ],
+      "solution": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;\nSELECT * FROM Person WHERE PersonID = 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "UPDATE",
+          "WHERE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "UPDATE اول با WHERE سطرها را انتخاب می‌کند بعد SET را روی همهٔ آن‌ها اجرا می‌کند. پیام «۱ سطر به‌روزرسانی شد» را در تب پیام‌ها ببین؛ اگر عدد بزرگ‌تر از حد انتظار بود یعنی WHERE تو گشت.",
+      "trap": "UPDATE بدون WHERE = تغییر همهٔ جدول! عادت حرفه‌ای: اول SELECT با همان WHERE، بعد تبدیلش کن به UPDATE.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "UPDATE ... SET",
+          "d": "چیکار می‌کند؟ مقدار ستون(ها) را در سطرهای «موجود» عوض می‌کند — سطر حذف یا اضافه نمی‌شود. وظیفه‌اش اصلاح داده است. چطور کار می‌کند؟ UPDATE نام‌جدول SET ستون = مقدار جدید و بعد WHERE شرط.",
+          "x": "UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2;"
+        },
+        {
+          "t": "WHERE در UPDATE",
+          "d": "وظیفه‌اش انتخاب «کدام سطرها» است. خطرناک‌ترین اشتباه امتحان و دنیای واقعی: UPDATE بدون WHERE! آن وقت «همهٔ» سطرهای جدول تغییر می‌کنند و چیزی برنمی‌گردد. همیشه اول WHERE را بنویس.",
+          "x": "... WHERE PersonID = 2;"
+        }
+      ],
+      "steps": [
+        "بنویس: UPDATE Person SET City = 'Shiraz' WHERE PersonID = 2; — فقط سطر شمارهٔ ۲ تغییر می‌کند.",
+        "اجرا کن (پیام می‌گوید چند سطر تغییر کرد).",
+        "بعد SELECT * FROM Person WHERE PersonID = 2; را اجرا و تغییر را ببین.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w2-03",
+      "world": "W2",
+      "title": "DELETE + WHERE",
+      "syllabusTags": [
+        "DELETE",
+        "WHERE"
+      ],
+      "difficulty": 2,
+      "story": "طبق سیاست جدید، افرادی با سن بالای ۴۰ باید از جدول تست خارج شوند. حذف مثل ویرایش خطرناک است؛ بدون WHERE یعنی پاک‌کردن همه‌چیز.",
+      "task": "سطرهای جدول Person که Age آن‌ها بیشتر از 40 است را DELETE کن و بعد لیست باقی‌مانده را برگردان.",
+      "db": "certdb",
+      "starterSQL": "DELETE FROM Person\n-- شرط را کامل کن؛ بعد SELECT * FROM Person\n",
+      "hints": [
+        "شکل: DELETE FROM جدول WHERE شرط",
+        "فقط Reza Karimi با ۴۱ سال خارج می‌شود.",
+        "DELETE FROM Person WHERE Age > 40; سپس SELECT * FROM Person"
+      ],
+      "solution": "DELETE FROM Person WHERE Age > 40;\nSELECT * FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "DELETE"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "DELETE سطرها را حذف می‌کند ولی ساختار جدول و شمارندهٔ IDENTITY می‌ماند. حذف سطری که در جدول دیگر به آن FK دارند خطا می‌دهد (اول فرزندها را حذف کن).",
+      "trap": "DELETE بدون WHERE همهٔ سطرها را می‌پاکد — تلهٔ شمارهٔ ۴: DELETE vs TRUNCATE vs DROP را از هم تشخیص بده.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "DELETE FROM",
+          "d": "چیکار می‌کند؟ سطرهایی که شرط را دارند «حذف کامل» می‌کند؛ خود جدول و ساختارش می‌ماند. وظیفه‌اش پاک‌کردن دادهٔ ناخواسته است. چطور کار می‌کند؟ DELETE FROM نام‌جدول WHERE شرط؛ اگر WHERE ننویسی همهٔ سطرها حذف می‌شوند — پس همیشه اول WHERE را در ذهنت چک کن.",
+          "x": "DELETE FROM Person WHERE Age > 40;"
+        }
+      ],
+      "steps": [
+        "بنویس: DELETE FROM Person WHERE Age > 40;",
+        "اجرا کن.",
+        "با SELECT * FROM Person; باقی‌مانده‌ها را ببین — نباید کسی با سن بالای ۴۰ باشد.",
+        "ثبت جواب."
+      ]
+    },
+    {
+      "id": "w2-04",
+      "world": "W2",
+      "title": "SELECT INTO و INSERT..SELECT",
+      "syllabusTags": [
+        "SELECT INTO",
+        "INSERT"
+      ],
+      "difficulty": 3,
+      "story": "برای پشتیبان‌گیری می‌خواهیم از سطرهای «تهرانی» یک جدول جدید بسازیم. SELECT INTO جدول مقصد را خودش می‌سازد؛ INSERT..SELECT فقط داخل جدولِ از پیش موجود می‌ریزد.",
+      "task": "با SELECT INTO جدولی به نام PersonBackup بساز که ستون‌های PersonID و FullName از سطرهایی که City='Tehran' دارند را داشته باشد؛ بعد محتوای PersonBackup را SELECT کن.",
+      "db": "certdb",
+      "starterSQL": "SELECT PersonID, FullName\n-- INTO و FROM را کامل کن؛ بعد SELECT * FROM PersonBackup\n",
+      "hints": [
+        "INTO دقیقاً قبل از FROM می‌آید: SELECT ... INTO newtable FROM ...",
+        "شرط را در WHERE بگذار.",
+        "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+      ],
+      "solution": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';\nSELECT * FROM PersonBackup;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "INTO"
+        ],
+        "maxStatements": 2
+      },
+      "visual": null,
+      "explain": "SELECT INTO جدول جدید را با همان ساختار ستون‌های خروجی می‌سازد و پر می‌کند؛ برای پشتیبان سریع عالی است. اگر جدول از قبل وجود داشته باشد خطا می‌گیری؛ آن‌جا از INSERT INTO ... SELECT استفاده می‌کنیم.",
+      "trap": "INTO فقط مال SELECT INTO است؛ در INSERT INTO جای دیگری می‌آید. قاطی نکن.",
+      "examWeight": 2,
+      "teach": [
+        {
+          "t": "SELECT INTO",
+          "d": "چیکار می‌کند؟ هم‌زمان با خواندن داده، یک جدولِ «کاملاً جدید» می‌سازد و نتیجهٔ کوئری را داخلش می‌ریزد. وظیفه‌اش بکاپ‌گرفتن سریع یا جدول‌سازی از نتیجهٔ یک کوئری است. چطور کار می‌کند؟ INTO را بعد از لیست ستون‌ها می‌نویسی؛ نام جدول جدید نباید از قبل وجود داشته باشد — خودش می‌سازدش.",
+          "x": "SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';"
+        },
+        {
+          "t": "فرقش با INSERT INTO ... SELECT",
+          "d": "SELECT INTO جدول را «خودش می‌سازد»؛ INSERT INTO ... SELECT فقط جدولِ از قبل ساخته‌شده را با داده پر می‌کند. هر دو برای کپی‌کردن نتیجهٔ یک کوئری‌اند."
+        }
+      ],
+      "steps": [
+        "بنویس: SELECT PersonID, FullName INTO PersonBackup FROM Person WHERE City = 'Tehran';",
+        "اجرا کن — جدول PersonBackup الان ساخته شد.",
+        "با SELECT * FROM PersonBackup; محتوایش را ببین (فقط تهرانی‌ها، دو ستون).",
+        "ثبت جواب."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+[
+  {
+    "en": "SQL Server",
+    "local": "SQL Server",
+    "desc": "Реляционная СУБД от Microsoft; среда её управления — SSMS."
+  },
+  {
+    "en": "T-SQL",
+    "local": "T-SQL",
+    "desc": "Transact-SQL; версия SQL в SQL Server, расширяющая стандарт ANSI командами вроде TOP и IDENTITY."
+  },
+  {
+    "en": "DDL",
+    "local": "DDL",
+    "desc": "Язык определения данных. CREATE, ALTER, DROP — создание и изменение структуры."
+  },
+  {
+    "en": "DML",
+    "local": "DML",
+    "desc": "Язык манипуляции данными. INSERT, UPDATE, DELETE — изменение содержимого."
+  },
+  {
+    "en": "DQL",
+    "local": "DQL",
+    "desc": "Язык запросов данных. SELECT и предложения, которые идут с ним."
+  },
+  {
+    "en": "PRIMARY KEY",
+    "local": "PRIMARY KEY",
+    "desc": "Первичный ключ: столбец(ы), делающие каждую строку уникальной; UNIQUE + NOT NULL; только один на таблицу."
+  },
+  {
+    "en": "FOREIGN KEY",
+    "local": "FOREIGN KEY",
+    "desc": "Внешний ключ: ссылка на PK другой таблицы; может быть NULL и может повторяться."
+  },
+  {
+    "en": "IDENTITY",
+    "local": "IDENTITY",
+    "desc": "Автоматический счётчик. IDENTITY(1,1) значит: начать с 1 и шагать по 1; как AUTO_INCREMENT в MySQL."
+  },
+  {
+    "en": "VIEW",
+    "local": "VIEW",
+    "desc": "Представление: сохранённый запрос, из которого можно делать SELECT как из таблицы; сам он данных не хранит."
+  },
+  {
+    "en": "Stored Procedure",
+    "local": "Хранимая процедура",
+    "desc": "Блок SQL с параметрами, который живёт на сервере; запускается через EXEC."
+  },
+  {
+    "en": "SELECT",
+    "local": "SELECT",
+    "desc": "Чтение данных. Звёздочка * означает все столбцы; проекция — выбор конкретных столбцов."
+  },
+  {
+    "en": "DISTINCT",
+    "local": "DISTINCT",
+    "desc": "Убирает дубликаты строк из результата; NULL считается одним уникальным значением."
+  },
+  {
+    "en": "TOP",
+    "local": "TOP",
+    "desc": "TOP n, TOP n PERCENT или TOP n WITH TIES; аналог LIMIT из MySQL в SQL Server."
+  },
+  {
+    "en": "ORDER BY",
+    "local": "ORDER BY",
+    "desc": "Сортировка. ASC — по умолчанию; в SQL Server NULL сортируется как наименьшее значение (в конце при ASC, в начале при DESC)."
+  },
+  {
+    "en": "WHERE",
+    "local": "WHERE",
+    "desc": "Фильтр строк. Выполняется до группировки; агрегатные функции в нём запрещены."
+  },
+  {
+    "en": "GROUP BY",
+    "local": "GROUP BY",
+    "desc": "Группировка. Раскладывает строки по корзинам групп; каждый «сырой» столбец из SELECT должен в нём присутствовать."
+  },
+  {
+    "en": "HAVING",
+    "local": "HAVING",
+    "desc": "Фильтр групп. Работает после GROUP BY, по результату агрегации."
+  },
+  {
+    "en": "JOIN",
+    "local": "JOIN",
+    "desc": "Соединение таблиц. INNER оставляет только совпадения; LEFT/RIGHT сохраняют одну сторону целиком; FULL — обе."
+  },
+  {
+    "en": "UNION",
+    "local": "UNION",
+    "desc": "Объединение наборов результатов. Убирает дубликаты; UNION ALL сохраняет их."
+  },
+  {
+    "en": "CASE",
+    "local": "CASE",
+    "desc": "Условная логика внутри SQL. Простая (CASE col WHEN val) или поисковая (CASE WHEN cond)."
+  },
+  {
+    "en": "SUBQUERY",
+    "local": "Подзапрос",
+    "desc": "Запрос внутри запроса. Скалярный возвращает одно значение; вариант с IN возвращает список."
+  },
+  {
+    "en": "EXISTS",
+    "local": "EXISTS",
+    "desc": "TRUE, если подзапрос вернул хотя бы одну строку; NOT EXISTS — самый надёжный анти-join."
+  },
+  {
+    "en": "AGGREGATE",
+    "local": "Агрегатные функции",
+    "desc": "Агрегатные функции. SUM, AVG, MIN, MAX, COUNT; они игнорируют NULL (кроме COUNT(*))."
+  },
+  {
+    "en": "COUNT",
+    "local": "COUNT",
+    "desc": "COUNT(*) считает все строки; COUNT(col) — только не-NULL; COUNT(DISTINCT col) — уникальные."
+  },
+  {
+    "en": "CAST",
+    "local": "CAST",
+    "desc": "Преобразование типа. CAST(expr AS type); нужно, чтобы AVG вернул десятичную дробь."
+  },
+  {
+    "en": "CONVERT",
+    "local": "CONVERT",
+    "desc": "Преобразование со стилем. CONVERT(type, expr, style); стили управляют форматами даты/числа."
+  },
+  {
+    "en": "GETDATE",
+    "local": "GETDATE",
+    "desc": "Текущая дата и время. Как NOW() в MySQL; SYSDATETIME() точнее."
+  },
+  {
+    "en": "DATEPART",
+    "local": "DATEPART",
+    "desc": "Извлечение части даты. DATEPART(YEAR/MONTH/DAY/WEEKDAY, d)."
+  },
+  {
+    "en": "DATEADD",
+    "local": "DATEADD",
+    "desc": "Прибавление к дате. DATEADD(DAY, 7, d) или DATEADD(MONTH, -1, d)."
+  },
+  {
+    "en": "DATEDIFF",
+    "local": "DATEDIFF",
+    "desc": "Разница между двумя датами. Считает число границ единиц (год/месяц/день) между ними."
+  },
+  {
+    "en": "ISNULL",
+    "local": "ISNULL",
+    "desc": "Замена NULL. ISNULL(x, y); как IFNULL в MySQL и NVL в Oracle."
+  },
+  {
+    "en": "COALESCE",
+    "local": "COALESCE",
+    "desc": "Первое не-NULL значение. COALESCE(a, b, c); стандарт ANSI и принимает несколько аргументов."
+  },
+  {
+    "en": "LIKE",
+    "local": "LIKE",
+    "desc": "Поиск по шаблону. % — любое число символов, _ — один символ, [chars] — из списка, [^chars] — вне списка."
+  },
+  {
+    "en": "BETWEEN",
+    "local": "BETWEEN",
+    "desc": "Диапазон, включающий свои границы. BETWEEN a AND b значит >= a и <= b."
+  },
+  {
+    "en": "IN",
+    "local": "IN",
+    "desc": "Вхождение в список. IN (v1, v2, ...); NOT IN опасен, когда в списке есть NULL."
+  },
+  {
+    "en": "IS NULL",
+    "local": "IS NULL",
+    "desc": "Проверка на пустое значение. Единственный правильный способ тестировать NULL; NULL нельзя сравнивать через =."
+  },
+  {
+    "en": "TRUNCATE",
+    "local": "TRUNCATE",
+    "desc": "Быстрая очистка таблицы. Удаляет все строки + сбрасывает счётчик IDENTITY; структура остаётся."
+  },
+  {
+    "en": "ALTER TABLE",
+    "local": "ALTER TABLE",
+    "desc": "Изменение структуры таблицы. ADD COLUMN, ALTER COLUMN, DROP COLUMN."
+  },
+  {
+    "en": "SCOPE_IDENTITY",
+    "local": "SCOPE_IDENTITY",
+    "desc": "Последний автоматический ID. Возвращает значение IDENTITY, сгенерированное в текущей области видимости."
+  },
+  {
+    "en": "EXEC",
+    "local": "EXEC",
+    "desc": "Запуск процедуры. EXEC proc @p = val или EXEC proc val."
+  },
+  {
+    "en": "SSMS",
+    "local": "SSMS",
+    "desc": "Среда управления SQL Server. SQL Server Management Studio; проверяй ответы и там — кнопка «Скопировать для SSMS»."
+  },
+  {
+    "en": "sql.js",
+    "local": "sql.js",
+    "desc": "Движок SQLite в браузере. Офлайн-движок исполнения этого курса; поведение T-SQL сымитировано через слой перевода."
+  }
+]

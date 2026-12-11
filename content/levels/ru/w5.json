@@ -1,0 +1,337 @@
+{
+  "world": "W5",
+  "title": "Агрегаты и группировка",
+  "levels": [
+    {
+      "id": "w5-01",
+      "world": "W5",
+      "title": "SUM / AVG / MIN / MAX",
+      "syllabusTags": [
+        "SUM",
+        "AVG",
+        "MIN",
+        "MAX"
+      ],
+      "difficulty": 2,
+      "story": "Четыре главных агрегата для баллов сертификатов. Внимание: строка, у которой Score равен NULL (сертификат без балла), не учитывается ни в одном из них.",
+      "task": "Из таблицы Certificate верни четыре значения в одной строке: сумму Score с именем TotalScore, среднее с именем AvgScore, минимум с именем MinScore и максимум с именем MaxScore.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- четыре агрегатные функции\nFROM Certificate\n",
+      "hints": [
+        "SELECT SUM(Score) AS TotalScore, ...",
+        "NULL-ы игнорируются в SUM/AVG/MIN/MAX.",
+        "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate"
+      ],
+      "solution": "SELECT SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "SUM",
+          "AVG",
+          "MIN",
+          "MAX"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Агрегатные функции без GROUP BY считают всю таблицу одной группой, поэтому результат — одна строка. NULL-ы участвуют только в COUNT(*); везде дальше они пропускаются.",
+      "trap": "Фильтровать агрегатный результат в WHERE нельзя; для фильтра по агрегатам используй HAVING.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Что такое агрегатные функции?",
+          "d": "Что они делают? Превращают «много строк» в одно итоговое число: сумму, среднее, самое маленькое, самое большое. Их работа — отчёты: вместо 50 баллов ты видишь одно «среднее» число. Результат у них всегда — одна строка."
+        },
+        {
+          "t": "SUM / AVG / MIN / MAX",
+          "d": "Что делают? SUM(столбец) складывает; AVG берёт среднее; MIN/MAX дают самое маленькое и самое большое. Как: имя числового столбца ставишь в скобки, а результат называешь через AS, чтобы вывод оставался читаемым. Важно: NULL-ы в этих вычислениях игнорируются.",
+          "x": "SELECT SUM(Score) AS Total, AVG(Score) AS Avg FROM Certificate;"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT плюс четыре функции: SUM(Score) AS TotalScore, AVG(Score) AS AvgScore, MIN(Score) AS MinScore, MAX(Score) AS MaxScore",
+        "FROM Certificate; — без GROUP BY, поэтому вся таблица — одна группа, и результат становится одной строкой.",
+        "Запусти и увидь четыре числа.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w5-02",
+      "world": "W5",
+      "title": "Три вида COUNT",
+      "syllabusTags": [
+        "COUNT",
+        "DISTINCT"
+      ],
+      "difficulty": 2,
+      "story": "Разница между COUNT(*), COUNT(col) и COUNT(DISTINCT col) — один из самых частых экзаменационных вопросов. В таблице Certificate есть строка с Score=NULL — идеальная мерка.",
+      "task": "Из таблицы Certificate верни одну строку с тремя столбцами: количество всех сертификатов с именем AllRows, количество сертификатов, у которых есть балл, с именем WithScore и количество разных людей — владельцев сертификатов — с именем DistinctPersons.",
+      "db": "certdb",
+      "starterSQL": "SELECT -- три вида COUNT\nFROM Certificate\n",
+      "hints": [
+        "COUNT(*) считает строки, даже если все их столбцы NULL.",
+        "COUNT(Score) считает только строки, где Score не NULL.",
+        "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate"
+      ],
+      "solution": "SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons FROM Certificate;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "COUNT(*)",
+          "COUNT(DISTINCT"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "3 сертификата для Ali + 1 для Maryam + 1 для Negar = 4 разных человека; всего 5 сертификатов; 4 с баллом. COUNT(DISTINCT col) считает только различные не-NULL значения.",
+      "trap": "Ловушка номер 5: COUNT(*) всегда = числу строк; COUNT(col) может быть меньше.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "COUNT(*)",
+          "d": "Что делает? Считает «общее число строк», даже если все их столбцы NULL. Его работа — вопрос «сколько у нас записей?»"
+        },
+        {
+          "t": "COUNT(столбец)",
+          "d": "Что делает? Считает только строки, где этот столбец «не NULL». Его работа — подсчёт реально существующих данных: COUNT(Score) значит «сколько сертификатов действительно имеют балл?» — эта разница с COUNT(*) и есть знаменитая экзаменационная ловушка."
+        },
+        {
+          "t": "COUNT(DISTINCT столбец)",
+          "d": "Что делает? Сначала убирает дубликаты, потом считает. Его работа — вопрос «сколько разных людей?»: COUNT(DISTINCT PersonID) значит, сколько разных людей получили сертификат — человек с двумя сертификатами считается один раз.",
+          "x": "COUNT(DISTINCT PersonID)"
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT COUNT(*) AS AllRows, COUNT(Score) AS WithScore, COUNT(DISTINCT PersonID) AS DistinctPersons",
+        "FROM Certificate;",
+        "Запусти; три числа должны быть разными — подумай, почему они различаются.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w5-03",
+      "world": "W5",
+      "title": "GROUP BY с одним и двумя столбцами",
+      "syllabusTags": [
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 2,
+      "story": "В базе магазина (shopdb) есть таблица Customers. Группировка — это как сортировка по корзинам: одна корзина на каждый город.",
+      "task": "Из таблицы Customers верни количество клиентов для каждой комбинации Country и City (через COUNT(*) с именем Cnt); столбцы вывода: Country, City, Cnt.",
+      "db": "shopdb",
+      "starterSQL": "SELECT Country, City, -- количество\nFROM Customers\nGROUP BY -- сюда идут все сырые столбцы\n",
+      "hints": [
+        "Каждый сырый столбец в SELECT должен появиться и в GROUP BY.",
+        "GROUP BY Country, City",
+        "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City"
+      ],
+      "solution": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Золотое правило: всё в SELECT либо внутри агрегатной функции, либо в GROUP BY. Два столбца группировки означают корзины по комбинации (Germany/Berlin, Germany/Mannheim и так далее).",
+      "trap": "Например, SELECT Country, COUNT(*) ... GROUP BY City даёт ошибку, потому что Country не в GROUP BY и не в агрегате.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "GROUP BY",
+          "d": "Что делает? «Группирует» строки с одинаковым значением столбца, и агрегатная функция считается отдельно для каждой группы. Его работа — вопросы вида «сколько на каждый X?»: сколько клиентов в каждой стране? Как работает? После FROM пишешь GROUP BY и имена столбцов; в выводе — одна строка на каждую комбинацию значений.",
+          "x": "SELECT Country, City, COUNT(*) AS Cnt FROM Customers GROUP BY Country, City;"
+        },
+        {
+          "t": "Золотое правило GROUP BY",
+          "d": "Каждый столбец, который ты пишешь в SELECT, должен быть либо внутри GROUP BY, либо внутри агрегатной функции — иначе SQL выдаст ошибку. Потому что «город группы» без группировки смысла не имеет."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT Country, City, COUNT(*) AS Cnt FROM Customers",
+        "Группировка по двум столбцам: GROUP BY Country, City;",
+        "Запусти; увидишь одну строку с количеством для каждой комбинации страна+город.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w5-04",
+      "world": "W5",
+      "title": "HAVING — фильтр по группам",
+      "syllabusTags": [
+        "HAVING",
+        "GROUP BY",
+        "COUNT"
+      ],
+      "difficulty": 3,
+      "story": "Какие клиенты сделали больше одного заказа? Один COUNT на это не ответит; нужен фильтр после группировки — это ровно работа HAVING.",
+      "task": "Из таблицы Orders верни ID клиента (CustomerID) и число его заказов, но только для клиентов с минимум 2 заказами (столбец OrderCount).",
+      "db": "shopdb",
+      "starterSQL": "SELECT CustomerID, COUNT(*) AS OrderCount\nFROM Orders\nGROUP BY CustomerID\n-- фильтр по количеству\n",
+      "hints": [
+        "HAVING идёт после GROUP BY и работает с группами.",
+        "В HAVING пиши COUNT(*) заново, а не псевдоним (в T-SQL обычно пишут функцию в HAVING).",
+        "HAVING COUNT(*) >= 2"
+      ],
+      "solution": "SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders GROUP BY CustomerID HAVING COUNT(*) >= 2;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "HAVING",
+          "GROUP BY"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "Ловушка номер 3: WHERE фильтрует строки до группировки; HAVING фильтрует группы после группировки. Заказы с NULL CustomerID (гостевые заказы) образуют свою группу.",
+      "trap": "Вставь SUM/AVG в WHERE — получишь ошибку: «агрегатные функции не разрешены в WHERE».",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "HAVING",
+          "d": "Что делает? После группировки фильтрует «сами группы». Его работа — условия на результаты агрегатов — что-то вроде COUNT(*) >= 2, что невозможно в WHERE, потому что WHERE работает до группировки и ничего не знает о COUNT. Как: после GROUP BY пишешь HAVING и условие на агрегат.",
+          "x": "GROUP BY CustomerID HAVING COUNT(*) >= 2"
+        },
+        {
+          "t": "WHERE или HAVING?",
+          "d": "Простое правило: условие на «сырые строки» → WHERE (до группировки); условие на «результаты агрегатов» → HAVING (после группировки). Оба могут жить в одном запросе."
+        }
+      ],
+      "steps": [
+        "Напиши: SELECT CustomerID, COUNT(*) AS OrderCount FROM Orders",
+        "Сгруппируй: GROUP BY CustomerID",
+        "Фильтр по группам: HAVING COUNT(*) >= 2;",
+        "Запусти; должны вернуться только клиенты с 2 и более заказами.",
+        "Отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w5-05",
+      "world": "W5",
+      "title": "Комбинация WHERE + GROUP BY + HAVING",
+      "syllabusTags": [
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "MAX"
+      ],
+      "difficulty": 3,
+      "story": "Полный сценарий: среди людей, у которых есть город, посмотри каждый город с его старейшим жителем — но только города, где старейший житель старше 33. Три слоя фильтров подряд.",
+      "task": "Из таблицы Person возьми только строки, где City не NULL (WHERE), верни для каждого города самый большой Age с именем Oldest (GROUP BY + MAX) и оставь только города, где Oldest больше 33 (HAVING).",
+      "db": "certdb",
+      "starterSQL": "SELECT City, MAX(Age) AS Oldest\nFROM Person\n-- расставь WHERE, GROUP BY и HAVING по порядку\n",
+      "hints": [
+        "Порядок секций в тексте: WHERE, потом GROUP BY, потом HAVING.",
+        "WHERE City IS NOT NULL — фильтр строк до группировки.",
+        "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33"
+      ],
+      "solution": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": false
+      },
+      "textRules": {
+        "mustInclude": [
+          "WHERE",
+          "GROUP BY",
+          "HAVING"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "execution-order-animation",
+      "explain": "Порядок выполнения: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. Isfahan со своим старейшим 28 отсеивается; Tehran/Tabriz/Shiraz остаются.",
+      "trap": "WHERE работает со «строками до группировки»; если вместо этого фильтровать City в HAVING, результат меняется.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Логический порядок выполнения запроса",
+          "d": "SQL не выполняет запрос так, как ты его написал; настоящий порядок: FROM (таблицы) → WHERE (фильтр строк) → GROUP BY (группировка) → HAVING (фильтр групп) → SELECT (столбцы и псевдонимы) → ORDER BY (сортировка). Знание этого порядка — ответ на вопрос «почему псевдоним не работает в WHERE?»",
+          "x": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+        },
+        {
+          "t": "Все три в одном запросе",
+          "d": "В этом уровне все три секции работают вместе: WHERE City IS NOT NULL сначала выбрасывает строки без города; GROUP BY City группирует остальных; MAX(Age) даёт каждой группе старейшего; а HAVING MAX(Age) > 33 отбрасывает слабые группы.",
+          "x": "SELECT City, MAX(Age) AS Oldest FROM Person WHERE City IS NOT NULL GROUP BY City HAVING MAX(Age) > 33;"
+        }
+      ],
+      "steps": [
+        "База: SELECT City, MAX(Age) AS Oldest FROM Person",
+        "Фильтр строк: WHERE City IS NOT NULL",
+        "Группировка: GROUP BY City",
+        "Фильтр групп: HAVING MAX(Age) > 33;",
+        "Запусти и на вкладке «За кулисами» посмотри, где работала каждая секция; потом отправь свой ответ."
+      ]
+    },
+    {
+      "id": "w5-06",
+      "world": "W5",
+      "title": "Ловушка AVG на int + лечение через CAST",
+      "syllabusTags": [
+        "AVG",
+        "CAST"
+      ],
+      "difficulty": 3,
+      "story": "В SQL Server AVG по столбцу int возвращает int, и дробная часть просто выбрасывается! Для точного результата нужен CAST к десятичному типу — это ловушка номер 6.",
+      "task": "Из таблицы Person верни два столбца в одной строке: средний возраст без CAST с именем AvgInt и то же среднее с CAST к DECIMAL(10,2) с именем AvgFixed. Сравни!",
+      "db": "certdb",
+      "starterSQL": "SELECT -- два средних: сырой и с CAST\nFROM Person\n",
+      "hints": [
+        "Шаблон CAST: CAST(expr AS DECIMAL(10,2))",
+        "AvgInt = AVG(Age); AvgFixed = CAST(AVG(Age) AS DECIMAL(10,2))",
+        "Настоящее среднее — 34.5; без CAST ты видишь 34!"
+      ],
+      "solution": "SELECT AVG(Age) AS AvgInt, CAST(AVG(Age) AS DECIMAL(10,2)) AS AvgFixed FROM Person;",
+      "validate": {
+        "mode": "resultSet",
+        "ordered": false,
+        "checkColumnNames": true
+      },
+      "textRules": {
+        "mustInclude": [
+          "CAST"
+        ],
+        "maxStatements": 1
+      },
+      "visual": "groupby-animation",
+      "explain": "AVG(int) в T-SQL = SUM(int)/COUNT(int), то есть целочисленное деление с усечением к нулю: 207/6=34.5→34. CAST к DECIMAL(p,s) превращает значение в точное десятичное с s знаками после точки. На десятичных столбцах вроде Score CAST не нужен.",
+      "trap": "На экзамене: если спрашивают «точное среднее» — точно CAST; если спрашивают про «поведение по умолчанию» — знай, что вывод будет int.",
+      "examWeight": 3,
+      "teach": [
+        {
+          "t": "Ловушка AVG на int",
+          "d": "В SQL Server, когда ты запускаешь AVG по столбцу int, результат тоже int — то есть он «отрубает» дробную часть (не округляет, а отрубает!). Средний возраст 34.8 превращается в 34. Это экзаменационная ловушка номер 6, и ты потренировал её и здесь, в W5."
+        },
+        {
+          "t": "CAST",
+          "d": "Что делает? Преобразует значение к другому типу. Его работа здесь — превратить число в DECIMAL(10,2) до усреднения, чтобы SQL сделал десятичное деление: AVG(CAST(Age AS DECIMAL(10,2))) значит среднее с двумя знаками после точки.",
+          "x": "AVG(CAST(Age AS DECIMAL(10,2)))"
+        }
+      ],
+      "steps": [
+        "Сырое среднее: SELECT AVG(Age) AS AvgInt, ... — видишь, без дробной части.",
+        "Точное среднее: добавь рядом AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed.",
+        "FROM Person; — одна строка с двумя столбцами, сравни!",
+        "Отправь свой ответ."
+      ]
+    }
+  ]
+}
