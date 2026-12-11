@@ -492,5 +492,12 @@
   "fb.updated": "{n} celda(s) cambiada(s) (amarillo):",
   "fb.preview": "Vista previa en vivo de {t} tras el cambio:",
   "fb.dropped": "Tabla {t} eliminada.",
-  "fb.emptyTable": "(tabla vacía — aún no hay filas)"
+  "fb.emptyTable": "(tabla vacía — aún no hay filas)",
+  "tab.dbview": "🗂 Mi base de datos",
+  "dbview.queryTitle": "Tu consulta",
+  "dbview.noQuery": "El editor está vacío — escribe una consulta y pulsa Ejecutar.",
+  "dbview.title": "Base de datos {db} — {n} tablas",
+  "dbview.noTable": "Aún no hay tablas en esta base de datos — ejecuta primero un CREATE TABLE.",
+  "dbview.cols": "columnas",
+  "dbview.limit": "primeras {n} filas"
 }

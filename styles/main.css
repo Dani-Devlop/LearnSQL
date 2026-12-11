@@ -533,29 +533,76 @@ code, pre { font-family: var(--font-code); }
 .viz-empty, .viz-error { color: var(--muted); font-size: 12.5px; padding: 10px; }
 .viz-error { color: var(--err); }
 
-/* schema */
+/* schema — دیاگرام واضح: کارت‌های منظم شبکه‌ای، خط FK توپُر با فلش و برچسب */
 .schema-wrap { position: relative; }
-.schema-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.schema-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 18px;
+  align-items: start;
+  max-width: 860px;
+  margin: 0 auto;
+}
 .schema-table {
   background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  min-width: 150px;
-  padding-bottom: 4px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.schema-table:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px rgba(0,0,0,.35);
+  transform: translateY(-2px);
 }
 .st-title {
-  background: var(--panel);
-  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(90,162,247,.16);
+  padding: 8px 12px;
   font-family: var(--font-code);
-  font-size: 12.5px;
-  border-bottom: 1px solid var(--border);
-  border-radius: 10px 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--border);
   color: var(--accent);
 }
-.st-col { display: flex; justify-content: space-between; gap: 10px; padding: 3px 10px; font-size: 11.5px; font-family: var(--font-code); }
-.st-col .col-type { color: var(--muted); font-size: 10px; }
-.st-col.pk .col-name::after { content: ' 🔑'; font-size: 9px; }
-.st-col.used { background: rgba(139,212,80,.14); border-radius: 4px; }
+.st-title .st-name { letter-spacing: .2px; }
+.st-rows {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.st-rows.up { color: var(--ok); border-color: var(--ok); }
+.st-rows.down { color: var(--err); border-color: var(--err); }
+.st-col {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-family: var(--font-code);
+}
+.st-col + .st-col { border-top: 1px solid rgba(128,140,160,.10); }
+.st-col .col-type { color: var(--muted); font-size: 10.5px; white-space: nowrap; }
+.st-badge {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  margin-inline-start: 6px;
+  vertical-align: 1px;
+}
+.st-badge.bpk { color: #e8b93d; background: rgba(232,185,61,.14); border: 1px solid rgba(232,185,61,.4); }
+.st-badge.bfk { color: var(--accent); background: rgba(90,162,247,.14); border: 1px solid rgba(90,162,247,.4); }
+.st-col.used { background: rgba(139,212,80,.14); }
 .st-col.used .col-name { color: var(--accent2); }
 
 /* توضیح فارسی نقشهٔ اسکیما داخل پنل بصری */
@@ -586,8 +633,75 @@ code, pre { font-family: var(--font-code); }
 .sn-line.sn-muted { color: var(--muted); font-style: italic; }
 .schema-notes .sn-rels-title { font-size: 11.5px; margin-top: 5px; }
 .schema-notes .sn-rel { font-size: 11.5px; }
-.schema-lines { position: absolute; inset: 0; pointer-events: none; }
-.fk-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.schema-lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.fk-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: .85;
+  transition: opacity .15s;
+}
+.fk-arrow { fill: var(--accent); }
+.fk-line-new { stroke: var(--ok); animation: lineDraw 1.1s ease both; }
+.fk-line-new + .fk-label { fill: var(--ok); }
+.fk-label {
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: rgba(5, 9, 18, .88);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  transition: opacity .15s;
+}
+.fk-dim { opacity: .12; }
+
+/* تب «دیتابیس من» — کوئری کاربر + جدول‌های دیتابیس با داده */
+.dbview-query, .dbview-table {
+  background: var(--panel2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  margin: 0 0 12px;
+  overflow: hidden;
+}
+.dbview-query pre {
+  margin: 0;
+  padding: 10px 14px;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-x: auto;
+  background: var(--panel);
+  text-align: left;
+}
+.dbview-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(90,162,247,.14);
+  border-bottom: 1.5px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+.dbview-card-title b { font-family: var(--font-code); color: var(--accent); font-size: 13.5px; }
+.dbview-meta { font-size: 11px; color: var(--muted); font-family: var(--font-code); }
+.dbview-head {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+.dbview-grid { padding: 8px; }
+.dbview-grid .grid-scroll { border-radius: 8px; }
+.dbview-empty {
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 
 /* join */
 .join-viz { display: flex; flex-direction: column; gap: 8px; direction: ltr; }
@@ -1157,21 +1271,10 @@ code, pre { font-family: var(--font-code); }
   0%, 100% { background: transparent; }
   30%, 60% { background: rgba(52, 211, 153, .28); }
 }
-.st-rows {
-  float: left; /* در RTL عنوان، شمارنده را سمت چپ می‌گذاریم */
-  font-size: 10px;
-  color: var(--muted);
-  font-family: var(--font-code);
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 1px 7px;
-  transition: transform .3s;
-}
-.st-rows.up { color: var(--ok); border-color: var(--ok); animation: badgePulse 1.4s ease 2; }
-.st-rows.down { color: var(--err); border-color: var(--err); animation: badgePulse 1.4s ease 2; }
+/* پالس بج شمارندهٔ سطرها بعد از هر اجرا */
+.st-rows.up { animation: badgePulse 1.4s ease 2; }
+.st-rows.down { animation: badgePulse 1.4s ease 2; }
 @keyframes badgePulse { 50% { transform: scale(1.25); } }
-.fk-line-new { stroke: var(--ok); stroke-width: 2; animation: lineDraw 1.1s ease both; }
 @keyframes lineDraw { from { stroke-dashoffset: 120; opacity: 0; } }
 .viz-live {
   font-size: 10.5px;

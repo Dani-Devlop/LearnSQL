@@ -492,5 +492,12 @@
   "fb.updated": "{n} 个单元格被修改（黄色）：",
   "fb.preview": "修改后 {t} 的实时预览：",
   "fb.dropped": "表 {t} 已删除。",
-  "fb.emptyTable": "（表是空的——还没有插入任何行）"
+  "fb.emptyTable": "（表是空的——还没有插入任何行）",
+  "tab.dbview": "🗂 我的数据库",
+  "dbview.queryTitle": "你的查询",
+  "dbview.noQuery": "编辑器为空 — 写一个查询并按运行。",
+  "dbview.title": "数据库 {db} — {n} 个表",
+  "dbview.noTable": "这个数据库还没有表 — 先运行一个 CREATE TABLE。",
+  "dbview.cols": "列",
+  "dbview.limit": "前 {n} 行"
 }

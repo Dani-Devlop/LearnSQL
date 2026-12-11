@@ -492,5 +492,12 @@
   "fb.updated": "{n} cellule(s) modifiée(s) (jaune) :",
   "fb.preview": "Aperçu en direct de {t} après le changement :",
   "fb.dropped": "Table {t} supprimée.",
-  "fb.emptyTable": "(table vide — aucune ligne insérée)"
+  "fb.emptyTable": "(table vide — aucune ligne insérée)",
+  "tab.dbview": "🗂 Ma base de données",
+  "dbview.queryTitle": "Ta requête",
+  "dbview.noQuery": "L'éditeur est vide — écris une requête et clique Exécuter.",
+  "dbview.title": "Base de données {db} — {n} tables",
+  "dbview.noTable": "Pas encore de tables dans cette base — exécute d’abord un CREATE TABLE.",
+  "dbview.cols": "colonnes",
+  "dbview.limit": "premières {n} lignes"
 }

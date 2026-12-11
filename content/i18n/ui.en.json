@@ -492,5 +492,12 @@
   "fb.updated": "{n} cell(s) changed (yellow):",
   "fb.preview": "Live preview of {t} after the change:",
   "fb.dropped": "Table {t} was dropped.",
-  "fb.emptyTable": "(table is empty — no rows inserted yet)"
+  "fb.emptyTable": "(table is empty — no rows inserted yet)",
+  "tab.dbview": "🗂 My database",
+  "dbview.queryTitle": "Your query",
+  "dbview.noQuery": "Editor is empty — write a query and press Run.",
+  "dbview.title": "Database {db} — {n} tables",
+  "dbview.noTable": "No tables in this database yet — run a CREATE TABLE first.",
+  "dbview.cols": "columns",
+  "dbview.limit": "first {n} rows"
 }

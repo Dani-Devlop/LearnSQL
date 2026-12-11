@@ -382,6 +382,8 @@ async function runSQL() {
   renderRunResult(result, diff);
   const vizInfo = renderVisualization($('#viz-panel'), current, engine, text, { notes: schemaNotes[(result.currentDb || db)] || null, animate: true });
   renderTreeEl();
+  // تب «دیتابیس من» را تازه کن تا جدول‌ها و داده‌ها بعد از اجرا به‌روز باشند
+  renderDbView();
   // on narrow screens auto-open the diagram when the database structure changed
   if (vizInfo && vizInfo.structuralChange && window.matchMedia('(max-width: 1100px)').matches) {
     document.body.classList.add('viz-open');
@@ -596,6 +598,7 @@ function wireButtons() {
       btn.classList.add('active');
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       $('#tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'dbview') renderDbView();
     });
   });
 }
@@ -633,8 +636,69 @@ function resetTabs() {
   $('#tab-messages').innerHTML = '';
   $('#tab-translation').innerHTML = '';
   $('#tab-compare').innerHTML = '';
+  $('#tab-dbview').innerHTML = '';
   $('#hint-area').classList.add('hidden');
   $('#hint-area').innerHTML = '';
+}
+
+/** تب «دیتابیس من» — کوئری فعلی کاربر + همهٔ جدول‌های دیتابیس با داده‌ها */
+function renderDbView() {
+  const pane = $('#tab-dbview');
+  if (!pane) return;
+  pane.innerHTML = '';
+  if (!current) return;
+  try {
+    const h = engine.dbs.get(current.db);
+    const desc = h ? h.ctx.registry.describe() : [];
+
+    // ۱) کوئری فعلی کاربر
+    const qCard = document.createElement('div');
+    qCard.className = 'dbview-query';
+    const qText = (editor ? editor.getValue() : '').trim();
+    qCard.innerHTML = `
+      <div class="dbview-card-title">${t('dbview.queryTitle')}</div>
+      ${qText ? `<pre dir="ltr">${escapeHtml(qText)}</pre>` : `<div class="dbview-empty">${t('dbview.noQuery')}</div>`}`;
+    pane.appendChild(qCard);
+
+    // ۲) همهٔ جدول‌ها با داده‌ها
+    const head = document.createElement('div');
+    head.className = 'dbview-head';
+    head.innerHTML = `<span>${t('dbview.title', { db: current.db, n: desc.length })}</span>`;
+    pane.appendChild(head);
+
+    if (!desc.length) {
+      const e = document.createElement('div');
+      e.className = 'dbview-empty';
+      e.textContent = t('dbview.noTable');
+      pane.appendChild(e);
+      return;
+    }
+    for (const tb of desc) {
+      const card = document.createElement('div');
+      card.className = 'dbview-table';
+      let data = null;
+      try { data = h.raw.exec(`SELECT * FROM "${tb.name}" LIMIT 20`); } catch { data = null; }
+      let total = 0;
+      try {
+        const c = h.raw.exec(`SELECT COUNT(*) FROM "${tb.name}"`);
+        total = (c.length && c[0].values.length) ? Number(c[0].values[0][0]) || 0 : 0;
+      } catch { total = 0; }
+      const cols = (data && data.length) ? data[0].columns : tb.columns.map(x => x.name);
+      const rows = (data && data.length) ? data[0].values : [];
+      const title = document.createElement('div');
+      title.className = 'dbview-card-title';
+      title.innerHTML = `<b dir="ltr">${escapeHtml(tb.name)}</b>
+        <span class="dbview-meta">${cols.length} ${t('dbview.cols')} · ${t('viz.rows').replace('{n}', total)}${total > 20 ? ' · ' + t('dbview.limit', { n: 20 }) : ''}</span>`;
+      card.appendChild(title);
+      const body = document.createElement('div');
+      body.className = 'dbview-grid';
+      card.appendChild(body);
+      pane.appendChild(card);
+      renderGrid(body, { columns: cols, rows });
+    }
+  } catch (e) {
+    pane.innerHTML = `<div class="dbview-empty">${escapeHtml(String(e.message || e))}</div>`;
+  }
 }
 
 /** تب «سه راه‌حل» برای مراحلی که altSolutions دارند (مثل مرحلهٔ اجباری زیرکوئری) */
