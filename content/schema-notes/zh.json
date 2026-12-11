@@ -10,7 +10,7 @@
       },
       {
         "name": "Certificate",
-        "what": "存放已发出的证书；每一行 = 一张证书，带签发日期和考试分数。",
+        "what": "存放已发出的证书；每一行 = 一张证书，带签发日期和分数。",
         "keys": "CertID 是自动编号的主键；PersonID 是外键（FK），表明这张证书属于哪个人；Score 可以为 NULL——比如最后一张证书还没有分数。",
         "links": "它通过 PersonID 连接到 Person；一个人可以拥有多张证书（一对多关系）——例如 Ali Rezaei 有两张证书，而 Mariam Ahmadi 只有一张。"
       }

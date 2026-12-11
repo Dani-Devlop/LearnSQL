@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "Ein VIEW speichert keine Daten; er speichert die Definition. Fügt man eine neue Zeile mit City='Tehran' ein, zeigt der VIEW sie auch (anders als eine Tabelle aus SELECT INTO).",
       "trap": "Ein VIEW mit eigenem ORDER BY ohne TOP wird nicht mal angelegt – Level w8-04.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Was ist ein VIEW?",
@@ -52,7 +51,8 @@
         "Dann im selben Lauf: SELECT * FROM TehranPersons;",
         "Führe es aus; zuerst wird der VIEW angelegt, dann kommen seine Inhalte zurück.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-02",
@@ -88,7 +88,6 @@
       "visual": null,
       "explain": "Die SQL-Engine „verschmilzt“ deine Abfrage auf dem VIEW mit der Abfrage darin und führt sie auf der Basistabelle aus; dein WHERE wird also an das WHERE der VIEW-Definition angehängt.",
       "trap": "Eine Spalte, die der VIEW nicht auswählt (hier City), kannst du in einer Abfrage auf den VIEW nicht benutzen.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Einen VIEW abfragen",
@@ -100,7 +99,8 @@
         "Dieses Level hat preSQL: Der VIEW wurde schon angelegt.",
         "Schreibe: SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
         "Führe es aus und schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w8-03",
@@ -140,11 +140,10 @@
       "visual": null,
       "explain": "ALTER VIEW = alte Definition entfernen + neue bauen; die Daten der zugrunde liegenden Tabellen bleiben unberührt. DROP VIEW entfernt das Objekt komplett, aber die Tabellen bleiben gesund.",
       "trap": "CREATE OR REPLACE VIEW existiert in SQL Server nicht; diese Antwort wird abgelehnt (die Dialekt-Falle).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER VIEW",
-          "d": "Was macht er? Er ändert die Definition eines vorhandenen VIEW – ohne ihn zu löschen und neu zu bauen. Seine Aufgabe ist das Bearbeiten der gespeicherten Abfrage. Prüfungspunkt: Manche Datenbanken haben CREATE OR REPLACE VIEW, aber in SQL Server existiert diese Syntax nicht – der richtige Weg ist ALTER VIEW.",
+          "d": "Was macht er? Er ändert die Definition eines vorhandenen VIEW – ohne ihn zu löschen und neu zu bauen. Seine Aufgabe ist das Bearbeiten der gespeicherten Abfrage. Gut zu wissen: Manche Datenbanken haben CREATE OR REPLACE VIEW, aber in SQL Server existiert diese Syntax nicht – der richtige Weg ist ALTER VIEW.",
           "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
         },
         {
@@ -157,7 +156,8 @@
         "Dann: SELECT * FROM TehranPersons;",
         "Führe es aus; die Ausgabe muss kleiner sein als vorher.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-04",
@@ -194,7 +194,6 @@
       "visual": "execution-order-animation",
       "explain": "Schreibst du dasselbe ORDER BY ohne TOP, bekommst du den Fehler „The ORDER BY clause is invalid in views...“ – probier es in der Sandbox! Der technische Grund: Ein VIEW ist eine Menge und hat keine eingebaute Reihenfolge; TOP bindet die Reihenfolge an die Abfrage.",
       "trap": "ORDER BY ohne TOP in einem VIEW gibt einen Fehler; aber in einer Prozedur und einer normalen Abfrage ist es erlaubt.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Falle: ORDER BY in einem VIEW",
@@ -202,7 +201,7 @@
         },
         {
           "t": "Der Fix: TOP 100 PERCENT",
-          "d": "Mit TOP 100 PERCENT nimmst du „alle Zeilen“ (100 %!) und SQL erteilt auch das ORDER BY. Das ist der offizielle Weg, die Reihenfolge in einem VIEW zu garantieren – Prüfungsfalle #14.",
+          "d": "Mit TOP 100 PERCENT nimmst du „alle Zeilen“ (100 %!) und SQL erteilt auch das ORDER BY. Das ist der offizielle Weg, die Reihenfolge in einem VIEW zu garantieren – eine klassische Falle.",
           "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
         }
       ],
@@ -211,7 +210,8 @@
         "Dann: SELECT * FROM PersonsByAge;",
         "Führe es aus; die Ausgabe muss absteigend nach Age sein.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-05",
@@ -248,7 +248,6 @@
       "visual": null,
       "explain": "Die Prozedur wird gespeichert, und jedes EXEC führt den Körper mit den Parameterwerten aus (in dieser Umgebung durch Einsetzen der Parameter). In jedem frischen Datenbank-Lauf muss die PROCEDURE-Definition erneut ausgeführt werden.",
       "trap": "Führ es nicht ohne Parameterwert aus; du bekommst den Fehler „parameter was not supplied“. Standard-Parameter definiert man wie @pid int = 0.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Was ist eine PROCEDURE?",
@@ -265,7 +264,8 @@
         "Ruf sie auf: EXEC GetCertsByPerson @PersonID = 1;",
         "Führe es aus; die Zertifikate von Person 1 kommen zurück.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-06",
@@ -301,7 +301,6 @@
       "visual": null,
       "explain": "SCOPE_IDENTITY gibt 7 (die IDENTITY läuft weiter). @@IDENTITY ist ähnlich, wird aber auch von Triggern beeinflusst; im modernen T-SQL ist SCOPE_IDENTITY sicherer. Nach dem manuellen INSERT von 100 springt der Auto-Zähler über 100.",
       "trap": "IDENTITY_INSERT ist pro Sitzung nur für eine Tabelle ON und muss nach der Arbeit OFF geschaltet werden; ein INSERT, das die IDENTITY-Spalte nicht anfasst, braucht kein ON.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "SCOPE_IDENTITY()",
@@ -310,7 +309,7 @@
         },
         {
           "t": "SET IDENTITY_INSERT ON/OFF",
-          "d": "Was macht es? Es öffnet und schließt den Schalter „manuelles INSERT in die IDENTITY-Spalte“. Seine Aufgabe ist das Migrieren alter Daten mit ihren Original-IDs (etwa eine Datenmigration). Prüfungsregeln: Nur während ON darfst du der ID einen manuellen Wert geben, und danach unbedingt OFF schalten.",
+          "d": "Was macht es? Es öffnet und schließt den Schalter „manuelles INSERT in die IDENTITY-Spalte“. Seine Aufgabe ist das Migrieren alter Daten mit ihren Original-IDs (etwa eine Datenmigration). Die Regeln: Nur während ON darfst du der ID einen manuellen Wert geben, und danach unbedingt OFF schalten.",
           "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
         }
       ],
@@ -321,7 +320,8 @@
         "Manuelles INSERT: INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
         "Schalte den Schalter aus: SET IDENTITY_INSERT Person OFF;",
         "Zum Schluss: SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; und schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

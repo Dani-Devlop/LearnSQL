@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "INSERT INTO t (cols) VALUES (...); la lista de columnas es opcional, pero escribirla es más seguro y más legible. Un insert parcial deja NULL en las columnas que te saltas; si una columna es NOT NULL, te sale un error.",
       "trap": "Insertar a mano en una columna IDENTITY (digamos, PersonID=9) sin SET IDENTITY_INSERT da error — la trampa #13, que se practica a fondo en W8.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "INSERT INTO ... VALUES",
@@ -58,7 +57,8 @@
         "Insert 3 (multifila): un INSERT para dos personas: 'Omid Tabatabaei'/'Qom'/33 y 'Parisa Jamshidi'/'Kerman'/29.",
         "Al final, ejecuta SELECT * FROM Person; y mira las filas nuevas.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-02",
@@ -94,7 +94,6 @@
       "visual": null,
       "explain": "UPDATE primero elige las filas con el WHERE y luego aplica el SET a todas ellas. Busca el mensaje \"1 fila actualizada\" en la pestaña Mensajes; si el número es mayor de lo que esperabas, tu WHERE se perdió por el camino.",
       "trap": "¡UPDATE sin WHERE = cambiar la tabla entera! Costumbre de profesional: primero ejecuta un SELECT con el mismo WHERE y luego conviértelo en UPDATE.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UPDATE ... SET",
@@ -112,7 +111,8 @@
         "Ejecútalo (un mensaje te dice cuántas filas cambiaron).",
         "Luego ejecuta SELECT * FROM Person WHERE PersonID = 2; y mira el cambio.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-03",
@@ -147,7 +147,6 @@
       "visual": null,
       "explain": "DELETE quita filas, pero la estructura de la tabla y el contador IDENTITY se quedan. Borrar una fila que otra tabla referencia mediante una FK da error (quita primero a las hijas).",
       "trap": "DELETE sin WHERE arrasa todas las filas — la trampa #4: aprende a distinguir DELETE vs TRUNCATE vs DROP.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "DELETE FROM",
@@ -160,7 +159,8 @@
         "Ejecútalo.",
         "Mira a los supervivientes con SELECT * FROM Person; — no debería quedar nadie mayor de 40.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-04",
@@ -195,7 +195,6 @@
       "visual": null,
       "explain": "SELECT INTO construye una tabla nueva con la misma estructura que las columnas de la salida y la llena; perfecto para una copia de seguridad rápida. Si la tabla ya existe, te sale un error; para eso se usa INSERT INTO ... SELECT.",
       "trap": "INTO solo pertenece al SELECT INTO; en INSERT INTO va en otro sitio. No los mezcles.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "SELECT INTO",
@@ -212,7 +211,8 @@
         "Ejecútalo — la tabla PersonBackup ya está creada.",
         "Mira dentro con SELECT * FROM PersonBackup; (solo los de Tehran, dos columnas).",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

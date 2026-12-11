@@ -40,7 +40,6 @@
       "visual": "groupby-animation",
       "explain": "不带 GROUP BY 的聚合函数会把整张表当作一个组，所以输出只有一行。NULL 只会参与 COUNT(*)；在其他地方都会被跳过。",
       "trap": "你不能在 WHERE 里过滤聚合结果；要按聚合值过滤，请用 HAVING。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "什么是聚合函数？",
@@ -57,7 +56,8 @@
         "FROM Certificate;——没有 GROUP BY，整张表就是一个组，输出变成一行。",
         "运行它，看到那四个数字。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-02",
@@ -68,7 +68,7 @@
         "DISTINCT"
       ],
       "difficulty": 2,
-      "story": "COUNT(*)、COUNT(col) 和 COUNT(DISTINCT col) 的区别，是考试里反复出现的题目。Certificate 表里正好有一行 Score=NULL——是绝佳的测量标尺。",
+      "story": "COUNT(*)、COUNT(col) 和 COUNT(DISTINCT col) 的区别，是技术面试里反复出现的题目。Certificate 表里正好有一行 Score=NULL——是绝佳的测量标尺。",
       "task": "从 Certificate 表中，返回一行三列：所有证书的数量，命名为 AllRows；有分数的证书数量，命名为 WithScore；持有证书的不同人数，命名为 DistinctPersons。",
       "db": "certdb",
       "starterSQL": "SELECT -- COUNT 的三种形态\nFROM Certificate\n",
@@ -93,7 +93,6 @@
       "visual": "groupby-animation",
       "explain": "Ali 的 3 张证书 + Maryam 的 1 张 + Negar 的 1 张 = 4 个不同的人；总共 5 张证书；其中 4 张有分数。COUNT(DISTINCT col) 只统计不同的非 NULL 值。",
       "trap": "第 5 号陷阱：COUNT(*) 永远等于行数；COUNT(col) 可能更少。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "COUNT(*)",
@@ -101,7 +100,7 @@
         },
         {
           "t": "COUNT(column)",
-          "d": "它是做什么的？它只统计该列“不为 NULL”的行。它的职责是数真实存在的数据：COUNT(Score) 的意思是“到底有多少张证书真的有分数？”——它和 COUNT(*) 的这个差别就是著名的考试陷阱。"
+          "d": "它是做什么的？它只统计该列“不为 NULL”的行。它的职责是数真实存在的数据：COUNT(Score) 的意思是“到底有多少张证书真的有分数？”——它和 COUNT(*) 的这个差别就是著名的陷阱。"
         },
         {
           "t": "COUNT(DISTINCT column)",
@@ -114,7 +113,8 @@
         "FROM Certificate;",
         "运行它；三个数字应该不一样——想想它们为什么不同。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-03",
@@ -149,7 +149,6 @@
       "visual": "groupby-animation",
       "explain": "黄金法则：SELECT 里的每样东西，要么在聚合函数里，要么在 GROUP BY 里。两个分组列意味着按组合来分桶（Germany/Berlin、Germany/Mannheim 等等）。",
       "trap": "比如 SELECT Country, COUNT(*) ... GROUP BY City 会报错，因为 Country 既不在 GROUP BY 里，也没被聚合。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GROUP BY",
@@ -166,7 +165,8 @@
         "两列分组：GROUP BY Country, City;",
         "运行它；你会看到每个国家+城市组合各占一行，并带有数量。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-04",
@@ -203,7 +203,6 @@
       "visual": "groupby-animation",
       "explain": "第 3 号陷阱：WHERE 在分组前过滤行；HAVING 在分组后过滤组。CustomerID 为 NULL 的订单（游客订单）会自成一个组。",
       "trap": "把 SUM/AVG 放进 WHERE 会报错：“WHERE 里不允许使用聚合函数”。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "HAVING",
@@ -221,7 +220,8 @@
         "组过滤：HAVING COUNT(*) >= 2;",
         "运行它；应该只返回有 2 笔及以上订单的客户。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-05",
@@ -260,7 +260,6 @@
       "visual": "execution-order-animation",
       "explain": "执行顺序：FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP。Isfahan（最年长 28 岁）被丢掉；Tehran/Tabriz/Shiraz 留下。",
       "trap": "WHERE 作用于“分组前的行”；如果你改在 HAVING 里过滤 City，结果会不一样。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "查询的逻辑执行顺序",
@@ -279,7 +278,8 @@
         "分组：GROUP BY City",
         "组过滤：HAVING MAX(Age) > 33;",
         "运行它，并在“幕后”标签页里看看每个子句在哪里执行；然后提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-06",
@@ -313,12 +313,11 @@
       },
       "visual": "groupby-animation",
       "explain": "T-SQL 里 AVG(int) = SUM(int)/COUNT(int)，也就是向零取整的整数除法：207/6=34.5→34。CAST 成 DECIMAL(p,s) 会转换成精确小数，小数点后保留 s 位。对于 Score 这样的 decimal 列，就不需要 CAST 了。",
-      "trap": "考试时，如果题目要“精确平均值”，一定要 CAST；如果问的是“默认行为”，要知道输出是 int。",
-      "examWeight": 3,
+      "trap": "如果你要“精确平均值”，一定要 CAST；如果关心的是“默认行为”，要知道输出是 int。",
       "teach": [
         {
           "t": "AVG 取整陷阱",
-          "d": "在 SQL Server 里，对 int 列做 AVG，结果也是 int——意思是它会把小数“砍掉”（不是四舍五入，是直接砍！）。34.8 的平均年龄会变成 34。这是考试陷阱第 6 号，你在 W5 这里也练到了。"
+          "d": "在 SQL Server 里，对 int 列做 AVG，结果也是 int——意思是它会把小数“砍掉”（不是四舍五入，是直接砍！）。34.8 的平均年龄会变成 34。这是一道经典陷阱，你在 W5 这里也练到了。"
         },
         {
           "t": "CAST",
@@ -331,7 +330,8 @@
         "精确平均：在旁边加上 AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed。",
         "FROM Person;——一行两列，对比一下！",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

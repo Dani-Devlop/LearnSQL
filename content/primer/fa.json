@@ -28,12 +28,48 @@
     "lblUse": "کجا استفاده می‌شود؟",
     "lblExample": "مثال واقعی:",
     "items": [
-      { "name": "رابطه‌ای", "eng": "Relational (RDBMS)", "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle", "use": "داده‌های ساخت‌یافته با روابط مشخص: جدول‌ها و کلیدها", "example": "حساب بانکی شما، سفارش‌های یک فروشگاه، پروندهٔ بیمارستان" },
-      { "name": "سندی", "eng": "Document", "examples": "MongoDB, CouchDB", "use": "داده‌های نیمه‌ساخت‌یافته مثل JSON با شکل متغیر", "example": "کاتالوگ محصولات با ویژگی‌های متفاوت، پروفایل کاربران" },
-      { "name": "کلید-مقدار", "eng": "Key-Value", "examples": "Redis, Memcached", "use": "نگه‌داری سریع موقت با کلید ساده", "example": "کش (cache)، سبد خرید، نشست کاربر (session)" },
-      { "name": "ستون‌باز", "eng": "Wide-column", "examples": "Cassandra, HBase", "use": "حجم‌های عظیم داده روی چند سرور", "example": "داده‌های حسگرها (IoT)، آمار لحظه‌ای شبکه‌های اجتماعی" },
-      { "name": "گرافی", "eng": "Graph", "examples": "Neo4j, ArangoDB", "use": "روابط پیچیده و شبکه‌ای بین موجودیت‌ها", "example": "دوستان مشترک در شبکهٔ اجتماعی، پیشنهاد فیلم بر اساس سلیقه" },
-      { "name": "سری‌زمانی", "eng": "Time-series", "examples": "InfluxDB, TimescaleDB", "use": "داده‌هایی که با زمان ثبت می‌شوند", "example": "قیمت لحظه‌ای بورس، دمای هوای هر دقیقه، لاگ سرور" }
+      {
+        "name": "رابطه‌ای",
+        "eng": "Relational (RDBMS)",
+        "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle",
+        "use": "داده‌های ساخت‌یافته با روابط مشخص: جدول‌ها و کلیدها",
+        "example": "حساب بانکی شما، سفارش‌های یک فروشگاه، پروندهٔ بیمارستان"
+      },
+      {
+        "name": "سندی",
+        "eng": "Document",
+        "examples": "MongoDB, CouchDB",
+        "use": "داده‌های نیمه‌ساخت‌یافته مثل JSON با شکل متغیر",
+        "example": "کاتالوگ محصولات با ویژگی‌های متفاوت، پروفایل کاربران"
+      },
+      {
+        "name": "کلید-مقدار",
+        "eng": "Key-Value",
+        "examples": "Redis, Memcached",
+        "use": "نگه‌داری سریع موقت با کلید ساده",
+        "example": "کش (cache)، سبد خرید، نشست کاربر (session)"
+      },
+      {
+        "name": "ستون‌باز",
+        "eng": "Wide-column",
+        "examples": "Cassandra, HBase",
+        "use": "حجم‌های عظیم داده روی چند سرور",
+        "example": "داده‌های حسگرها (IoT)، آمار لحظه‌ای شبکه‌های اجتماعی"
+      },
+      {
+        "name": "گرافی",
+        "eng": "Graph",
+        "examples": "Neo4j, ArangoDB",
+        "use": "روابط پیچیده و شبکه‌ای بین موجودیت‌ها",
+        "example": "دوستان مشترک در شبکهٔ اجتماعی، پیشنهاد فیلم بر اساس سلیقه"
+      },
+      {
+        "name": "سری‌زمانی",
+        "eng": "Time-series",
+        "examples": "InfluxDB, TimescaleDB",
+        "use": "داده‌هایی که با زمان ثبت می‌شوند",
+        "example": "قیمت لحظه‌ای بورس، دمای هوای هر دقیقه، لاگ سرور"
+      }
     ],
     "note": "این دوره روی نوع رابطه‌ای تمرکز دارد — پرمصرف‌ترین نوع دنیا و قلب تقریباً همهٔ سیستم‌های مالی و فروشگاهی. زبان مشترک همهٔ آن‌ها SQL است."
   },
@@ -45,14 +81,46 @@
     ],
     "colAspect": "موضوع",
     "rows": [
-      { "aspect": "چیست؟", "sql": "زبان استاندارد (ISO)", "ss": "نرم‌افزار DBMS مایکروسافت" },
-      { "aspect": "برگرفتن چند سطر اول", "sql": "LIMIT 5 (MySQL/Postgres)", "ss": "TOP 5" },
-      { "aspect": "تاریخ و زمان حال", "sql": "NOW() یا CURRENT_TIMESTAMP", "ss": "GETDATE()" },
-      { "aspect": "شمارهٔ خودکار", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
-      { "aspect": "باصفر خالی", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
-      { "aspect": "نقل‌قول نام‌ها", "sql": "با بک‌تیک `name`", "ss": "با براکت [name]" },
-      { "aspect": "دستورهای ذخیره‌شده", "sql": "محدود یا متفاوت", "ss": "CREATE PROCEDURE + EXEC" },
-      { "aspect": "ابزار رسمی", "sql": "بسته به موتور (pgAdmin, Workbench...)", "ss": "SSMS و Azure Data Studio" }
+      {
+        "aspect": "چیست؟",
+        "sql": "زبان استاندارد (ISO)",
+        "ss": "نرم‌افزار DBMS مایکروسافت"
+      },
+      {
+        "aspect": "برگرفتن چند سطر اول",
+        "sql": "LIMIT 5 (MySQL/Postgres)",
+        "ss": "TOP 5"
+      },
+      {
+        "aspect": "تاریخ و زمان حال",
+        "sql": "NOW() یا CURRENT_TIMESTAMP",
+        "ss": "GETDATE()"
+      },
+      {
+        "aspect": "شمارهٔ خودکار",
+        "sql": "AUTO_INCREMENT",
+        "ss": "IDENTITY(1,1)"
+      },
+      {
+        "aspect": "باصفر خالی",
+        "sql": "IFNULL(x, y)",
+        "ss": "ISNULL(x, y)"
+      },
+      {
+        "aspect": "نقل‌قول نام‌ها",
+        "sql": "با بک‌تیک `name`",
+        "ss": "با براکت [name]"
+      },
+      {
+        "aspect": "دستورهای ذخیره‌شده",
+        "sql": "محدود یا متفاوت",
+        "ss": "CREATE PROCEDURE + EXEC"
+      },
+      {
+        "aspect": "ابزار رسمی",
+        "sql": "بسته به موتور (pgAdmin, Workbench...)",
+        "ss": "SSMS و Azure Data Studio"
+      }
     ],
     "note": "در همین آموزشی که داری می‌بینی، نحو T-SQL (SQL Server) تدریس می‌شود و هر جا dialect فرق دارد، هشدار زرد «پشت صحنه» به تو نشان داده می‌شود. پس هم‌زمان هر دو را یاد می‌گیری!"
   },
@@ -76,16 +144,16 @@
         "پیوند جدول‌ها: INNER/LEFT/RIGHT/FULL JOIN",
         "ترکیب نتیجه‌ها: UNION، شرط CASE و زیرکوئری",
         "ابزارهای حرفه‌ای: VIEW، رویه و شمارهٔ خودکار",
-        "۱۲ تمرین تله‌های امتحانی + آزمون شبیه‌سازی‌شدهٔ ۲۰ سؤالی"
+        "چالش پایانی: ۱۲ تمرین ترکیبی که همه‌چیز را با هم می‌آزماید"
       ]
     },
     "sqlserver": {
       "title": "SQL Server (T-SQL)",
       "sub": "برای کار در شرکت‌ها با زیرساخت مایکروسافت: SSMS، Azure SQL و...",
       "points": [
-        "نحو دقیق T-SQL که در امتحان‌ها و محیط کار مایکروسافتی پرسیده می‌شود",
+        "نحو دقیق T-SQL که در محیط کار مایکروسافتی استفاده می‌شود",
         "با SSMS هم سازگاری: هر کد را کپی کن و آنجا اجرا کن",
-        "تله‌های رایج امتحان‌های SQL Server (TOP، GETDATE، IDENTITY و...)"
+        "ظرافت‌های رایج گویش SQL Server (TOP، GETDATE، IDENTITY و...)"
       ],
       "roadmapTitle": "🧭 رودمپ SQL Server",
       "roadmap": [
@@ -98,7 +166,7 @@
         "JOIN ها با جدول‌های واقعی shopdb",
         "UNION/CASE/SUBQUERY با قواعد سخت‌گیرانهٔ SQL Server",
         "VIEW و CREATE PROCEDURE و EXEC + IDENTITY",
-        "۱۲ تمرین تله‌های امتحان SQL Server + آزمون شبیه‌سازی‌شده"
+        "چالش پایانی: ۱۲ تمرین ترکیبی که همه‌چیز را با هم می‌آزماید"
       ]
     }
   },

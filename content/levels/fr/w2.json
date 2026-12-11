@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "INSERT INTO t (cols) VALUES (...) ; la liste des colonnes est facultative, mais l'écrire est plus sûr et plus lisible. Une insertion partielle laisse NULL dans les colonnes que tu sautes ; si une colonne est NOT NULL, tu auras une erreur.",
       "trap": "Insérer à la main dans une colonne IDENTITY (par exemple, PersonID=9) sans SET IDENTITY_INSERT déclenche une erreur — piège n°13, entièrement travaillé en W8.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "INSERT INTO ... VALUES",
@@ -58,7 +57,8 @@
         "Insertion 3 (multi-lignes) : un INSERT pour deux personnes : 'Omid Tabatabaei'/'Qom'/33 et 'Parisa Jamshidi'/'Kerman'/29.",
         "À la fin, exécute SELECT * FROM Person; et regarde les nouvelles lignes.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-02",
@@ -69,7 +69,7 @@
         "WHERE"
       ],
       "difficulty": 2,
-      "story": "La ville de Mariam Ahmadi a été enregistrée de travers et il faut corriger. Retiens : un UPDATE sans WHERE réécrit chaque ligne, une par une — un désastre classique à l'examen et au travail !",
+      "story": "La ville de Mariam Ahmadi a été enregistrée de travers et il faut corriger. Retiens : un UPDATE sans WHERE réécrit chaque ligne, une par une — un désastre classique au travail !",
       "task": "Change la ville (City) de la ligne dont le PersonID est 2 en 'Shiraz', puis SELECT la ligne.",
       "db": "certdb",
       "starterSQL": "UPDATE Person\nSET -- colonne et valeur\n-- n'oublie pas WHERE !\n",
@@ -94,7 +94,6 @@
       "visual": null,
       "explain": "UPDATE choisit d'abord les lignes avec WHERE, puis applique SET à toutes. Cherche le message « 1 row updated » dans l'onglet « Messages » ; si le nombre est plus grand que prévu, ton WHERE s'est perdu.",
       "trap": "UPDATE sans WHERE = changer toute la table ! Habitude de pro : d'abord, exécute un SELECT avec le même WHERE, puis transforme-le en UPDATE.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UPDATE ... SET",
@@ -103,7 +102,7 @@
         },
         {
           "t": "WHERE dans UPDATE",
-          "d": "Son rôle : choisir « quelles lignes ». L'erreur la plus dangereuse à l'examen et dans le monde réel : un UPDATE sans WHERE ! Alors « toutes » les lignes de la table changent et rien ne revient. Écris toujours le WHERE en premier.",
+          "d": "Son rôle : choisir « quelles lignes ». L'erreur la plus dangereuse dans le monde réel : un UPDATE sans WHERE ! Alors « toutes » les lignes de la table changent et rien ne revient. Écris toujours le WHERE en premier.",
           "x": "... WHERE PersonID = 2;"
         }
       ],
@@ -112,7 +111,8 @@
         "Exécute (un message te dit combien de lignes ont changé).",
         "Puis exécute SELECT * FROM Person WHERE PersonID = 2; et regarde le changement.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-03",
@@ -147,7 +147,6 @@
       "visual": null,
       "explain": "DELETE supprime des lignes, mais la structure de la table et le compteur IDENTITY restent. Supprimer une ligne qu'une autre table référence par une FK déclenche une erreur (retire d'abord les enfants).",
       "trap": "DELETE sans WHERE efface chaque ligne — piège n°4 : apprends à distinguer DELETE vs TRUNCATE vs DROP.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "DELETE FROM",
@@ -160,7 +159,8 @@
         "Exécute.",
         "Regarde les survivants avec SELECT * FROM Person; — personne de plus de 40 ans ne doit rester.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-04",
@@ -195,7 +195,6 @@
       "visual": null,
       "explain": "SELECT INTO construit une nouvelle table avec la même structure que les colonnes du résultat et la remplit ; parfait pour une sauvegarde rapide. Si la table existe déjà, tu auras une erreur ; c'est là que tu utilises INSERT INTO ... SELECT.",
       "trap": "INTO n'appartient qu'à SELECT INTO ; dans INSERT INTO, il va ailleurs. Ne les confonds pas.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "SELECT INTO",
@@ -212,7 +211,8 @@
         "Exécute — la table PersonBackup est maintenant créée.",
         "Regarde dedans avec SELECT * FROM PersonBackup; (seulement les gens de Tehran, deux colonnes).",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

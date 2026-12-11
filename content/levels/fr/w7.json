@@ -38,7 +38,6 @@
       "visual": "union-animation",
       "explain": "UNION fonctionne comme un DISTINCT sur tout le résultat combiné ; les NULL aussi se dédupliquent entre eux. Les noms des colonnes de sortie viennent du premier SELECT.",
       "trap": "Piège numéro 10 : le nombre de colonnes et l'ordre des types doivent correspondre dans les deux SELECT ; et ORDER BY aussi — une seule fois, tout à la fin.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION",
@@ -56,7 +55,8 @@
         "Deuxième SELECT : SELECT ShipCity FROM Orders;",
         "Exécute ; les doublons ont disparu — chaque ville une seule fois.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-02",
@@ -89,13 +89,12 @@
         "maxStatements": 1
       },
       "visual": "union-animation",
-      "explain": "8 villes de clients + 11 villes d'expédition = 19 lignes en UNION ALL ; en UNION, il ne reste que 8 lignes. Si l'examen demande « toutes les entrées, même les doublons », la réponse est UNION ALL.",
+      "explain": "8 villes de clients + 11 villes d'expédition = 19 lignes en UNION ALL ; en UNION, il ne reste que 8 lignes. Si la tâche demande « toutes les entrées, même les doublons », la réponse est UNION ALL.",
       "trap": "UNION (sans ALL) est plus lent parce qu'il nettoie les doublons ; si la vitesse compte et que les doublons ne posent aucun problème, UNION ALL est le meilleur choix.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION ALL",
-          "d": "Que fait-il ? Il empile comme UNION mais « garde les doublons ». Son rôle : compter/afficher chaque enregistrement ; il est aussi plus rapide, car il n'y a pas de vérification des doublons. La différence entre UNION et UNION ALL est le piège d'examen numéro 10.",
+          "d": "Que fait-il ? Il empile comme UNION mais « garde les doublons ». Son rôle : compter/afficher chaque enregistrement ; il est aussi plus rapide, car il n'y a pas de vérification des doublons. La différence entre UNION et UNION ALL est un piège classique.",
           "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
         }
       ],
@@ -103,7 +102,8 @@
         "Écris la même requête que le niveau précédent mais au lieu de UNION écris : UNION ALL",
         "Exécute ; le nombre de lignes est plus élevé qu'avant parce que les doublons sont restés.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-03",
@@ -139,7 +139,6 @@
       "visual": "union-animation",
       "explain": "Dans SQL Server, seul le dernier SELECT de toute la combinaison peut avoir un ORDER BY ; donne un ORDER BY aux SELECT du milieu et tu obtiens une erreur de syntaxe (sauf avec TOP). Le nom de la colonne de tri utilise les noms de sortie finaux.",
       "trap": "Le mauvais raccourci : SELECT ... ORDER BY City UNION ... — comme c'est « une seule fois et à la fin », la place et l'ordre de ORDER BY comptent.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY seulement à la fin",
@@ -152,7 +151,8 @@
         "Sur la même ligne, après le deuxième SELECT, écris : ORDER BY City;",
         "Exécute ; la sortie doit être triée par ordre alphabétique.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-04",
@@ -186,8 +186,7 @@
       },
       "visual": "where-animation",
       "explain": "CASE simple = CASE expression WHEN valeur THEN résultat ... [ELSE résultat] END. Comparer NULL dans un CASE simple ne devient jamais TRUE, car NULL ne peut pas être comparé avec = ; pour NULL, utilise la forme recherchée.",
-      "trap": "Les villes NULL tombent dans ELSE, pas dans WHEN NULL — un point d'examen subtil !",
-      "examWeight": 3,
+      "trap": "Les villes NULL tombent dans ELSE, pas dans WHEN NULL — un point subtil !",
       "teach": [
         {
           "t": "CASE — la prise de décision en SQL",
@@ -204,7 +203,8 @@
         "Écris : SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
         "Exécute ; la nouvelle colonne montre l'étiquette de chaque ville.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-05",
@@ -239,7 +239,6 @@
       "visual": "where-animation",
       "explain": "Dans un CASE recherché, une condition complète vient après WHEN (même plusieurs, jointes avec AND/OR). Quand Age est NULL, aucun WHEN ne devient vrai et ELSE s'exécute.",
       "trap": "L'ordre des WHEN : les conditions les plus étroites doivent être en haut, sinon tu ne les atteins jamais.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CASE recherché",
@@ -256,7 +255,8 @@
         "FROM Person; — ne change pas l'ordre des WHEN !",
         "Exécute ; vérifie les âges pour être sûr que les groupes sont bons.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-06",
@@ -292,11 +292,10 @@
       "visual": "groupby-animation",
       "explain": "Deux certificats notés 18+ (18.5 et 19) et deux en dessous de 18 (16.2 et 17.75) ; le certificat sans note n'entre dans aucun des deux, parce que la condition Score>=18 est inconnue pour NULL et tombe à ELSE en zéro. Le même modèle dans GROUP BY construit aussi des tableaux croisés.",
       "trap": "CASE est aussi autorisé dans ORDER BY : ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CASE dans un agrégat",
-          "d": "Le fameux modèle de « comptage conditionnel » : SUM(CASE WHEN condition THEN 1 ELSE 0 END) — il fabrique un 1 ou un 0 pour chaque ligne, et leur somme = le nombre de lignes qui remplissent la condition. Son rôle : récupérer plusieurs statistiques différentes en « une seule requête » ; les rédacteurs d'examen adorent ce modèle.",
+          "d": "Le fameux modèle de « comptage conditionnel » : SUM(CASE WHEN condition THEN 1 ELSE 0 END) — il fabrique un 1 ou un 0 pour chaque ligne, et leur somme = le nombre de lignes qui remplissent la condition. Son rôle : récupérer plusieurs statistiques différentes en « une seule requête » ; les recruteurs adorent ce modèle.",
           "x": "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed"
         },
         {
@@ -309,7 +308,8 @@
         "FROM Certificate; — pas de GROUP BY.",
         "Exécute ; vois les deux nombres et compare leur somme avec COUNT(*).",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-07",
@@ -356,9 +356,8 @@
           "explain": "JOIN avec DISTINCT donne les mêmes personnes ; attention : Ali a deux certificats futurs, donc sans DISTINCT il viendrait deux fois."
         }
       ],
-      "explain": "La sous-requête s'exécute d'abord et construit la liste des PersonIDs avec « certificats futurs » (Ali et Sara), puis les lignes de Person qui sont dans cette liste reviennent. Ces trois routes (IN/EXISTS/JOIN+DISTINCT) sont équivalentes à l'examen.",
+      "explain": "La sous-requête s'exécute d'abord et construit la liste des PersonIDs avec « certificats futurs » (Ali et Sara), puis les lignes de Person qui sont dans cette liste reviennent. Ces trois routes (IN/EXISTS/JOIN+DISTINCT) sont totalement équivalentes.",
       "trap": "La sous-requête dans IN doit renvoyer exactement une colonne ; deux colonnes donnent une erreur.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Sous-requête (SUBQUERY)",
@@ -367,7 +366,7 @@
         },
         {
           "t": "Trois routes équivalentes",
-          "d": "Tu peux écrire cette même question avec IN, avec EXISTS et aussi avec un JOIN — les trois donnent la même réponse et les trois sont acceptés à l'examen. Après avoir soumis, ouvre l'onglet « Trois solutions » et regarde comment elles diffèrent."
+          "d": "Tu peux écrire cette même question avec IN, avec EXISTS et aussi avec un JOIN — les trois donnent la même réponse et les trois sont corrects. Après avoir soumis, ouvre l'onglet « Trois solutions » et regarde comment elles diffèrent."
         }
       ],
       "steps": [
@@ -375,7 +374,8 @@
         "Exécute ; les personnes avec un certificat futur reviennent.",
         "Depuis l'onglet « Trois solutions », exécute aussi les formes EXISTS et JOIN et compare.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-08",
@@ -410,7 +410,6 @@
       "visual": "subquery-animation",
       "explain": "La sous-requête scalaire s'exécute d'abord (moyenne = 34), puis la requête externe compare contre elle. Si la sous-requête renvoie plus d'une ligne, tu obtiens l'erreur 'subquery returned more than 1 value'.",
       "trap": "Tu peux aussi mettre une sous-requête scalaire dans SELECT : SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Sous-requête scalaire",
@@ -427,7 +426,8 @@
         "Exécute ; seuls ceux au-dessus de la moyenne doivent arriver.",
         "Pour mieux comprendre : exécute SELECT AVG(Age) FROM Person séparément et regarde le nombre.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-09",
@@ -463,7 +463,6 @@
       "visual": "subquery-animation",
       "explain": "Un EXISTS corrélé s'exécute une fois par client et sa sortie est « existe / n'existe pas » ; sans correspondance, la ligne externe est éliminée. Pour un anti-join sûr : NOT EXISTS — parce qu'il n'a pas le problème de NOT IN avec NULL.",
       "trap": "Piège numéro 9 : WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) ne renvoie aucune ligne du tout quand la liste contient un NULL ; NOT EXISTS ne tombe pas dedans.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "EXISTS",
@@ -484,7 +483,8 @@
         "Condition d'existence : WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
         "Exécute ; seuls les clients avec des commandes doivent arriver.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

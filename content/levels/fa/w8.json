@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "VIEW داده را ذخیره نمی‌کند؛ تعریف را ذخیره می‌کند. اگر سطر تازه‌ای با City='Tehran' درج شود، VIEW همان را نشان می‌دهد (برخلاف جدول SELECT INTO).",
       "trap": "VIEWی که خودش ORDER BY بدون TOP داشته باشد اصلاً ساخته نمی‌شود — مرحلهٔ w8-04.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "VIEW چیست؟",
@@ -52,7 +51,8 @@
         "بعد در همان اجرا: SELECT * FROM TehranPersons;",
         "اجرا کن؛ اول VIEW ساخته می‌شود، بعد محتوایش می‌آید.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-02",
@@ -88,7 +88,6 @@
       "visual": null,
       "explain": "موتور SQL کوئری روی VIEW را با کوئری داخلش «مجموع» می‌کند و روی جدول اصلی اجرا می‌کند؛ یعنی WHERE تو به WHERE ساختار VIEW اضافه می‌شود.",
       "trap": "ستونی که در VIEW انتخاب نشده (اینجا City) در کوئری روی VIEW قابل استفاده نیست.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "کوئری روی VIEW",
@@ -100,7 +99,8 @@
         "این مرحله preSQL دارد: VIEW از قبل ساخته شده است.",
         "بنویس: SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
         "اجرا کن و ثبت جواب."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w8-03",
@@ -140,11 +140,10 @@
       "visual": null,
       "explain": "ALTER VIEW = حذف تعریف قبلی + ساخت تعریف جدید؛ دادهٔ جدول‌های زیرین دست‌نخورده می‌ماند. DROP VIEW شیء را کامل پاک می‌کند ولی جدول‌ها سالم می‌مانند.",
       "trap": "CREATE OR REPLACE VIEW در SQL Server وجود ندارد؛ جوابش رد می‌شود (تلهٔ لهجه).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER VIEW",
-          "d": "چیکار می‌کند؟ تعریف یک VIEW موجود را عوض می‌کند — بدون حذف و بازسازی. وظیفه‌اش ویرایش کوئری ذخیره‌شده است. نکتهٔ امتحانی: در بعضی دیتابیس‌ها CREATE OR REPLACE VIEW هست ولی در SQL Server این syntax وجود ندارد — راه درست ALTER VIEW است.",
+          "d": "چیکار می‌کند؟ تعریف یک VIEW موجود را عوض می‌کند — بدون حذف و بازسازی. وظیفه‌اش ویرایش کوئری ذخیره‌شده است. نکته: در بعضی دیتابیس‌ها CREATE OR REPLACE VIEW هست ولی در SQL Server این syntax وجود ندارد — راه درست ALTER VIEW است.",
           "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
         },
         {
@@ -157,7 +156,8 @@
         "بعد: SELECT * FROM TehranPersons;",
         "اجرا کن؛ خروجی باید محدودتر از قبل باشد.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-04",
@@ -194,7 +194,6 @@
       "visual": "execution-order-animation",
       "explain": "اگر همان ORDER BY را بدون TOP بنویسی، خطای «The ORDER BY clause is invalid in views...» می‌گیری — امتحانش کن در سندباکس! دلیل فنی: VIEW مجموعه است و ترتیبِ ذاتی ندارد؛ TOP ترتیب را به پرس‌وجو گره می‌زند.",
       "trap": "ORDER BY بی‌TOP در VIEW خطا می‌دهد؛ ولی در پروسیجر و کوئری معمولی آزاد است.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "تله: ORDER BY داخل VIEW",
@@ -202,7 +201,7 @@
         },
         {
           "t": "راه‌حل: TOP 100 PERCENT",
-          "d": "با TOP 100 PERCENT هم «همهٔ سطرها» را می‌گیری (۱۰۰٪!) و هم SQL اجازهٔ ORDER BY را می‌دهد. این راه رسمی تضمین ترتیب داخل VIEW است — تلهٔ شمارهٔ ۱۴ امتحان.",
+          "d": "با TOP 100 PERCENT هم «همهٔ سطرها» را می‌گیری (۱۰۰٪!) و هم SQL اجازهٔ ORDER BY را می‌دهد. این راه رسمی تضمین ترتیب داخل VIEW است — یک تلهٔ کلاسیک.",
           "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
         }
       ],
@@ -211,7 +210,8 @@
         "بعد: SELECT * FROM PersonsByAge;",
         "اجرا کن؛ خروجی باید نزولی بر اساس Age باشد.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-05",
@@ -248,7 +248,6 @@
       "visual": null,
       "explain": "رویه ذخیره می‌شود و هر EXEC بدنه را با مقادیر پارامترها اجرا می‌کند (در این محیط با جایگزینی پارامترها). در هر اجرای جدید دیتابیس، تعریف PROCEDURE باید دوباره اجرا شود.",
       "trap": "بدون مقدار پارامتر اجرا نکن؛ خطای «پارامتر مقدار نگرفته» می‌گیری. پارامترهای پیش‌فرض با @pid int = 0 تعریف می‌شوند.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "PROCEDURE چیست؟",
@@ -265,7 +264,8 @@
         "صدا بزن: EXEC GetCertsByPerson @PersonID = 1;",
         "اجرا کن؛ گواهی‌های شخص ۱ می‌آید.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-06",
@@ -301,7 +301,6 @@
       "visual": null,
       "explain": "SCOPE_IDENTITY مقدار ۷ را می‌دهد (ادامهٔ IDENTITY). @@IDENTITY مشابه است ولی از تریگرها هم متأثر می‌شود؛ در T-SQL مدرن SCOPE_IDENTITY امن‌تر است. بعد از درج دستی ۱۰۰، شمارندهٔ خودکار به بالای ۱۰۰ می‌پرد.",
       "trap": "IDENTITY_INSERT فقط روی یک جدول در هر session روشن می‌ماند و بعد از کار باید OFF شود؛ درج بدون ستون IDENTITY نیاز به ON ندارد.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "SCOPE_IDENTITY()",
@@ -310,7 +309,7 @@
         },
         {
           "t": "SET IDENTITY_INSERT ON/OFF",
-          "d": "چیکار می‌کند؟ کلید «درج دستی در ستون IDENTITY» را باز و بسته می‌کند. وظیفه‌اش انتقال دادهٔ قدیمی با ID اصلی است (مثلاً مهاجرت داده). قواعد امتحانی: فقط وقتی ON است می‌توانی برای ID مقدار دستی بدهی، و بعدش حتماً OFF کن.",
+          "d": "چیکار می‌کند؟ کلید «درج دستی در ستون IDENTITY» را باز و بسته می‌کند. وظیفه‌اش انتقال دادهٔ قدیمی با ID اصلی است (مثلاً مهاجرت داده). قواعدش: فقط وقتی ON است می‌توانی برای ID مقدار دستی بدهی، و بعدش حتماً OFF کن.",
           "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
         }
       ],
@@ -321,7 +320,8 @@
         "درج دستی: INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
         "کلید را ببند: SET IDENTITY_INSERT Person OFF;",
         "در آخر: SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; و ثبت جواب."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

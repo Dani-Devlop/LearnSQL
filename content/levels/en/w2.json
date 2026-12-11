@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "INSERT INTO t (cols) VALUES (...); the column list is optional but writing it is both safer and more readable. A partial insert leaves NULL in the columns you skip; if a column is NOT NULL, you'll get an error.",
       "trap": "Manually inserting into an IDENTITY column (say, PersonID=9) without SET IDENTITY_INSERT errors out — trap #13, fully practiced in W8.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "INSERT INTO ... VALUES",
@@ -58,7 +57,8 @@
         "Insert 3 (multi-row): one INSERT for two people: 'Omid Tabatabaei'/'Qom'/33 and 'Parisa Jamshidi'/'Kerman'/29.",
         "At the end, run SELECT * FROM Person; and see the new rows.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-02",
@@ -69,7 +69,7 @@
         "WHERE"
       ],
       "difficulty": 2,
-      "story": "Mariam Ahmadi's city was recorded wrong and has to be fixed. Remember: an UPDATE without WHERE rewrites every single row — a classic disaster on exams and at work!",
+      "story": "Mariam Ahmadi's city was recorded wrong and has to be fixed. Remember: an UPDATE without WHERE rewrites every single row — a classic disaster at work!",
       "task": "Change the city (City) of the row whose PersonID is 2 to 'Shiraz', then SELECT the row.",
       "db": "certdb",
       "starterSQL": "UPDATE Person\nSET -- column and value\n-- don't forget WHERE!\n",
@@ -94,7 +94,6 @@
       "visual": null,
       "explain": "UPDATE first picks the rows with WHERE, then applies SET to all of them. Look for the \"1 row updated\" message in the Messages tab; if the number is bigger than you expected, your WHERE got lost.",
       "trap": "UPDATE without WHERE = changing the whole table! Pro habit: first run a SELECT with the same WHERE, then turn it into an UPDATE.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UPDATE ... SET",
@@ -103,7 +102,7 @@
         },
         {
           "t": "WHERE in UPDATE",
-          "d": "Its job is choosing \"which rows\". The most dangerous mistake on exams and in the real world: UPDATE without WHERE! Then \"every\" row of the table changes and nothing comes back. Always write the WHERE first.",
+          "d": "Its job is choosing \"which rows\". The most dangerous mistake in the real world: UPDATE without WHERE! Then \"every\" row of the table changes and nothing comes back. Always write the WHERE first.",
           "x": "... WHERE PersonID = 2;"
         }
       ],
@@ -112,7 +111,8 @@
         "Run it (a message tells you how many rows changed).",
         "Then run SELECT * FROM Person WHERE PersonID = 2; and see the change.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-03",
@@ -147,7 +147,6 @@
       "visual": null,
       "explain": "DELETE removes rows, but the table structure and the IDENTITY counter stay. Deleting a row that another table references through an FK errors out (remove the children first).",
       "trap": "DELETE without WHERE wipes out every row — trap #4: learn to tell DELETE vs TRUNCATE vs DROP apart.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "DELETE FROM",
@@ -160,7 +159,8 @@
         "Run it.",
         "See the survivors with SELECT * FROM Person; — nobody over 40 should be left.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-04",
@@ -195,7 +195,6 @@
       "visual": null,
       "explain": "SELECT INTO builds a new table with the same structure as the output columns and fills it up; perfect for a quick backup. If the table already exists, you'll get an error; that's when you use INSERT INTO ... SELECT.",
       "trap": "INTO only belongs to SELECT INTO; in INSERT INTO it goes somewhere else. Don't mix them up.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "SELECT INTO",
@@ -212,7 +211,8 @@
         "Run it — the PersonBackup table is now created.",
         "Look inside with SELECT * FROM PersonBackup; (only the Tehran folks, two columns).",
         "Submit your answer."
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

@@ -28,12 +28,48 @@
     "lblUse": "Wo wird sie eingesetzt?",
     "lblExample": "Beispiel aus der Praxis:",
     "items": [
-      { "name": "Relational", "eng": "Relational (RDBMS)", "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle", "use": "Strukturierte Daten mit klaren Beziehungen: Tabellen und Schlüssel", "example": "Dein Bankkonto, die Bestellungen eines Shops, Krankenhausakten" },
-      { "name": "Dokument", "eng": "Document", "examples": "MongoDB, CouchDB", "use": "Halbstrukturierte Daten wie JSON mit veränderlicher Form", "example": "Produktkataloge mit unterschiedlichen Attributen, Nutzerprofile" },
-      { "name": "Schlüssel-Wert", "eng": "Key-Value", "examples": "Redis, Memcached", "use": "Schneller temporärer Speicher, adressiert über eine einfache ID", "example": "Caches, Warenkörbe, Nutzersitzungen" },
-      { "name": "Wide-Column", "eng": "Wide-column", "examples": "Cassandra, HBase", "use": "Riesige Datenmengen, verteilt auf viele Server", "example": "IoT-Sensordaten, Echtzeitstatistiken sozialer Netzwerke" },
-      { "name": "Graph", "eng": "Graph", "examples": "Neo4j, ArangoDB", "use": "Komplexe netzwerkartige Beziehungen zwischen Entitäten", "example": "Gemeinsame Freunde in einem sozialen Netzwerk, Filmpfehlungen" },
-      { "name": "Zeitreihen", "eng": "Time-series", "examples": "InfluxDB, TimescaleDB", "use": "Daten, die mit einem Zeitstempel aufgezeichnet werden", "example": "Aktienkurse pro Sekunde, Temperaturen im Minutentakt, Server-Logs" }
+      {
+        "name": "Relational",
+        "eng": "Relational (RDBMS)",
+        "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle",
+        "use": "Strukturierte Daten mit klaren Beziehungen: Tabellen und Schlüssel",
+        "example": "Dein Bankkonto, die Bestellungen eines Shops, Krankenhausakten"
+      },
+      {
+        "name": "Dokument",
+        "eng": "Document",
+        "examples": "MongoDB, CouchDB",
+        "use": "Halbstrukturierte Daten wie JSON mit veränderlicher Form",
+        "example": "Produktkataloge mit unterschiedlichen Attributen, Nutzerprofile"
+      },
+      {
+        "name": "Schlüssel-Wert",
+        "eng": "Key-Value",
+        "examples": "Redis, Memcached",
+        "use": "Schneller temporärer Speicher, adressiert über eine einfache ID",
+        "example": "Caches, Warenkörbe, Nutzersitzungen"
+      },
+      {
+        "name": "Wide-Column",
+        "eng": "Wide-column",
+        "examples": "Cassandra, HBase",
+        "use": "Riesige Datenmengen, verteilt auf viele Server",
+        "example": "IoT-Sensordaten, Echtzeitstatistiken sozialer Netzwerke"
+      },
+      {
+        "name": "Graph",
+        "eng": "Graph",
+        "examples": "Neo4j, ArangoDB",
+        "use": "Komplexe netzwerkartige Beziehungen zwischen Entitäten",
+        "example": "Gemeinsame Freunde in einem sozialen Netzwerk, Filmpfehlungen"
+      },
+      {
+        "name": "Zeitreihen",
+        "eng": "Time-series",
+        "examples": "InfluxDB, TimescaleDB",
+        "use": "Daten, die mit einem Zeitstempel aufgezeichnet werden",
+        "example": "Aktienkurse pro Sekunde, Temperaturen im Minutentakt, Server-Logs"
+      }
     ],
     "note": "Dieser Kurs konzentriert sich auf den relationalen Typ — die weltweit am häufigsten eingesetzte Art und das Herzstück fast jedes Finanz- und Shopping-Systems. Ihre gemeinsame Sprache ist SQL."
   },
@@ -45,14 +81,46 @@
     ],
     "colAspect": "Thema",
     "rows": [
-      { "aspect": "Was ist es?", "sql": "Eine Standardsprache (ISO)", "ss": "Microsofts DBMS-Produkt" },
-      { "aspect": "Die ersten Zeilen", "sql": "LIMIT 5 (MySQL/Postgres)", "ss": "TOP 5" },
-      { "aspect": "Aktuelles Datum & Uhrzeit", "sql": "NOW() oder CURRENT_TIMESTAMP", "ss": "GETDATE()" },
-      { "aspect": "Automatische Nummerierung", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
-      { "aspect": "NULL-Ersatzwert", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
-      { "aspect": "Namen in Anführungszeichen", "sql": "Backticks `name`", "ss": "Klammern [name]" },
-      { "aspect": "Gespeicherter Code", "sql": "Eingeschränkt oder engine-abhängig", "ss": "CREATE PROCEDURE + EXEC" },
-      { "aspect": "Offizielles Werkzeug", "sql": "Hängt von der Engine ab (pgAdmin, Workbench ...)", "ss": "SSMS und Azure Data Studio" }
+      {
+        "aspect": "Was ist es?",
+        "sql": "Eine Standardsprache (ISO)",
+        "ss": "Microsofts DBMS-Produkt"
+      },
+      {
+        "aspect": "Die ersten Zeilen",
+        "sql": "LIMIT 5 (MySQL/Postgres)",
+        "ss": "TOP 5"
+      },
+      {
+        "aspect": "Aktuelles Datum & Uhrzeit",
+        "sql": "NOW() oder CURRENT_TIMESTAMP",
+        "ss": "GETDATE()"
+      },
+      {
+        "aspect": "Automatische Nummerierung",
+        "sql": "AUTO_INCREMENT",
+        "ss": "IDENTITY(1,1)"
+      },
+      {
+        "aspect": "NULL-Ersatzwert",
+        "sql": "IFNULL(x, y)",
+        "ss": "ISNULL(x, y)"
+      },
+      {
+        "aspect": "Namen in Anführungszeichen",
+        "sql": "Backticks `name`",
+        "ss": "Klammern [name]"
+      },
+      {
+        "aspect": "Gespeicherter Code",
+        "sql": "Eingeschränkt oder engine-abhängig",
+        "ss": "CREATE PROCEDURE + EXEC"
+      },
+      {
+        "aspect": "Offizielles Werkzeug",
+        "sql": "Hängt von der Engine ab (pgAdmin, Workbench ...)",
+        "ss": "SSMS und Azure Data Studio"
+      }
     ],
     "note": "In dem Kurs, den du gerade ansiehst, wird die T-SQL-Syntax (SQL Server) gelehrt, und wo sich die Dialekte unterscheiden, zeigt dir eine gelbe „Hinter den Kulissen“-Warnung — so lernst du beides auf einmal!"
   },
@@ -76,16 +144,16 @@
         "Tabellen verknüpfen: INNER/LEFT/RIGHT/FULL JOIN",
         "Ergebnisse kombinieren: UNION, CASE-Bedingungen und Subqueries",
         "Profi-Werkzeuge: VIEWs, Prozeduren und automatische Nummerierung",
-        "12 Übungen zu Prüfungsfallen + eine simulierte Prüfung mit 20 Fragen"
+        "Abschluss-Herausforderung: 12 gemischte Übungen, die alles zusammen testen"
       ]
     },
     "sqlserver": {
       "title": "SQL Server (T-SQL)",
       "sub": "Für Firmen auf dem Microsoft-Stack: SSMS, Azure SQL und mehr",
       "points": [
-        "Exakte T-SQL-Syntax, wie sie in Prüfungen und Jobs in der Microsoft-Welt verlangt wird",
+        "Exakte T-SQL-Syntax, wie sie in Jobs in der Microsoft-Welt verlangt wird",
         "SSMS-kompatibel: Jeden Code kopieren und dort ausführen",
-        "Häufige SQL-Server-Prüfungsfallen (TOP, GETDATE, IDENTITY und mehr)"
+        "Häufige SQL-Server-Tücken (TOP, GETDATE, IDENTITY und mehr)"
       ],
       "roadmapTitle": "🧭 SQL-Server-Roadmap",
       "roadmap": [
@@ -98,7 +166,7 @@
         "JOINs über die echten shopdb-Tabellen",
         "UNION/CASE/SUBQUERY unter den strengen Regeln von SQL Server",
         "VIEW, CREATE PROCEDURE + EXEC und IDENTITY",
-        "12 Übungen zu SQL-Server-Prüfungsfallen + eine simulierte Prüfung"
+        "Abschluss-Herausforderung: 12 gemischte Übungen, die alles zusammen testen"
       ]
     }
   },

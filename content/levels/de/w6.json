@@ -35,7 +35,6 @@
       "visual": "join-animation",
       "explain": "INNER JOIN liefert nur die Treffer zurück; ein Kunde ohne Bestellungen und eine Bestellung ohne Kunde fliegen raus. Tabellen-Aliasse sind in einem JOIN praktisch Pflicht.",
       "trap": "Vergiss die ON-Bedingung nicht; ein JOIN ohne ON gibt einen Syntaxfehler.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Was bedeutet JOIN?",
@@ -52,7 +51,8 @@
         "Verbinde: INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Führe es aus; Kunden ohne Bestellungen dürfen nicht auftauchen (INNER!).",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-02",
@@ -87,7 +87,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN = LEFT OUTER JOIN. Unverpaarte linke Zeilen kommen einmal mit NULLs; Zeilen mit mehreren Treffern wiederholen sich einmal pro Treffer (die doppelten Bestellungen eines Kunden).",
       "trap": "Die Zeilenzahl, die ein LEFT JOIN zurückgibt, kann größer sein als die Zeilenzahl der linken Tabelle (wegen mehrfacher Treffer).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LEFT JOIN",
@@ -103,7 +102,8 @@
         "Schreibe dieselbe INNER-Abfrage, aber statt INNER schreib: LEFT JOIN",
         "Führe es aus; diesmal kommen auch die Kunden ohne Bestellungen, und ihr OrderID ist NULL.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-03",
@@ -138,7 +138,6 @@
       "visual": "join-animation",
       "explain": "RIGHT JOIN = RIGHT OUTER JOIN; derselbe LEFT JOIN mit vertauschten Rollen. Jeden RIGHT JOIN kannst du als gleichwertigen LEFT JOIN schreiben – tausche einfach die beiden Tabellen.",
       "trap": "In Lösungsschlüsseln ist die LEFT-Entsprechung eines RIGHT meist auch akzeptiert; aber wenn die Aufgabe ausdrücklich RIGHT JOIN verlangt, schreib genau das.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "RIGHT JOIN",
@@ -151,7 +150,8 @@
         "Verbinde: RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Führe es aus; alle Bestellungen müssen zurückkommen (auch wenn ihr Kunde nicht in der Liste steht).",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-04",
@@ -186,7 +186,6 @@
       "visual": "join-animation",
       "explain": "FULL OUTER JOIN = die Treffer + unverpaarte Linke + unverpaarte Rechte. Er ist gleichwertig mit dem UNION der LEFT-JOIN- und RIGHT-JOIN-Ergebnisse (ohne die doppelten Treffer).",
       "trap": "FULL OUTER JOIN ist die seltenste Art; verwechselst du seine Antwort mit INNER, verlierst du die unverpaarten Zeilen.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FULL OUTER JOIN",
@@ -195,7 +194,7 @@
         },
         {
           "t": "INNER / LEFT / RIGHT / FULL in einer Zeile",
-          "d": "INNER: nur die Paare. LEFT: alle der Linken. RIGHT: alle der Rechten. FULL: alle von beiden. Prüfungsroutine: Frag zuerst „Wer muss auch ohne Partner auftauchen?“, dann wähl den JOIN-Typ."
+          "d": "INNER: nur die Paare. LEFT: alle der Linken. RIGHT: alle der Rechten. FULL: alle von beiden. Faustregel: Frag zuerst „Wer muss auch ohne Partner auftauchen?“, dann wähl den JOIN-Typ."
         }
       ],
       "steps": [
@@ -203,7 +202,8 @@
         "Verbinde: FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Führe es aus; Kunden ohne Bestellungen und Bestellungen ohne Kunden müssen beide mit NULLs kommen.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-05",
@@ -244,7 +244,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN + IS NULL ist genau der Anti-Join; er ist gleichwertig mit NOT EXISTS, aber bei NOT IN pass auf eine NULL-fähige Bedingungs-Spalte auf.",
       "trap": "Setzt du die Bedingung der rechten Tabelle in ON statt in WHERE, ändert sich das Ergebnis: ON o.OrderID IS NULL bedeutet, beim Paaren zu filtern, nicht danach – probier es aus!",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Das Anti-Join-Muster",
@@ -261,7 +260,8 @@
         "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
         "Filter: WHERE o.OrderID IS NULL; – nur die ohne Bestellungen.",
         "Führe es aus und schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-06",
@@ -296,7 +296,6 @@
       "visual": "join-animation",
       "explain": "JOINs laufen der Reihe nach von links nach rechts: Das Ergebnis eines JOINs wird die linke Tabelle des nächsten JOINs. Bei INNER ändert die Reihenfolge der JOINs das Ergebnis nicht, wohl aber die Lesbarkeit.",
       "trap": "In einem Drei-Tabellen-JOIN adressierst du gleichnamige Spalten (wie UnitPrice, das in zwei Tabellen lebt) immer mit dem vollen Alias, sonst bekommst du „ambiguous column“ (mehrdeutige Spalte).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Drei-Tabellen- und größere JOINs",
@@ -315,7 +314,8 @@
         "Dritter JOIN: INNER JOIN Products p ON p.ProductID = od.ProductID",
         "Filter und Sortierung: WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
         "Führe es aus und schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-07",
@@ -351,7 +351,6 @@
       "visual": "join-animation",
       "explain": "Ohne Aliasse ist es unmöglich, eine Tabelle mit sich selbst zu verbinden, weil die Verweise mehrdeutig werden. Dasselbe Muster gilt bei Organigrammen, Baum-Kategorisierungen und Stammbäumen.",
       "trap": "Ohne LEFT JOIN verschwinden die managerlosen Mitarbeiter (Nancy und Andrew) aus der Ausgabe.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Self-Join – eine Tabelle mit sich selbst",
@@ -368,7 +367,8 @@
         "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
         "Führe es aus; die Managerlosen mit Manager=NULL müssen auch kommen.",
         "Schicke deine Antwort ab. (Dieses Level ist ein Bonus – ein Extra-Stern!)"
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

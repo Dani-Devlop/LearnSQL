@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "DISTINCT se aplica a la \"fila de salida entera\"; si tomas dos columnas, la regla de unicidad es la combinación de ambas. Los NULL también cuentan como duplicados entre sí.",
       "trap": "DISTINCT tiene un coste (ordenar/hacer hash); no lo uses en tablas grandes sin motivo.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "DISTINCT",
@@ -47,7 +46,8 @@
         "Escribe: SELECT DISTINCT City FROM Person;",
         "Ejecútalo — cada ciudad debe aparecer una sola vez; NULL también es una fila.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-02",
@@ -58,7 +58,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "La salida del examen suele querer columnas con nombres legibles. Con AS puedes darle a cualquier columna el nombre que elijas.",
+      "story": "Los informes reales suelen querer columnas con nombres legibles. Con AS puedes darle a cualquier columna el nombre que elijas.",
       "task": "Devuelve la columna FullName como Name y la columna Age como AgeYears (usa AS).",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\n-- cambia los nombres con AS\n",
@@ -82,7 +82,6 @@
       "visual": null,
       "explain": "AS cambia el nombre de la columna en la salida, pero la columna en sí sigue siendo FullName. Un alias creado en el SELECT solo existe después de que el SELECT se ejecuta; por eso no puedes usarlo en el WHERE (trampa #2).",
       "trap": "No uses dentro del WHERE de un SELECT un alias que creaste en ese mismo SELECT — te saldrá un error de \"invalid column name\".",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS para columnas",
@@ -94,7 +93,8 @@
         "Escribe: SELECT FullName AS Name, Age AS AgeYears FROM Person;",
         "Ejecútalo — los encabezados de las columnas deben ser Name y AgeYears.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-03",
@@ -129,7 +129,6 @@
       "visual": null,
       "explain": "Un alias de tabla reemplaza al nombre de la tabla en toda la consulta; una vez que le pusiste alias, usar el nombre completo de la tabla en las referencias da error. Esta habilidad es vital en JOINs de tres tablas.",
       "trap": "Si le pusiste alias a la tabla, debes referenciar las columnas con el alias también en el WHERE; mezclar Person.FullName y p.Age en una misma consulta da error.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS para tablas (alias)",
@@ -141,7 +140,8 @@
         "Escribe: SELECT p.FullName, p.City FROM Person p",
         "Condición: WHERE p.Age >= 30;",
         "Ejecútalo y envía tu respuesta."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-04",
@@ -179,7 +179,6 @@
       "visual": "execution-order-animation",
       "explain": "TOP es lo último que se ejecuta: primero corren FROM/WHERE/GROUP BY/ORDER BY y después se hace el corte de TOP. Por eso TOP sin ORDER BY da un resultado sin garantías (según el orden físico).",
       "trap": "LIMIT no existe en SQL Server; escribirlo significa una respuesta rechazada (la trampa del dialecto MySQL).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TOP n",
@@ -196,7 +195,8 @@
         "Ordena: ORDER BY Age DESC; — los de más edad arriba.",
         "Ejecútalo; deben volver exactamente 3 filas.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-05",
@@ -232,8 +232,7 @@
       },
       "visual": "execution-order-animation",
       "explain": "PERCENT redondea hacia arriba: 6×0.5=3. WITH TIES solo tiene sentido con ORDER BY y trae las filas empatadas en la \"frontera\"; sin él, uno de los dos de 37 años se queda fuera.",
-      "trap": "WITH TIES sin ORDER BY es en la práctica un TOP normal, y los \"empates\" no significan nada; en el examen, cada vez que veas WITH TIES, busca siempre también un ORDER BY.",
-      "examWeight": 3,
+      "trap": "WITH TIES sin ORDER BY es en la práctica un TOP normal, y los \"empates\" no significan nada; cada vez que veas WITH TIES, busca siempre también un ORDER BY.",
       "teach": [
         {
           "t": "TOP 50 PERCENT",
@@ -247,14 +246,15 @@
         },
         {
           "t": "¿Por qué las tres respuestas son la misma?",
-          "d": "Los datos de este nivel tienen 6 personas: TOP 3 = tres filas; el 50% de 6 = 3 filas; TOP 2 WITH TIES, como el 2.º y el 3.º puesto empatan en edad, = 3 filas. Tres formas, un resultado — y eso ya es de por sí una trampa de examen."
+          "d": "Los datos de este nivel tienen 6 personas: TOP 3 = tres filas; el 50% de 6 = 3 filas; TOP 2 WITH TIES, como el 2.º y el 3.º puesto empatan en edad, = 3 filas. Tres formas, un resultado — y eso ya es de por sí una trampa clásica."
         }
       ],
       "steps": [
         "Escribe la forma más simple: SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
         "Ejecútalo y mira las 3 filas (prueba también en el sandbox las formas con PERCENT y WITH TIES).",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-06",
@@ -266,7 +266,7 @@
         "DESC"
       ],
       "difficulty": 2,
-      "story": "El orden en el mundo real suele ser de varias columnas: primero ciudad, luego edad. Dato clave para el examen: en SQL Server, NULL es el valor \"más pequeño\"; es decir, el último en ASC y el primero en DESC.",
+      "story": "El orden en el mundo real suele ser de varias columnas: primero ciudad, luego edad. Dato clave: en SQL Server, NULL es el valor \"más pequeño\"; es decir, el último en ASC y el primero en DESC.",
       "task": "De Person, devuelve las columnas FullName, City y Age, ordenadas primero por City ascendente y luego por Age descendente. Asegúrate de que las filas sin ciudad (NULL) queden al final.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- dos claves de orden\n",
@@ -290,7 +290,6 @@
       "visual": null,
       "explain": "ASC es el predeterminado y no hace falta escribirlo; DESC debe ser explícito. Aquí las ciudades NULL quedan después de todas las ciudades de verdad (comportamiento de SQL Server). Un alias de columna sí se permite en el ORDER BY, porque el SELECT ya se ejecutó antes que el ORDER BY.",
       "trap": "El orden de las claves importa: ORDER BY Age DESC, City ASC da un resultado distinto a ORDER BY City ASC, Age DESC.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY de varias columnas",
@@ -307,7 +306,8 @@
         "Orden en dos etapas: ORDER BY City ASC, Age DESC;",
         "Ejecútalo; las filas sin ciudad deben quedar al final y, dentro de cada ciudad, las edades deben ir en descendente.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-07",
@@ -345,7 +345,6 @@
       "visual": "where-animation",
       "explain": "Sin paréntesis, AND ata más fuerte que OR: City='Tehran' OR City='Tabriz' AND Age>=30 significa (Tehran) o (Tabriz y más de 30) — ¡un resultado distinto! Orden de evaluación: primero NOT, luego AND, luego OR.",
       "trap": "También existen NOT BETWEEN y NOT IN; NOT toma primero la condición y luego le da la vuelta al resultado — cuidado con el NULL en NOT IN (W7).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "AND / OR / NOT",
@@ -362,7 +361,8 @@
         "Condición con paréntesis: WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
         "Ejecútalo y comprueba que cada fila es Tehran/Tabriz y cada edad es ≥ 30.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-08",
@@ -373,7 +373,7 @@
         "BETWEEN"
       ],
       "difficulty": 2,
-      "story": "Los operadores básicos: =, <>, >, >=, y patrones simples. Los valores de texto entre comillas simples y los números sin comillas — ¡un error clásico de examen!",
+      "story": "Los operadores básicos: =, <>, >, >=, y patrones simples. Los valores de texto entre comillas simples y los números sin comillas — ¡un error clásico de principiante!",
       "task": "Devuelve a las personas de entre 28 y 37 años (límites incluidos) cuyo nombre no empieza por 'Mariam' o 'Sara' — usa BETWEEN y <>.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- combina BETWEEN y <>\n",
@@ -398,7 +398,6 @@
       "visual": "where-animation",
       "explain": "Los valores de texto van entre 'comillas simples' y los números sin comillas; escribir Age='30' significa una comparación de cadenas y puede dar error o resultados equivocados por ahí. <> y != son legales los dos en T-SQL, pero <> es más estándar.",
       "trap": "BETWEEN incluye los dos extremos del rango (trampa #7); si piden \"estrictamente entre\", corre tú los límites uno.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Operadores de comparación",
@@ -406,7 +405,7 @@
         },
         {
           "t": "BETWEEN",
-          "d": "¿Qué hace? Construye una condición \"entre dos valores\". Su trabajo es la forma corta de un rango. Dato clave para el examen: el rango es \"cerrado\" — los dos límites van incluidos: BETWEEN 28 AND 37 significa 28 ≤ edad ≤ 37 (lo mismo que Age >= 28 AND Age <= 37).",
+          "d": "¿Qué hace? Construye una condición \"entre dos valores\". Su trabajo es la forma corta de un rango. Dato clave: el rango es \"cerrado\" — los dos límites van incluidos: BETWEEN 28 AND 37 significa 28 ≤ edad ≤ 37 (lo mismo que Age >= 28 AND Age <= 37).",
           "x": "WHERE Age BETWEEN 28 AND 37"
         },
         {
@@ -420,7 +419,8 @@
         "Condición de nombre con AND: AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
         "Ejecútalo y comprueba que los límites 28 y 37 entraron y que Mariam/Sara desaparecieron.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

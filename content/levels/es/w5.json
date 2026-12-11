@@ -40,7 +40,6 @@
       "visual": "groupby-animation",
       "explain": "Las funciones de agregación sin GROUP BY tratan toda la tabla como un solo grupo, así que la salida es una única fila. Los NULL solo participan en COUNT(*); en el resto se saltan.",
       "trap": "No puedes filtrar un resultado agregado en WHERE; usa HAVING para filtrar sobre agregaciones.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "¿Qué son las funciones de agregación?",
@@ -57,7 +56,8 @@
         "FROM Certificate; — sin GROUP BY, toda la tabla es un solo grupo y la salida se convierte en una única fila.",
         "Ejecútalo y verás los cuatro números.",
         "Entrega tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-02",
@@ -68,7 +68,7 @@
         "DISTINCT"
       ],
       "difficulty": 2,
-      "story": "La diferencia entre COUNT(*), COUNT(col) y COUNT(DISTINCT col) es una de las preguntas de examen más repetidas. La tabla Certificate tiene una fila con Score=NULL — la vara de medir perfecta.",
+      "story": "La diferencia entre COUNT(*), COUNT(col) y COUNT(DISTINCT col) es una de las preguntas más repetidas en las entrevistas técnicas. La tabla Certificate tiene una fila con Score=NULL — la vara de medir perfecta.",
       "task": "De la tabla Certificate, devuelve una fila con tres columnas: el conteo de todos los certificados llamado AllRows, el conteo de los certificados que tienen puntuación llamado WithScore, y el conteo de personas distintas con certificado llamado DistinctPersons.",
       "db": "certdb",
       "starterSQL": "SELECT -- las tres formas de COUNT\nFROM Certificate\n",
@@ -93,7 +93,6 @@
       "visual": "groupby-animation",
       "explain": "3 certificados para Ali + 1 para Maryam + 1 para Negar = 4 personas distintas; 5 certificados en total; 4 con puntuación. COUNT(DISTINCT col) solo cuenta valores distintos que no son NULL.",
       "trap": "Trampa número 5: COUNT(*) siempre es igual al número de filas; COUNT(col) puede ser menor.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "COUNT(*)",
@@ -101,7 +100,7 @@
         },
         {
           "t": "COUNT(column)",
-          "d": "¿Qué hace? Solo cuenta las filas donde esa columna 'no es NULL'. Su trabajo es contar los datos reales que existen: COUNT(Score) significa '¿cuántos certificados tienen puntuación de verdad?' — esta diferencia con COUNT(*) es la famosa trampa de examen."
+          "d": "¿Qué hace? Solo cuenta las filas donde esa columna 'no es NULL'. Su trabajo es contar los datos reales que existen: COUNT(Score) significa '¿cuántos certificados tienen puntuación de verdad?' — esta diferencia con COUNT(*) es una trampa famosa."
         },
         {
           "t": "COUNT(DISTINCT column)",
@@ -114,7 +113,8 @@
         "FROM Certificate;",
         "Ejecútalo; los tres números deberían ser distintos — piensa por qué se diferencian.",
         "Entrega tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-03",
@@ -149,7 +149,6 @@
       "visual": "groupby-animation",
       "explain": "La regla de oro: todo lo que está en SELECT va o dentro de una función de agregación o en GROUP BY. Dos columnas de agrupación significan cubos según la combinación (Germany/Berlin, Germany/Mannheim y así).",
       "trap": "Por ejemplo, SELECT Country, COUNT(*) ... GROUP BY City da un error, porque Country no está ni en GROUP BY ni agregada.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GROUP BY",
@@ -166,7 +165,8 @@
         "Agrupación de dos columnas: GROUP BY Country, City;",
         "Ejecútalo; verás una fila con un conteo para cada combinación país+ciudad.",
         "Entrega tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-04",
@@ -203,7 +203,6 @@
       "visual": "groupby-animation",
       "explain": "Trampa número 3: WHERE filtra filas antes de agrupar; HAVING filtra grupos después de agrupar. Los pedidos con CustomerID NULL (pedidos de invitados) forman su propio grupo.",
       "trap": "Pon SUM/AVG en WHERE y te da error: 'las funciones de agregación no se permiten en WHERE'.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "HAVING",
@@ -221,7 +220,8 @@
         "Filtro de grupo: HAVING COUNT(*) >= 2;",
         "Ejecútalo; solo deberían volver los clientes con 2 o más pedidos.",
         "Entrega tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-05",
@@ -260,7 +260,6 @@
       "visual": "execution-order-animation",
       "explain": "Orden de ejecución: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. Isfahan, con su mayor de 28, se cae; Tehran/Tabriz/Shiraz se quedan.",
       "trap": "WHERE trabaja sobre 'las filas antes de agrupar'; si en vez de eso filtras City en HAVING, el resultado cambia.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "El orden lógico de ejecución de una consulta",
@@ -279,7 +278,8 @@
         "Agrupación: GROUP BY City",
         "Filtro de grupo: HAVING MAX(Age) > 33;",
         "Ejecútalo y en la pestaña 'Detrás de las cámaras' mira dónde se ejecutó cada cláusula; luego entrega tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-06",
@@ -313,12 +313,11 @@
       },
       "visual": "groupby-animation",
       "explain": "AVG(int) en T-SQL = SUM(int)/COUNT(int), o sea, división entera redondeada hacia cero: 207/6=34.5→34. El CAST a DECIMAL(p,s) convierte a un decimal exacto con s dígitos después del punto. En columnas decimales como Score no hace falta CAST.",
-      "trap": "En el examen, si piden la 'media exacta', haz CAST seguro; si preguntan por el 'comportamiento por defecto', sabes que la salida es int.",
-      "examWeight": 3,
+      "trap": "Si necesitas la 'media exacta', haz CAST sin dudar; si te interesa el 'comportamiento por defecto', sabes que la salida es int.",
       "teach": [
         {
           "t": "La trampa del AVG sobre int",
-          "d": "En SQL Server, cuando ejecutas AVG sobre una columna int, el resultado también es int — o sea, 'corta' los decimales (¡no redondea, corta!). Una media de edad de 34.8 se convierte en 34. Esta es la trampa de examen número 6, y aquí en W5 también la practicaste."
+          "d": "En SQL Server, cuando ejecutas AVG sobre una columna int, el resultado también es int — o sea, 'corta' los decimales (¡no redondea, corta!). Una media de edad de 34.8 se convierte en 34. Esta es una trampa clásica, y aquí en W5 también la practicaste."
         },
         {
           "t": "CAST",
@@ -331,7 +330,8 @@
         "Media exacta: añade al lado AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed.",
         "FROM Person; — una fila con dos columnas, ¡compara!",
         "Entrega tu respuesta."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

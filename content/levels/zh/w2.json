@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "INSERT INTO t (cols) VALUES (...)；列列表可以省略，但写出来既更安全也更好读。部分插入会在你跳过的列上留下 NULL；如果哪一列是 NOT NULL，你就会收到报错。",
       "trap": "手动往 IDENTITY 列里插值（比如 PersonID=9），不开 SET IDENTITY_INSERT 会报错——陷阱 #13，在 W8 里会完整练习。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "INSERT INTO ... VALUES",
@@ -58,7 +57,8 @@
         "插入 3（多行）：一条 INSERT 插两个人：'Omid Tabatabaei'/'Qom'/33 和 'Parisa Jamshidi'/'Kerman'/29。",
         "最后运行 SELECT * FROM Person; 看看新行。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-02",
@@ -69,7 +69,7 @@
         "WHERE"
       ],
       "difficulty": 2,
-      "story": "Mariam Ahmadi 的城市录错了，得改过来。记住：不带 WHERE 的 UPDATE 会重写每一行——考试和工作里经典的灾难！",
+      "story": "Mariam Ahmadi 的城市录错了，得改过来。记住：不带 WHERE 的 UPDATE 会重写每一行——工作里经典的灾难！",
       "task": "把 PersonID 为 2 的那一行的城市（City）改成 'Shiraz'，然后 SELECT 出这一行。",
       "db": "certdb",
       "starterSQL": "UPDATE Person\nSET -- 列和值\n-- 别忘了 WHERE！\n",
@@ -94,7 +94,6 @@
       "visual": null,
       "explain": "UPDATE 先用 WHERE 挑出要改的行，再把 SET 应用到它们全部。到“消息”标签页里找“1 行已更新”这样的提示；如果数字比你预想的大，说明你的 WHERE 丢了。",
       "trap": "不带 WHERE 的 UPDATE 等于改整张表！职业习惯：先用同样的 WHERE 跑一遍 SELECT，再把它改成 UPDATE。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UPDATE ... SET",
@@ -103,7 +102,7 @@
         },
         {
           "t": "UPDATE 里的 WHERE",
-          "d": "它的职责是挑选“哪些行”。考试和现实中最危险的动作：UPDATE 不带 WHERE！那样“每一”行都会被改，而且什么都不会还给你。永远先写 WHERE。",
+          "d": "它的职责是挑选“哪些行”。现实中最危险的动作：UPDATE 不带 WHERE！那样“每一”行都会被改，而且什么都不会还给你。永远先写 WHERE。",
           "x": "... WHERE PersonID = 2;"
         }
       ],
@@ -112,7 +111,8 @@
         "运行它（会有消息告诉你改了几行）。",
         "然后运行 SELECT * FROM Person WHERE PersonID = 2; 看看改动。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-03",
@@ -147,7 +147,6 @@
       "visual": null,
       "explain": "DELETE 删除行，但表结构和 IDENTITY 计数器都还在。删除被另一张表用外键指向的行会报错（要先处理子表）。",
       "trap": "不带 WHERE 的 DELETE 会清空所有行——陷阱 #4：学会分清 DELETE、TRUNCATE 和 DROP。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "DELETE FROM",
@@ -160,7 +159,8 @@
         "运行它。",
         "用 SELECT * FROM Person; 看看留下的人——不该有超过 40 岁的了。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-04",
@@ -195,7 +195,6 @@
       "visual": null,
       "explain": "SELECT INTO 会按输出列的结构建一张新表并把它装满；非常适合快速备份。如果表已经存在，就会报错；那时该用 INSERT INTO ... SELECT。",
       "trap": "INTO 只属于 SELECT INTO；在 INSERT INTO 里它出现在另一个位置。别把两者弄混。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "SELECT INTO",
@@ -212,7 +211,8 @@
         "运行它——PersonBackup 表现在建好了。",
         "用 SELECT * FROM PersonBackup; 看看里面（只有 Tehran 的人，两列）。",
         "提交答案。"
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

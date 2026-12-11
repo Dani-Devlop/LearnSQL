@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "DISTINCT 作用于“整行输出”；如果取两列，就要两列的组合都相同才算重复。NULL 之间也互相算作重复。",
       "trap": "DISTINCT 有代价（排序/哈希）；没有理由就别在大表上用。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "DISTINCT",
@@ -47,7 +46,8 @@
         "写：SELECT DISTINCT City FROM Person;",
         "运行它——每个城市应该只出现一次；NULL 也是一行。",
         "提交答案。"
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-02",
@@ -58,7 +58,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "考试的输出通常要求列名可读。用 AS 可以给任何列起一个你想要的名字。",
+      "story": "真实的报表通常要求列名可读。用 AS 可以给任何列起一个你想要的名字。",
       "task": "返回 FullName 列，命名为 Name；Age 列命名为 AgeYears（用 AS）。",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\n-- 用 AS 改名字\n",
@@ -82,7 +82,6 @@
       "visual": null,
       "explain": "AS 改的是输出列的名字，但这一列本身还是 FullName。SELECT 里创建的别名，只在 SELECT 执行完之后才存在；所以不能在 WHERE 里用它（陷阱 #2）。",
       "trap": "别在同一个 SELECT 的 WHERE 里使用这个 SELECT 自己创建的别名——会报“列名无效”的错误。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "给列起别名（AS）",
@@ -94,7 +93,8 @@
         "写：SELECT FullName AS Name, Age AS AgeYears FROM Person;",
         "运行它——列标题应该是 Name 和 AgeYears。",
         "提交答案。"
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-03",
@@ -129,7 +129,6 @@
       "visual": null,
       "explain": "表别名会在整个查询里替代表名；一旦起了别名，再用全表名去引用就会报错。三表 JOIN 的时候，这个技能必不可少。",
       "trap": "如果给表起了别名，WHERE 里也必须用别名引用列；在同一个查询里混用 Person.FullName 和 p.Age 会报错。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "给表起别名（AS）",
@@ -141,7 +140,8 @@
         "写：SELECT p.FullName, p.City FROM Person p",
         "条件：WHERE p.Age >= 30;",
         "运行它并提交答案。"
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-04",
@@ -179,7 +179,6 @@
       "visual": "execution-order-animation",
       "explain": "TOP 是最后才执行的：FROM/WHERE/GROUP BY/ORDER BY 先跑，然后才做 TOP 截取。所以不带 ORDER BY 的 TOP，结果是不确定的（取决于物理顺序）。",
       "trap": "SQL Server 里没有 LIMIT；写它意味着答案直接被拒（MySQL 方言陷阱）。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TOP n",
@@ -196,7 +195,8 @@
         "排序：ORDER BY Age DESC; ——最年长的排最上面。",
         "运行它；应该恰好返回 3 行。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-05",
@@ -232,8 +232,7 @@
       },
       "visual": "execution-order-animation",
       "explain": "PERCENT 向上取整：6×0.5=3。WITH TIES 只在 ORDER BY 之下才有意义，会把在“边界”上并列的行一起带来；没有它，两个 37 岁的人会丢掉一个。",
-      "trap": "不带 ORDER BY 的 WITH TIES 实际上就是普通 TOP，“并列”毫无意义；考试里，只要看到 WITH TIES，就顺手找一找 ORDER BY。",
-      "examWeight": 3,
+      "trap": "不带 ORDER BY 的 WITH TIES 实际上就是普通 TOP，“并列”毫无意义；只要看到 WITH TIES，就顺手找一找 ORDER BY。",
       "teach": [
         {
           "t": "TOP 50 PERCENT",
@@ -247,14 +246,15 @@
         },
         {
           "t": "为什么三种答案都一样？",
-          "d": "本关数据有 6 个人：TOP 3 = 3 行；6 的 50% = 3 行；TOP 2 WITH TIES，因为第 2、3 名同岁，= 3 行。三种形式，一个结果——这本身就是一道考试陷阱。"
+          "d": "本关数据有 6 个人：TOP 3 = 3 行；6 的 50% = 3 行；TOP 2 WITH TIES，因为第 2、3 名同岁，= 3 行。三种形式，一个结果——这本身就是一道经典陷阱。"
         }
       ],
       "steps": [
         "写最简单的形式：SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
         "运行它，看到那 3 行（也可以在沙盒里试试 PERCENT 和 WITH TIES 两种形式）。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-06",
@@ -266,7 +266,7 @@
         "DESC"
       ],
       "difficulty": 2,
-      "story": "真实世界的排序通常是多列的：先按城市，再按年龄。考试要点：在 SQL Server 里，NULL 是“最小”的值；也就是说 ASC 时排最后，DESC 时排最前。",
+      "story": "真实世界的排序通常是多列的：先按城市，再按年龄。要点：在 SQL Server 里，NULL 是“最小”的值；也就是说 ASC 时排最后，DESC 时排最前。",
       "task": "从 Person 返回 FullName、City 和 Age 三列，先按 City 升序、再按 Age 降序排序。要让没有城市（NULL）的行排在最后。",
       "db": "certdb",
       "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- 两个排序键\n",
@@ -290,7 +290,6 @@
       "visual": null,
       "explain": "ASC 是默认值，可以不写；DESC 必须写明。这里 NULL 城市排在所有真实城市之后（SQL Server 的行为）。列别名可以用在 ORDER BY 里，因为 SELECT 在 ORDER BY 之前已经执行完了。",
       "trap": "键的顺序很重要：ORDER BY Age DESC, City ASC 和 ORDER BY City ASC, Age DESC 的结果不一样。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "多列 ORDER BY",
@@ -307,7 +306,8 @@
         "两段式排序：ORDER BY City ASC, Age DESC;",
         "运行它；没有城市的行应该在最后，而且每个城市内部年龄从大到小。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-07",
@@ -345,7 +345,6 @@
       "visual": "where-animation",
       "explain": "不加括号时，AND 比 OR 结合得更紧：City='Tehran' OR City='Tabriz' AND Age>=30 的意思是（Tehran）或（Tabriz 且 30 以上）——结果完全不同！求值顺序：NOT 先，然后 AND，最后 OR。",
       "trap": "还有 NOT BETWEEN 和 NOT IN；NOT 先接条件，再把结果翻转——小心 NOT IN 遇到 NULL（W7 会讲）。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "AND / OR / NOT",
@@ -362,7 +361,8 @@
         "带括号的条件：WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
         "运行它，检查每一行都是 Tehran/Tabriz，而且每个年龄都 ≥ 30。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-08",
@@ -373,7 +373,7 @@
         "BETWEEN"
       ],
       "difficulty": 2,
-      "story": "基础运算符：=、<>、>、>=，以及简单模式。文本值放单引号里，数字不加引号——经典的考试失分点！",
+      "story": "基础运算符：=、<>、>、>=，以及简单模式。文本值放单引号里，数字不加引号——经典的初学者失分点！",
       "task": "返回年龄在 28 到 37 之间（含边界）、名字不以 'Mariam' 或 'Sara' 开头的人——用 BETWEEN 和 <>。",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- 把 BETWEEN 和 <> 组合起来\n",
@@ -398,7 +398,6 @@
       "visual": "where-animation",
       "explain": "文本值要放“单引号”里，数字不加引号；写成 Age='30' 就成了字符串比较，可能报错，也可能在某些地方给出错误结果。<> 和 != 在 T-SQL 里都合法，但 <> 更标准。",
       "trap": "BETWEEN 包含区间两端（陷阱 #7）；如果题目问“严格介于”，就要自己把边界挪一格。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "比较运算符",
@@ -406,7 +405,7 @@
         },
         {
           "t": "BETWEEN",
-          "d": "它做什么？构造“介于两个值之间”的条件。它的职责是简写一个范围。考试要点：范围是“闭”的——两端都包含：BETWEEN 28 AND 37 意思是 28 ≤ 年龄 ≤ 37（等价于 Age >= 28 AND Age <= 37）。",
+          "d": "它做什么？构造“介于两个值之间”的条件。它的职责是简写一个范围。要点：范围是“闭”的——两端都包含：BETWEEN 28 AND 37 意思是 28 ≤ 年龄 ≤ 37（等价于 Age >= 28 AND Age <= 37）。",
           "x": "WHERE Age BETWEEN 28 AND 37"
         },
         {
@@ -420,7 +419,8 @@
         "名字条件用 AND 连接：AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
         "运行它，检查边界 28 和 37 都进来了，Mariam/Sara 都不见了。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

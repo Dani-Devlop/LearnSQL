@@ -40,7 +40,6 @@
       "visual": "groupby-animation",
       "explain": "Aggregate functions without GROUP BY treat the whole table as one group, so the output is a single row. NULLs only take part in COUNT(*); everywhere else they're skipped.",
       "trap": "You can't filter an aggregate result in WHERE; use HAVING to filter on aggregates.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "What are aggregate functions?",
@@ -57,7 +56,8 @@
         "FROM Certificate; — no GROUP BY, so the whole table is one group and the output becomes a single row.",
         "Run it and see the four numbers.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-02",
@@ -68,7 +68,7 @@
         "DISTINCT"
       ],
       "difficulty": 2,
-      "story": "The difference between COUNT(*), COUNT(col) and COUNT(DISTINCT col) is one of the most repeated exam questions. The Certificate table has a row with Score=NULL — the perfect measuring stick.",
+      "story": "The difference between COUNT(*), COUNT(col) and COUNT(DISTINCT col) is one of the most frequently asked interview questions. The Certificate table has a row with Score=NULL — the perfect measuring stick.",
       "task": "From the Certificate table, return one row with three columns: the count of all certificates named AllRows, the count of certificates that have a score named WithScore, and the count of distinct certificate-holding people named DistinctPersons.",
       "db": "certdb",
       "starterSQL": "SELECT -- the three shapes of COUNT\nFROM Certificate\n",
@@ -93,7 +93,6 @@
       "visual": "groupby-animation",
       "explain": "3 certificates for Ali + 1 for Maryam + 1 for Negar = 4 distinct people; 5 certificates in total; 4 with a score. COUNT(DISTINCT col) counts only distinct non-NULL values.",
       "trap": "Trap number 5: COUNT(*) always = the number of rows; COUNT(col) can be less.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "COUNT(*)",
@@ -101,7 +100,7 @@
         },
         {
           "t": "COUNT(column)",
-          "d": "What does it do? It only counts the rows where that column 'is not NULL'. Its job is counting the real data that exists: COUNT(Score) means 'how many certificates actually have a score?' — this difference from COUNT(*) is the famous exam trap."
+          "d": "What does it do? It only counts the rows where that column 'is not NULL'. Its job is counting the real data that exists: COUNT(Score) means 'how many certificates actually have a score?' — this difference from COUNT(*) is a famous trap."
         },
         {
           "t": "COUNT(DISTINCT column)",
@@ -114,7 +113,8 @@
         "FROM Certificate;",
         "Run it; the three numbers should be different — think about why they differ.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-03",
@@ -149,7 +149,6 @@
       "visual": "groupby-animation",
       "explain": "The golden rule: everything in SELECT is either inside an aggregate function or in GROUP BY. Two grouping columns means buckets based on the combination (Germany/Berlin, Germany/Mannheim and so on).",
       "trap": "For example, SELECT Country, COUNT(*) ... GROUP BY City gives an error, because Country is neither in GROUP BY nor aggregated.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GROUP BY",
@@ -166,7 +165,8 @@
         "Two-column grouping: GROUP BY Country, City;",
         "Run it; you'll see one row with a count for every country+city combination.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-04",
@@ -203,7 +203,6 @@
       "visual": "groupby-animation",
       "explain": "Trap number 3: WHERE filters rows before grouping; HAVING filters groups after grouping. Orders with a NULL CustomerID (guest orders) form their own group.",
       "trap": "Put SUM/AVG in WHERE and you get an error: 'aggregate functions are not allowed in WHERE'.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "HAVING",
@@ -221,7 +220,8 @@
         "Group filter: HAVING COUNT(*) >= 2;",
         "Run it; only the customers with 2 or more orders should come back.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-05",
@@ -260,7 +260,6 @@
       "visual": "execution-order-animation",
       "explain": "Execution order: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. Isfahan with its oldest at 28 gets dropped; Tehran/Tabriz/Shiraz stay.",
       "trap": "WHERE works on 'rows before grouping'; if you filter City in HAVING instead, the result changes.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "The Logical Execution Order of a Query",
@@ -279,7 +278,8 @@
         "Grouping: GROUP BY City",
         "Group filter: HAVING MAX(Age) > 33;",
         "Run it and in the 'Behind the Scenes' tab see where each clause ran; then submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-06",
@@ -313,12 +313,11 @@
       },
       "visual": "groupby-animation",
       "explain": "AVG(int) in T-SQL = SUM(int)/COUNT(int), i.e. integer division rounded toward zero: 207/6=34.5→34. CAST to DECIMAL(p,s) converts to an exact decimal with s digits after the point. On decimal columns like Score no CAST is needed.",
-      "trap": "In the exam, if they ask for the 'exact average', definitely CAST; if they ask about 'default behavior', know that the output is int.",
-      "examWeight": 3,
+      "trap": "If you need the 'exact average', definitely CAST; if you care about 'default behavior', know that the output is int.",
       "teach": [
         {
           "t": "The AVG-on-int Trap",
-          "d": "In SQL Server, when you run AVG on an int column, the result is int too — meaning it 'chops off' the decimals (it doesn't round, it chops!). An average age of 34.8 becomes 34. This is exam trap number 6, and you practiced it here in W5 too."
+          "d": "In SQL Server, when you run AVG on an int column, the result is int too — meaning it 'chops off' the decimals (it doesn't round, it chops!). An average age of 34.8 becomes 34. This is a classic trap, and you practiced it here in W5 too."
         },
         {
           "t": "CAST",
@@ -331,7 +330,8 @@
         "Exact average: add AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed next to it.",
         "FROM Person; — one row with two columns, compare!",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

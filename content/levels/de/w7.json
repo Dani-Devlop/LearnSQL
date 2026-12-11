@@ -38,7 +38,6 @@
       "visual": "union-animation",
       "explain": "UNION wirkt wie ein DISTINCT über das ganze kombinierte Ergebnis; NULLs werden auch untereinander dedupliziert. Die Ausgabespaltennamen kommen vom ersten SELECT.",
       "trap": "Falle #10: Die Spaltenanzahl und die Typ-Reihenfolge müssen in beiden SELECTs passen; und ORDER BY auch – nur einmal, ganz am Ende.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION",
@@ -56,7 +55,8 @@
         "Zweites SELECT: SELECT ShipCity FROM Orders;",
         "Führe es aus; die Duplikate sind weg – jede Stadt einmal.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-02",
@@ -89,13 +89,12 @@
         "maxStatements": 1
       },
       "visual": "union-animation",
-      "explain": "8 Kundenstädte + 11 Versandstädte = 19 Zeilen in UNION ALL; in UNION bleiben nur 8 Zeilen. Fragt die Prüfung nach „allen Einträgen, auch Duplikaten“, ist die Antwort UNION ALL.",
+      "explain": "8 Kundenstädte + 11 Versandstädte = 19 Zeilen in UNION ALL; in UNION bleiben nur 8 Zeilen. Braucht die Aufgabe „alle Einträge, auch Duplikate“, ist die Antwort UNION ALL.",
       "trap": "UNION (ohne ALL) ist langsamer, weil es Duplikate aufräumt; wenn Tempo zählt und Duplikate kein Problem sind, ist UNION ALL die bessere Wahl.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION ALL",
-          "d": "Was macht es? Es stapelt wie UNION, aber „behält die Duplikate“. Seine Aufgabe ist das Zählen/Zeigen jedes Datensatzes; es ist auch schneller, weil es keine Duplikat-Prüfung gibt. Der Unterschied zwischen UNION und UNION ALL ist Prüfungsfalle #10.",
+          "d": "Was macht es? Es stapelt wie UNION, aber „behält die Duplikate“. Seine Aufgabe ist das Zählen/Zeigen jedes Datensatzes; es ist auch schneller, weil es keine Duplikat-Prüfung gibt. Der Unterschied zwischen UNION und UNION ALL ist eine klassische Falle.",
           "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
         }
       ],
@@ -103,7 +102,8 @@
         "Schreibe dieselbe Abfrage wie im letzten Level, aber statt UNION schreib: UNION ALL",
         "Führe es aus; die Zeilenzahl ist höher als vorher, weil die Duplikate blieben.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-03",
@@ -139,7 +139,6 @@
       "visual": "union-animation",
       "explain": "In SQL Server darf nur der letzte SELECT der ganzen Kombination ein ORDER BY haben; gib den mittleren SELECTs ein ORDER BY, bekommst du einen Syntaxfehler (außer mit TOP). Der Sortier-Spaltenname nutzt die finalen Ausgabenamen.",
       "trap": "Der falsche Abkürzungsweg: SELECT ... ORDER BY City UNION ... – weil es „einmal und am Ende“ heißt, zählen Ort und Reihenfolge von ORDER BY.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY nur am Ende",
@@ -152,7 +151,8 @@
         "In derselben Zeile nach dem zweiten SELECT schreib: ORDER BY City;",
         "Führe es aus; die Ausgabe muss alphabetisch sortiert sein.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-04",
@@ -186,8 +186,7 @@
       },
       "visual": "where-animation",
       "explain": "Einfaches CASE = CASE ausdruck WHEN wert THEN ergebnis ... [ELSE ergebnis] END. Ein Vergleich gegen NULL wird im einfachen CASE nie TRUE, weil man NULL nicht mit = vergleichen kann; für NULL nimm die gesuchte Form (searched CASE).",
-      "trap": "NULL-Städte fallen in ELSE, nicht in WHEN NULL – ein subtiler Prüfungspunkt!",
-      "examWeight": 3,
+      "trap": "NULL-Städte fallen in ELSE, nicht in WHEN NULL – ein subtiler Punkt!",
       "teach": [
         {
           "t": "CASE – Entscheidungen in SQL",
@@ -204,7 +203,8 @@
         "Schreibe: SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
         "Führe es aus; die neue Spalte zeigt das Etikett jeder Stadt.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-05",
@@ -239,7 +239,6 @@
       "visual": "where-animation",
       "explain": "In einem searched CASE steht nach WHEN eine vollständige Bedingung (auch mehrere, verbunden mit AND/OR). Ist Age NULL, wird kein WHEN wahr und ELSE läuft.",
       "trap": "Die Reihenfolge der WHENs: engere Bedingungen müssen oben stehen, sonst erreichst du sie nie.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Searched CASE",
@@ -256,7 +255,8 @@
         "FROM Person; – ändere die Reihenfolge der WHENs nicht!",
         "Führe es aus; prüfe an den Altern, ob die Gruppen stimmen.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-06",
@@ -292,7 +292,6 @@
       "visual": "groupby-animation",
       "explain": "Zwei Zertifikate haben 18+ (18.5 und 19) und zwei unter 18 (16.2 und 17.75); das punktelose Zertifikat kam in keins von beiden, weil die Bedingung Score>=18 bei NULL unbekannt ist und als null in ELSE fällt. Dasselbe Muster baut in GROUP BY auch Pivots.",
       "trap": "CASE ist auch in ORDER BY erlaubt: ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CASE in einer Aggregatfunktion",
@@ -309,7 +308,8 @@
         "FROM Certificate; – kein GROUP BY.",
         "Führe es aus; sieh dir die zwei Zahlen an und vergleiche ihre Summe mit COUNT(*).",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-07",
@@ -356,9 +356,8 @@
           "explain": "JOIN mit DISTINCT liefert dieselben Leute; Achtung: Ali hat zwei zukünftige Zertifikate, ohne DISTINCT käme er zweimal."
         }
       ],
-      "explain": "Die Unterabfrage läuft zuerst und baut die Liste der PersonIDs mit „zukünftigen Zertifikaten“ (Ali und Sara), dann kommen die Person-Zeilen zurück, die in dieser Liste stehen. Diese drei Wege (IN/EXISTS/JOIN+DISTINCT) sind in der Prüfung gleichwertig.",
+      "explain": "Die Unterabfrage läuft zuerst und baut die Liste der PersonIDs mit „zukünftigen Zertifikaten“ (Ali und Sara), dann kommen die Person-Zeilen zurück, die in dieser Liste stehen. Diese drei Wege (IN/EXISTS/JOIN+DISTINCT) sind völlig gleichwertig.",
       "trap": "Die Unterabfrage im IN darf genau eine Spalte zurückgeben; zwei Spalten geben einen Fehler.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Unterabfrage (SUBQUERY)",
@@ -367,7 +366,7 @@
         },
         {
           "t": "Drei gleichwertige Wege",
-          "d": "Dieselbe Frage kannst du mit IN, mit EXISTS und auch mit einem JOIN schreiben – alle drei liefern dieselbe Antwort, und alle drei werden in der Prüfung akzeptiert. Öffne nach dem Abschicken den Tab „Drei Lösungen“ und sieh, wie sie sich unterscheiden."
+          "d": "Dieselbe Frage kannst du mit IN, mit EXISTS und auch mit einem JOIN schreiben – alle drei liefern dieselbe Antwort, und alle drei sind korrekt. Öffne nach dem Abschicken den Tab „Drei Lösungen“ und sieh, wie sie sich unterscheiden."
         }
       ],
       "steps": [
@@ -375,7 +374,8 @@
         "Führe es aus; die Leute mit einem zukünftigen Zertifikat kommen zurück.",
         "Führe im Tab „Drei Lösungen“ auch die EXISTS- und JOIN-Formen aus und vergleiche.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-08",
@@ -410,7 +410,6 @@
       "visual": "subquery-animation",
       "explain": "Die skalare Unterabfrage läuft zuerst (Durchschnitt = 34), dann vergleicht die äußere Abfrage dagegen. Gibt die Unterabfrage mehr als eine Zeile zurück, bekommst du den Fehler „subquery returned more than 1 value“.",
       "trap": "Eine skalare Unterabfrage darf auch in SELECT stehen: SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Skalare Unterabfrage",
@@ -427,7 +426,8 @@
         "Führe es aus; nur die über dem Durchschnitt sollten kommen.",
         "Zum besseren Verstehen: Führe SELECT AVG(Age) FROM Person einzeln aus und sieh dir die Zahl an.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-09",
@@ -463,7 +463,6 @@
       "visual": "subquery-animation",
       "explain": "Ein korreliertes EXISTS läuft einmal pro Kunde, und seine Ausgabe ist „existiert / existiert nicht“; ohne Treffer fliegt die äußere Zeile raus. Für einen sicheren Anti-Join: NOT EXISTS – weil es das NOT-IN-Problem mit NULL nicht hat.",
       "trap": "Falle #9: WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) gibt gar keine Zeilen zurück, wenn die Liste ein NULL enthält; NOT EXISTS tappt nicht in diese Falle.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "EXISTS",
@@ -484,7 +483,8 @@
         "Existenz-Bedingung: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
         "Führe es aus; nur die Kunden mit Bestellungen sollten kommen.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

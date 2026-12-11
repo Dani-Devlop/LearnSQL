@@ -39,7 +39,6 @@
       "visual": "where-animation",
       "explain": "LIKE n'a de sens que sur les chaînes. Motifs : 'T%' commence par T, '%n' finit par n, '%an%' contient an, '_la' a l comme deuxième lettre et a comme troisième. [^AMH]% veut dire commencer par aucun de A/M/H. Pour le texte ASCII, LIKE est insensible à la casse (collation par défaut).",
       "trap": "Les crochets n'ont cette signification que dans un motif LIKE ; SQLite ne les a pas, mais on fait passer le motif par une fonction équivalente — et la même syntaxe marche dans un vrai SQL Server aussi.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LIKE",
@@ -55,7 +54,8 @@
         "Écris : SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
         "Exécute — chaque nom doit commencer par A, M ou H.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-02",
@@ -92,8 +92,7 @@
       },
       "visual": "where-animation",
       "explain": "NULL n'est pas comparé avec = ou <> ; la comparaison sort UNKNOWN, et WHERE ne laisse passer que TRUE. NULL≠0≠'' — trois choses complètement différentes : l'inconnu, le nombre zéro, une chaîne vide.",
-      "trap": "Piège n°8 : à l'examen, si une option dit WHERE City = NULL, barre-la sur le champ.",
-      "examWeight": 3,
+      "trap": "Piège n°8 : WHERE City = NULL ne renvoie aucune ligne — écris plutôt IS NULL.",
       "teach": [
         {
           "t": "Que veut dire NULL ?",
@@ -114,7 +113,8 @@
         "Exécute — seules les personnes sans ville doivent revenir.",
         "Pour t'entraîner : essaie aussi WHERE City = NULL dans le bac à sable et regarde le résultat sortir vide !",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-03",
@@ -149,7 +149,6 @@
       "visual": "where-animation",
       "explain": "BETWEEN marche sur les nombres, le texte et les dates : [Date] BETWEEN '2024-01-01' AND '2024-12-31'. Attention avec datetime : il faut étirer la borne de fin jusqu'à 23:59:59, sinon les lignes tard dans la journée se glissent à travers.",
       "trap": "Piège n°7 : between inclut les deux bouts ; d'autres systèmes se comportent différemment, mais en SQL Server et dans ce bac à sable, les deux bornes sont incluses.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "BETWEEN / NOT BETWEEN",
@@ -161,7 +160,8 @@
         "Écris : SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
         "Exécute ; vérifie qu'une personne de 30 ans pile et une de 37 ans pile sont bien dedans.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-04",
@@ -196,7 +196,6 @@
       "visual": "where-animation",
       "explain": "IN transforme une liste fixe en plusieurs OR ; NOT IN est son contraire, mais si un élément de la liste est NULL, NOT IN ne renvoie aucune ligne du tout (piège n°9) — pour les sous-requêtes, utilise plutôt NOT EXISTS.",
       "trap": "Si la sous-requête d'un NOT IN renvoie NULL, tout le résultat part vide ; avec une liste fixe, écrire NULL fait la même chose.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "IN",
@@ -208,7 +207,8 @@
         "Écris : SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
         "Exécute — sans un seul OR.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-05",
@@ -246,8 +246,7 @@
       },
       "visual": "where-animation",
       "explain": "IFNULL appartient à MySQL et NVL à Oracle — SQL Server rejette les deux. ISNULL(x,y) prend son type de sortie de x ; COALESCE décide d'après tous les arguments.",
-      "trap": "Piège de dialecte : IFNULL et NVL sont faux à l'examen SQL Server.",
-      "examWeight": 2,
+      "trap": "Piège de dialecte : IFNULL et NVL n'existent pas en SQL Server — la bonne fonction est ISNULL.",
       "teach": [
         {
           "t": "ISNULL(valeur, remplacement)",
@@ -263,7 +262,8 @@
         "Écris : SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
         "Exécute — les endroits de ville vides doivent devenir Unknown et la colonne doit s'appeler CityInfo.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w4-06",
@@ -305,7 +305,6 @@
       "visual": null,
       "explain": "DATEPART(YEAR, d), DATEADD(MONTH, 3, d), DATEDIFF(DAY, a, b) forment le trio des dates de T-SQL. DATEDIFF compte le nombre de « frontières » de l'unité, pas tout l'écart : DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1.",
       "trap": "Le premier paramètre de ces fonctions ne prend pas de guillemets : DATEDIFF(DAY, ...) et non 'DAY'. Et NOW() appartient à MySQL.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GETDATE()",
@@ -331,7 +330,8 @@
         "Condition : WHERE [Date] > GETDATE(); — seulement les certificats futurs.",
         "Exécute ; la colonne DaysAhead doit être le nombre de jours restants jusqu'à chaque certificat.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

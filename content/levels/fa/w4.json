@@ -39,7 +39,6 @@
       "visual": "where-animation",
       "explain": "LIKE فقط روی رشته معنا دارد. الگوها: 'T%' شروع با T، '%n' پایان با n، '%an%' احتوای an، '_la' دومین حرف l و سومین a. [^AMH]% یعنی شروع با هیچ‌کدام از A/M/H. LIKE برای متن ASCII حساس به بزرگی حروف نیست (collation پیش‌فرض).",
       "trap": "براکت‌ها فقط داخل الگوی LIKE این معنا را دارند؛ SQLite نداشتشان ولی ما با تابع معادل اجرا می‌کنیم و در SQL Server واقعی هم همین نحو کار می‌کند.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LIKE",
@@ -55,7 +54,8 @@
         "بنویس: SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
         "اجرا کن — همهٔ نام‌ها باید با A، M یا H شروع شوند.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-02",
@@ -92,8 +92,7 @@
       },
       "visual": "where-animation",
       "explain": "NULL با = و <> مقایسه نمی‌شود؛ نتیجهٔ مقایسه UNKNOWN است و WHERE فقط TRUE را رد می‌کند. NULL≠0≠'' — سه چیز کاملاً متفاوت: نامعلوم، عدد صفر، رشتهٔ خالی.",
-      "trap": "تلهٔ شمارهٔ ۸: در امتحان اگر گزینه‌ای نوشته بود WHERE City = NULL، همان لحظه ردش کن.",
-      "examWeight": 3,
+      "trap": "تلهٔ شمارهٔ ۸: WHERE City = NULL هیچ سطری برنمی‌گرداند — همیشه از IS NULL استفاده کن.",
       "teach": [
         {
           "t": "NULL یعنی چه؟",
@@ -114,7 +113,8 @@
         "اجرا کن — فقط بی‌شهرها باید بیایند.",
         "برای تمرین: WHERE City = NULL را هم در سندباکس امتحان کن و ببین خروجی خالی می‌شود!",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-03",
@@ -149,7 +149,6 @@
       "visual": "where-animation",
       "explain": "BETWEEN روی عدد، متن و تاریخ کار می‌کند: [Date] BETWEEN '2024-01-01' AND '2024-12-31'. حواس‌ات باشد روی datetime، مرز پایانی را باید تا ۲۳:۵۹:۵۹ بکشی وگرنه سطرهای آخر روز جا می‌مانند.",
       "trap": "تلهٔ شمارهٔ ۷: بین دو سر شامل است؛ در بعضی سیستم‌های دیگر رفتار فرق می‌کند ولی در SQL Server و این محیط شامل هر دو مرز است.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "BETWEEN / NOT BETWEEN",
@@ -161,7 +160,8 @@
         "بنویس: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
         "اجرا کن؛ چک کن کسی با سن دقیق ۳۰ و دقیق ۳۷ هم آمده باشد.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-04",
@@ -196,7 +196,6 @@
       "visual": "where-animation",
       "explain": "IN فهرست ثابت را به چند OR تبدیل می‌کند؛ NOT IN برعکسش است ولی اگر یکی از عناصر فهرست NULL باشد، NOT IN هیچ سطری برنمی‌گرداند (تلهٔ شمارهٔ ۹) — برای زیرکوئری‌ها به‌جایش NOT EXISTS بزن.",
       "trap": "در NOT IN که زیرکوئری NULL برگرداند نتیجهٔ کل خالی می‌شود؛ با فهرست ثابت هم اگر NULL بنویسی همین‌طور.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "IN",
@@ -208,7 +207,8 @@
         "بنویس: SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
         "اجرا کن — بدون هیچ ORی.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-05",
@@ -246,8 +246,7 @@
       },
       "visual": "where-animation",
       "explain": "IFNULL مال MySQL و NVL مال Oracle است — در SQL Server جوابشان رد می‌شود. ISNULL(x,y) نوع خروجی را از x برمی‌دارد؛ COALESCE بر اساس همهٔ آرگومان‌ها تصمیم می‌گیرد.",
-      "trap": "تلهٔ لهجه: IFNULL و NVL در امتحان SQL Server نادرست‌اند.",
-      "examWeight": 2,
+      "trap": "تلهٔ لهجه: IFNULL و NVL در SQL Server وجود ندارند — تابع درست ISNULL است.",
       "teach": [
         {
           "t": "ISNULL(value, replacement)",
@@ -263,7 +262,8 @@
         "بنویس: SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
         "اجرا کن — جاهای خالی شهر باید Unknown شوند و نام ستون CityInfo باشد.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w4-06",
@@ -305,7 +305,6 @@
       "visual": null,
       "explain": "DATEPART(YEAR, d)، DATEADD(MONTH, 3, d)، DATEDIFF(DAY, a, b) مثلث تاریخ T-SQL‌اند. DATEDIFF تعداد «مرزهای» واحد را می‌شمارد نه کل فاصله: DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1.",
       "trap": "پارامتر اول این توابع بدون کوتیشن است: DATEDIFF(DAY, ...) نه 'DAY'. و NOW() مال MySQL است.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GETDATE()",
@@ -331,7 +330,8 @@
         "شرط: WHERE [Date] > GETDATE(); — فقط گواهی‌های آینده.",
         "اجرا کن؛ ستون DaysAhead باید عدد روزهای مانده تا هر گواهی باشد.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

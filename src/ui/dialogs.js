@@ -1,8 +1,9 @@
-/* dialogs.js — دیالوگ مرحله به زبان ساده، تور خوش‌آمد مبتدی، توست، تأییدها، confetti، واژه‌نامه، انتخاب مسیر یادگیری (SQL / SQL Server + رودمپ) */
+/* dialogs.js — level dialog in plain language, interactive welcome tour, toast, confirmations, confetti, glossary, learning-path picker (SQL / SQL Server + roadmap) */
 
 import { t, fetchLocalized, getLang } from '../core/i18n.js';
+import { runCoach, typeIntoEditor } from './coach.js';
 
-export function showLevelIntro(dialogEl, level, { onStart, schemaNotes } = {}) {
+export function showLevelIntro(dialogEl, level, { onStart, schemaNotes, onTryExample, onShowAnimation } = {}) {
   dialogEl.innerHTML = '';
   const box = document.createElement('div');
   box.className = 'level-dialog';
@@ -28,12 +29,15 @@ export function showLevelIntro(dialogEl, level, { onStart, schemaNotes } = {}) {
   const teachHtml = (level.teach && level.teach.length) ? `
     <div class="ld-teach">
       <div class="ld-label">${t('ld.learn')}</div>
-      ${level.teach.map(b => `
+      ${level.teach.map((b, bi) => `
         <div class="teach-block">
           <div class="teach-k">${escapeHtml(b.t)}</div>
           <p class="teach-d">${escapeHtml(b.d)}</p>
-          ${b.x ? `<pre class="teach-x" dir="ltr">${escapeHtml(b.x)}</pre>` : ''}
+          ${b.x ? `
+          <pre class="teach-x" dir="ltr">${escapeHtml(b.x)}</pre>
+          ${onTryExample ? `<button class="btn-mini try-it" data-try="${bi}">${t('ld.tryIt')}</button>` : ''}` : ''}
         </div>`).join('')}
+      ${level.visual && onShowAnimation ? `<button class="btn-mini try-it try-anim" id="ld-anim">${t('ld.seeAnim')}</button>` : ''}
     </div>` : '';
   const stepsHtml = (level.steps && level.steps.length) ? `
     <div class="ld-steps-wrap">
@@ -70,6 +74,16 @@ export function showLevelIntro(dialogEl, level, { onStart, schemaNotes } = {}) {
   box.querySelector('#ld-start').addEventListener('click', () => {
     onStart();
   });
+  if (onTryExample) {
+    box.querySelectorAll('.try-it[data-try]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = (level.teach || [])[Number(btn.dataset.try)];
+        if (b && b.x) onTryExample(b.x);
+      });
+    });
+  }
+  const animBtn = box.querySelector('#ld-anim');
+  if (animBtn && onShowAnimation) animBtn.addEventListener('click', onShowAnimation);
 }
 
 function escapeHtml(s) {
@@ -85,51 +99,36 @@ function evalText(level) {
   return t('eval.result', { order, cols: v.checkColumnNames ? t('eval.cols') : '' });
 }
 
-/* ---------- تور خوش‌آمد برای مبتدی کامل ---------- */
+/* ---------- تور خوش‌آمد تعاملی: کد جلوی چشمت تایپ می‌شود، اجرا می‌شود و نتیجه را زنده می‌بینی ---------- */
 
-export function showTour({ onDone } = {}) {
-  const old = document.querySelector('.tour-backdrop');
-  if (old) old.remove();
-  let i = 0;
-  const wrap = document.createElement('div');
-  wrap.className = 'tour-backdrop';
-  document.body.appendChild(wrap);
+export function showTour({ onDone, ctx } = {}) {
+  const editor = ctx && ctx.editor;
+  const runSQL = ctx && ctx.runSQL;
+  const mobile = () => window.matchMedia('(max-width: 1100px)').matches;
 
-  function steps() {
-    return [1, 2, 3, 4, 5, 6].map(n => ({ emoji: TOUR_EMOJI[n - 1], title: t(`tour.t${n}`), text: t(`tour.d${n}`) }));
-  }
+  const steps = [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({
+    emoji: ['👋', '✍️', '▶', '📋', '🗺', '✔', '💡', '🚀'][n - 1],
+    title: t(`tour.i${n}`),
+    text: t(`tour.x${n}`),
+    target: [null, '.editor-holder', '#btn-run', '#tab-result', '.panel-viz', '#btn-submit', '#btn-hint', null][n - 1],
+    nextText: n === 1 ? t('tour.go') : (n === 8 ? t('tour.start') : undefined),
+    action: n === 2 ? (async () => {
+      if (!editor) return;
+      await typeIntoEditor(editor, 'USE certdb;\nSELECT FullName, City FROM Person;', { cps: 40 });
+    }) : (n === 3 ? (async () => {
+      if (runSQL) { await runSQL(); await new Promise(r => setTimeout(r, 350)); }
+    }) : (n === 5 ? (async () => {
+      if (mobile()) {
+        document.body.classList.add('viz-open');
+        const bd = document.getElementById('drawer-backdrop');
+        if (bd) bd.classList.remove('hidden');
+        await new Promise(r => setTimeout(r, 460));
+      }
+    }) : undefined)),
+  }));
 
-  function render() {
-    const s = steps()[i];
-    wrap.innerHTML = `
-      <div class="tour-card">
-        <div class="tour-emoji">${s.emoji}</div>
-        <h3>${s.title}</h3>
-        <p>${s.text}</p>
-        <div class="tour-dots">
-          ${[0, 1, 2, 3, 4, 5].map(j => `<span class="tour-dot${j === i ? ' on' : ''}"></span>`).join('')}
-        </div>
-        <div class="tour-actions">
-          <button class="btn" data-skip>${t('tour.skip')}</button>
-          ${i > 0 ? `<button class="btn" data-prev>${t('tour.prev')}</button>` : ''}
-          <button class="btn btn-primary" data-next>${i === 5 ? t('tour.finish') : t('tour.next')}</button>
-        </div>
-      </div>`;
-    wrap.querySelector('[data-skip]').addEventListener('click', close);
-    wrap.querySelector('[data-next]').addEventListener('click', () => {
-      if (i === 5) close(); else { i++; render(); }
-    });
-    const prev = wrap.querySelector('[data-prev]');
-    if (prev) prev.addEventListener('click', () => { i--; render(); });
-  }
-  function close() {
-    wrap.remove();
-    onDone && onDone();
-  }
-  render();
+  runCoach(steps, { onDone, skipText: t('tour.skip') });
 }
-
-const TOUR_EMOJI = ['👋', '📚', '✍️', '▶', '🎬', '💡'];
 
 let toastTimer = null;
 export function toast(message, type = 'success') {

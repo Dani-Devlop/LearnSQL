@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "VIEW 不存数据；它存的是定义。如果插入一行 City='Tehran' 的新数据，VIEW 也会显示它（这一点和 SELECT INTO 生成的表不一样）。",
       "trap": "不带 TOP 却自带 ORDER BY 的 VIEW 连创建都过不去——见 w8-04 关。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "VIEW 是什么？",
@@ -52,7 +51,8 @@
         "接着在同一次运行里：SELECT * FROM TehranPersons;",
         "运行它；先创建 VIEW，然后返回它的内容。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-02",
@@ -88,7 +88,6 @@
       "visual": null,
       "explain": "SQL 引擎会把你对 VIEW 的查询和它内部的查询“合并”，再到基表上运行；也就是说，你的 WHERE 会被叠加到 VIEW 定义里的 WHERE 上。",
       "trap": "VIEW 里没选出来的列（这里是 City），不能在对 VIEW 的查询里使用。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "查询 VIEW",
@@ -100,7 +99,8 @@
         "这一关带 preSQL：VIEW 已经建好了。",
         "写下：SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
         "运行它并提交你的答案。"
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w8-03",
@@ -140,7 +140,6 @@
       "visual": null,
       "explain": "ALTER VIEW = 移除旧定义 + 建立新定义；底层数据纹丝不动。DROP VIEW 把对象彻底删除，但表安然无恙。",
       "trap": "SQL Server 里没有 CREATE OR REPLACE VIEW；那样写会被判错（方言陷阱）。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER VIEW",
@@ -157,7 +156,8 @@
         "然后：SELECT * FROM TehranPersons;",
         "运行它；输出应该比之前少。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-04",
@@ -194,7 +194,6 @@
       "visual": "execution-order-animation",
       "explain": "如果不带 TOP 写同样的 ORDER BY，会得到“The ORDER BY clause is invalid in views...”的报错——在沙盒里试试！技术原因：VIEW 是一个集合，本身没有顺序；TOP 把顺序和查询绑在一起。",
       "trap": "VIEW 里不带 TOP 的 ORDER BY 会报错；但在存储过程和普通查询里就随便用。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "陷阱：VIEW 里的 ORDER BY",
@@ -202,7 +201,7 @@
         },
         {
           "t": "补救办法：TOP 100 PERCENT",
-          "d": "用 TOP 100 PERCENT，你拿的是“全部行”（100%！），SQL 也就顺手批准了 ORDER BY。这是在 VIEW 里保证顺序的官方办法——考试陷阱第 14 号。",
+          "d": "用 TOP 100 PERCENT，你拿的是“全部行”（100%！），SQL 也就顺手批准了 ORDER BY。这是在 VIEW 里保证顺序的官方办法——一道经典陷阱。",
           "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
         }
       ],
@@ -211,7 +210,8 @@
         "然后：SELECT * FROM PersonsByAge;",
         "运行它；输出必须按 Age 降序。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-05",
@@ -248,7 +248,6 @@
       "visual": null,
       "explain": "过程被保存下来，每次 EXEC 都带着参数值运行过程体（在这个环境里通过替换参数实现）。每次数据库重新初始化时，PROCEDURE 定义都要重新执行一遍。",
       "trap": "别不带参数值就运行；会报“未提供参数”（parameter was not supplied）的错误。默认参数这样定义：@pid int = 0。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "PROCEDURE 是什么？",
@@ -265,7 +264,8 @@
         "调用它：EXEC GetCertsByPerson @PersonID = 1;",
         "运行它；1 号人的证书会回来。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-06",
@@ -301,7 +301,6 @@
       "visual": null,
       "explain": "SCOPE_IDENTITY 给出 7（IDENTITY 继续往下走）。@@IDENTITY 类似，但还会受触发器影响；在现代 T-SQL 里 SCOPE_IDENTITY 更安全。手动插入 100 之后，自动计数器会跳到 100 以上。",
       "trap": "每个会话里 IDENTITY_INSERT 一次只能对一张表保持 ON，干完活必须关掉（OFF）；不涉及 IDENTITY 列的插入不需要 ON。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "SCOPE_IDENTITY()",
@@ -310,7 +309,7 @@
         },
         {
           "t": "SET IDENTITY_INSERT ON/OFF",
-          "d": "它是做什么的？它开关“向 IDENTITY 列手动插入”这个闸门。它的职责是带着原始 ID 迁移旧数据（比如数据迁移）。考试规则：只有 ON 的时候才能给 ID 手动赋值，用完之后一定要 OFF。",
+          "d": "它是做什么的？它开关“向 IDENTITY 列手动插入”这个闸门。它的职责是带着原始 ID 迁移旧数据（比如数据迁移）。规则：只有 ON 的时候才能给 ID 手动赋值，用完之后一定要 OFF。",
           "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
         }
       ],
@@ -321,7 +320,8 @@
         "手动插入：INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
         "关上闸门：SET IDENTITY_INSERT Person OFF;",
         "最后：SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; 然后提交你的答案。"
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

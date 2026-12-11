@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "DISTINCT applies to the \"whole output row\"; if you take two columns, the combination of both is the uniqueness rule. NULLs count as duplicates of each other too.",
       "trap": "DISTINCT has a cost (sorting/hashing); don't use it on big tables without a reason.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "DISTINCT",
@@ -47,7 +46,8 @@
         "Write: SELECT DISTINCT City FROM Person;",
         "Run it — each city should appear only once; NULL is one row too.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-02",
@@ -58,7 +58,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "Exam output usually wants columns with readable names. With AS you can give any column a name of your choice.",
+      "story": "Reports and real dashboards usually want columns with readable names. With AS you can give any column a name of your choice.",
       "task": "Return the FullName column as Name and the Age column as AgeYears (use AS).",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\n-- change the names with AS\n",
@@ -82,7 +82,6 @@
       "visual": null,
       "explain": "AS changes the output column's name, but the column itself is still FullName. An alias created in SELECT only exists after SELECT runs; that's why you can't use it in WHERE (trap #2).",
       "trap": "Don't use an alias you created in the same SELECT inside that SELECT's WHERE — you'll get an \"invalid column name\" error.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS for columns",
@@ -94,7 +93,8 @@
         "Write: SELECT FullName AS Name, Age AS AgeYears FROM Person;",
         "Run it — the column headers should be Name and AgeYears.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-03",
@@ -129,7 +129,6 @@
       "visual": null,
       "explain": "A table alias replaces the table name for the whole query; once you've aliased it, using the full table name in references errors out. This skill is vital in three-table JOINs.",
       "trap": "If you aliased the table, you must reference columns with the alias in WHERE too; mixing Person.FullName and p.Age in one query errors out.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS for tables (alias)",
@@ -141,7 +140,8 @@
         "Write: SELECT p.FullName, p.City FROM Person p",
         "Condition: WHERE p.Age >= 30;",
         "Run it and submit your answer."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-04",
@@ -179,7 +179,6 @@
       "visual": "execution-order-animation",
       "explain": "TOP is the last thing that runs: FROM/WHERE/GROUP BY/ORDER BY execute first, then the TOP cut happens. So TOP without ORDER BY gives an unspecified result (based on physical order).",
       "trap": "LIMIT doesn't exist in SQL Server; writing it means a rejected answer (the MySQL-dialect trap).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TOP n",
@@ -196,7 +195,8 @@
         "Sort: ORDER BY Age DESC; — the oldest at the top.",
         "Run it; exactly 3 rows should come back.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-05",
@@ -232,8 +232,7 @@
       },
       "visual": "execution-order-animation",
       "explain": "PERCENT rounds up: 6×0.5=3. WITH TIES only makes sense with ORDER BY and brings the rows tied at the \"boundary\"; without it, one of the two 37-year-olds is left out.",
-      "trap": "WITH TIES without ORDER BY is effectively plain TOP, and \"ties\" mean nothing; on the exam, whenever you see WITH TIES, always look for an ORDER BY too.",
-      "examWeight": 3,
+      "trap": "WITH TIES without ORDER BY is effectively plain TOP, and \"ties\" mean nothing; whenever you see WITH TIES, always look for an ORDER BY too.",
       "teach": [
         {
           "t": "TOP 50 PERCENT",
@@ -247,14 +246,15 @@
         },
         {
           "t": "Why are all three answers the same?",
-          "d": "This level's data has 6 people: TOP 3 = three rows; 50% of 6 = 3 rows; TOP 2 WITH TIES, since 2nd and 3rd place tie in age, = 3 rows. Three forms, one result — and that's an exam trap in itself."
+          "d": "This level's data has 6 people: TOP 3 = three rows; 50% of 6 = 3 rows; TOP 2 WITH TIES, since 2nd and 3rd place tie in age, = 3 rows. Three forms, one result — and that's a classic gotcha in itself."
         }
       ],
       "steps": [
         "Write the simplest form: SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
         "Run it and see the 3 rows (also try the PERCENT and WITH TIES forms in the sandbox).",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-06",
@@ -266,7 +266,7 @@
         "DESC"
       ],
       "difficulty": 2,
-      "story": "Real-world sorting is usually multi-column: city first, then age. Key exam fact: in SQL Server, NULL is the \"smallest\" value; that means last in ASC and first in DESC.",
+      "story": "Real-world sorting is usually multi-column: city first, then age. Key fact: in SQL Server, NULL is the \"smallest\" value; that means last in ASC and first in DESC.",
       "task": "From Person, return the FullName, City and Age columns, sorted first by City ascending and then by Age descending. Make sure the rows with no city (NULL) come last.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- two sort keys\n",
@@ -290,7 +290,6 @@
       "visual": null,
       "explain": "ASC is the default and doesn't need to be written; DESC must be explicit. Here the NULL cities come after all the real cities (SQL Server behavior). A column alias is allowed in ORDER BY because SELECT has already run before ORDER BY.",
       "trap": "The order of the keys matters: ORDER BY Age DESC, City ASC gives a different result than ORDER BY City ASC, Age DESC.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Multi-column ORDER BY",
@@ -307,7 +306,8 @@
         "Two-stage sort: ORDER BY City ASC, Age DESC;",
         "Run it; the city-less rows should be at the end, and within each city the ages should run descending.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-07",
@@ -345,7 +345,6 @@
       "visual": "where-animation",
       "explain": "Without parentheses, AND binds tighter than OR: City='Tehran' OR City='Tabriz' AND Age>=30 means (Tehran) or (Tabriz and over 30) — a different result! Evaluation order: NOT first, then AND, then OR.",
       "trap": "There's also NOT BETWEEN and NOT IN; NOT takes the condition first and then flips the result — watch out for NULL in NOT IN (W7).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "AND / OR / NOT",
@@ -362,7 +361,8 @@
         "Condition with parentheses: WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
         "Run it and check that every row is Tehran/Tabriz and every age is ≥ 30.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-08",
@@ -373,7 +373,7 @@
         "BETWEEN"
       ],
       "difficulty": 2,
-      "story": "The basic operators: =, <>, >, >=, and simple patterns. Text values in single quotes, numbers without quotes — a classic exam mistake!",
+      "story": "The basic operators: =, <>, >, >=, and simple patterns. Text values in single quotes, numbers without quotes — a classic beginner mistake!",
       "task": "Return the people aged between 28 and 37 (boundaries included) whose name doesn't start with 'Mariam' or 'Sara' — use BETWEEN and <>.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- combine BETWEEN and <>\n",
@@ -398,7 +398,6 @@
       "visual": "where-animation",
       "explain": "Text values belong in 'single quotes' and numbers without quotes; writing Age='30' means a string comparison and can error out or give wrong results in places. <> and != are both legal in T-SQL, but <> is more standard.",
       "trap": "BETWEEN includes both ends of the range (trap #7); if they ask for \"strictly between\", shift the boundaries yourself by one.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Comparison operators",
@@ -406,7 +405,7 @@
         },
         {
           "t": "BETWEEN",
-          "d": "What does it do? It builds an \"between two values\" condition. Its job is shorthand for a range. Key exam fact: the range is \"closed\" — both boundaries are included: BETWEEN 28 AND 37 means 28 ≤ age ≤ 37 (the same as Age >= 28 AND Age <= 37).",
+          "d": "What does it do? It builds an \"between two values\" condition. Its job is shorthand for a range. Key fact: the range is \"closed\" — both boundaries are included: BETWEEN 28 AND 37 means 28 ≤ age ≤ 37 (the same as Age >= 28 AND Age <= 37).",
           "x": "WHERE Age BETWEEN 28 AND 37"
         },
         {
@@ -420,7 +419,8 @@
         "Name condition with AND: AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
         "Run it and check that the boundaries 28 and 37 made it in and Mariam/Sara are gone.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

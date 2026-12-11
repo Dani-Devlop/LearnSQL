@@ -39,7 +39,6 @@
       "visual": null,
       "explain": "在这个沙盒里，CREATE DATABASE 是在内存里建出一个数据库；在真实的 SQL Server 里，磁盘上会生成 MDF/LDF 文件。想在数据库之间切换，永远用 USE。",
       "trap": "CREATE DATABASE 不会把你放进新数据库；你还得执行 USE。下一关练习的正是这一点。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "CREATE DATABASE",
@@ -51,7 +50,8 @@
         "写：CREATE DATABASE TestDB;",
         "运行它（“消息”标签页里会出现一条成功提示）。",
         "提交答案。"
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w1-02",
@@ -109,7 +109,6 @@
       "visual": null,
       "explain": "int 存整数，nvarchar(n) 存最长 n 个字符的 Unicode 文本，varchar 存非 Unicode 文本，decimal(p,s) 存精确小数，date/datetime 存日期。NVARCHAR 意味着每个字符占 2 个字节，所以 Unicode 文本能原样保存。",
       "trap": "AUTO_INCREMENT 是 MySQL 的东西；在 SQL Server 里，自动计数器叫 IDENTITY（几关之后就会学到）。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CREATE TABLE",
@@ -131,7 +130,8 @@
         "第二行：FullName nvarchar(50) —— 最长 50 个字符的文本。",
         "第三行：Age int —— 然后在末尾补上右括号，以分号收尾。",
         "运行它，然后提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-03",
@@ -190,7 +190,6 @@
       "visual": null,
       "explain": "PK = UNIQUE + NOT NULL；一张表只有一个 PK，但可以有多个列带 UNIQUE。复合 PK 也可行（两列组合起来唯一）。NOT NULL 的意思是：插入时不给这一列值，就会报错。",
       "trap": "PK 本身就自动带 UNIQUE；在 PK 旁边再写 UNIQUE 毫无意义。可以为 NULL 的列，不要加约束。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "PRIMARY KEY",
@@ -209,7 +208,8 @@
         "在 FullName 旁边写：NOT NULL —— 姓名是必填的。",
         "City 不加约束，让它保持可选（可以为 NULL）。",
         "运行它并提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-04",
@@ -276,7 +276,6 @@
       "visual": null,
       "explain": "外键的意思是：这一列的值必须已经在被指向的表里存在；否则插入会失败，报“FOREIGN KEY constraint failed”。和 PK 不同，一张表可以有多个外键，外键的值也可以是 NULL。",
       "trap": "顺序很重要：被指向的表（Student）必须先建；删除时正好反过来：先删子表，再删父表。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FOREIGN KEY",
@@ -293,7 +292,8 @@
         "再建 Enrollment：EnrollmentID int PRIMARY KEY。",
         "在 Enrollment 里，把 StudentID 定义为 int，并加上 FOREIGN KEY REFERENCES Student(StudentID)。",
         "运行它（两条 CREATE 可以一次性执行），然后提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-05",
@@ -331,7 +331,6 @@
       "visual": null,
       "explain": "在这个沙盒里，ALTER COLUMN 是用“重建表”来模拟的；在真实 SQL Server 里，数据也会按类型做转换。ADD COLUMN 想带上 NOT NULL，就必须同时给 DEFAULT，否则行不通。",
       "trap": "作为 PK 或 FK 的列，没法直接干净地 DROP；要先删掉约束。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER TABLE",
@@ -350,7 +349,7 @@
         },
         {
           "t": "DROP COLUMN",
-          "d": "它做什么？把这一列“连同它的所有数据”永久删除——没有撤销。考试提醒：如果这一列是 PK/FK 或带着约束，必须先移除约束，否则 DROP 会报错。",
+          "d": "它做什么？把这一列“连同它的所有数据”永久删除——没有撤销。提醒：如果这一列是 PK/FK 或带着约束，必须先移除约束，否则 DROP 会报错。",
           "x": "ALTER TABLE Student DROP COLUMN Age;"
         }
       ],
@@ -360,7 +359,8 @@
         "第 3 件事——删列：ALTER TABLE Student DROP COLUMN Age;",
         "依次运行这三条语句（也可以一次性全部发送），然后用 SELECT * FROM Student 看结果。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-06",
@@ -402,7 +402,6 @@
       "visual": null,
       "explain": "区别在这里：DELETE 一行一行地删（可以带 WHERE，不会重置 IDENTITY 计数器，还能回滚）；TRUNCATE 一次性删掉所有行，并把计数器重置回种子值；DROP TABLE 把整张表连同结构一起抹掉。IDENTITY(10,5) 的意思是第一个值是 10，每次插入加 5。",
       "trap": "有外键指向的表，TRUNCATE 会报错；先删外键，或者改用 DELETE。（就在这里试试：在 certdb 里对 Person 执行 TRUNCATE TABLE 会报错，因为 Certificate 正指向它。）",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TRUNCATE TABLE",
@@ -420,7 +419,8 @@
         "插入一行只填 Msg 的数据：INSERT INTO WLog (Msg) VALUES ('after');",
         "用 SELECT * FROM WLog 看看：新行的 ID 应该是 1，而不是接着原来的数。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

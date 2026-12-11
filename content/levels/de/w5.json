@@ -40,7 +40,6 @@
       "visual": "groupby-animation",
       "explain": "Aggregatfunktionen ohne GROUP BY behandeln die ganze Tabelle als eine Gruppe – die Ausgabe ist also eine einzige Zeile. NULLs nehmen nur an COUNT(*) teil; überall sonst werden sie übersprungen.",
       "trap": "Ein Aggregat-Ergebnis kannst du nicht in WHERE filtern; dafür benutzt du HAVING.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Was sind Aggregatfunktionen?",
@@ -57,7 +56,8 @@
         "FROM Certificate; – kein GROUP BY, also ist die ganze Tabelle eine Gruppe und die Ausgabe wird eine einzige Zeile.",
         "Führe es aus und sieh dir die vier Zahlen an.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-02",
@@ -68,7 +68,7 @@
         "DISTINCT"
       ],
       "difficulty": 2,
-      "story": "Der Unterschied zwischen COUNT(*), COUNT(Spalte) und COUNT(DISTINCT Spalte) gehört zu den häufigsten Prüfungsfragen. Die Tabelle Certificate hat eine Zeile mit Score=NULL – das perfekte Messwerkzeug.",
+      "story": "Der Unterschied zwischen COUNT(*), COUNT(Spalte) und COUNT(DISTINCT Spalte) gehört zu den häufigsten Fragen in technischen Vorstellungsgesprächen. Die Tabelle Certificate hat eine Zeile mit Score=NULL – das perfekte Messwerkzeug.",
       "task": "Gib aus der Tabelle Certificate eine Zeile mit drei Spalten zurück: die Anzahl aller Zertifikate als AllRows, die Anzahl der Zertifikate mit Punkten als WithScore und die Anzahl der verschiedenen Personen mit Zertifikat als DistinctPersons.",
       "db": "certdb",
       "starterSQL": "SELECT -- die drei Formen von COUNT\nFROM Certificate\n",
@@ -93,7 +93,6 @@
       "visual": "groupby-animation",
       "explain": "3 Zertifikate für Ali + 1 für Maryam + 1 für Negar = 4 verschiedene Personen; 5 Zertifikate insgesamt; 4 mit Punkten. COUNT(DISTINCT Spalte) zählt nur verschiedene Werte ungleich NULL.",
       "trap": "Falle #5: COUNT(*) ist immer gleich der Zeilenzahl; COUNT(Spalte) kann kleiner sein.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "COUNT(*)",
@@ -101,7 +100,7 @@
         },
         {
           "t": "COUNT(Spalte)",
-          "d": "Was macht sie? Sie zählt nur die Zeilen, in denen diese Spalte „nicht NULL“ ist. Ihre Aufgabe ist das Zählen der wirklich vorhandenen Daten: COUNT(Score) bedeutet „Wie viele Zertifikate haben wirklich Punkte?“ – dieser Unterschied zu COUNT(*) ist die berühmte Prüfungsfalle."
+          "d": "Was macht sie? Sie zählt nur die Zeilen, in denen diese Spalte „nicht NULL“ ist. Ihre Aufgabe ist das Zählen der wirklich vorhandenen Daten: COUNT(Score) bedeutet „Wie viele Zertifikate haben wirklich Punkte?“ – dieser Unterschied zu COUNT(*) ist die berühmte Falle."
         },
         {
           "t": "COUNT(DISTINCT Spalte)",
@@ -114,7 +113,8 @@
         "FROM Certificate;",
         "Führe es aus; die drei Zahlen sollten unterschiedlich sein – überlege, warum sie sich unterscheiden.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-03",
@@ -149,7 +149,6 @@
       "visual": "groupby-animation",
       "explain": "Die goldene Regel: Alles in SELECT steckt entweder in einer Aggregatfunktion oder in GROUP BY. Zwei Gruppierungsspalten bedeuten Eimer nach der Kombination (Deutschland/Berlin, Deutschland/Mannheim und so weiter).",
       "trap": "Zum Beispiel gibt SELECT Country, COUNT(*) ... GROUP BY City einen Fehler, weil Country weder in GROUP BY steht noch aggregiert wird.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GROUP BY",
@@ -166,7 +165,8 @@
         "Zweispaltige Gruppierung: GROUP BY Country, City;",
         "Führe es aus; du siehst eine Zeile mit einer Anzahl für jede Land+Stadt-Kombination.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-04",
@@ -203,7 +203,6 @@
       "visual": "groupby-animation",
       "explain": "Falle #3: WHERE filtert Zeilen vor der Gruppierung; HAVING filtert Gruppen nach der Gruppierung. Bestellungen mit NULL als CustomerID (Gast-Bestellungen) bilden eine eigene Gruppe.",
       "trap": "Setz SUM/AVG in WHERE, gibt es einen Fehler: „Aggregatfunktionen sind in WHERE nicht erlaubt“.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "HAVING",
@@ -221,7 +220,8 @@
         "Gruppenfilter: HAVING COUNT(*) >= 2;",
         "Führe es aus; nur die Kunden mit 2 oder mehr Bestellungen sollten zurückkommen.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-05",
@@ -260,7 +260,6 @@
       "visual": "execution-order-animation",
       "explain": "Ausführungsreihenfolge: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→TOP. Isfahan mit dem ältesten Alter 28 fliegt raus; Tehran/Tabriz/Shiraz bleiben.",
       "trap": "WHERE arbeitet auf „Zeilen vor der Gruppierung“; wenn du stattdessen City in HAVING filterst, ändert sich das Ergebnis.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Die logische Ausführungsreihenfolge einer Abfrage",
@@ -279,7 +278,8 @@
         "Gruppierung: GROUP BY City",
         "Gruppenfilter: HAVING MAX(Age) > 33;",
         "Führe es aus und schau im Tab „Hinter den Kulissen“, wo jede Klausel lief; dann schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w5-06",
@@ -313,12 +313,11 @@
       },
       "visual": "groupby-animation",
       "explain": "AVG(int) in T-SQL = SUM(int)/COUNT(int), also Ganzzahldivision mit Abschneiden Richtung null: 207/6=34.5→34. CAST auf DECIMAL(p,s) wandelt in einen genauen Dezimalwert mit s Stellen nach dem Punkt. Auf Dezimal-Spalten wie Score brauchst du kein CAST.",
-      "trap": "In der Prüfung: Fragt jemand nach dem „genauen Durchschnitt“, unbedingt CAST; fragt jemand nach dem „Standardverhalten“, wisse: Die Ausgabe ist int.",
-      "examWeight": 3,
+      "trap": "Brauchst du den „genauen Durchschnitt“, unbedingt CAST; geht es um das „Standardverhalten“, wisse: Die Ausgabe ist int.",
       "teach": [
         {
           "t": "Die AVG-auf-int-Falle",
-          "d": "In SQL Server liefert AVG auf einer int-Spalte auch ein int – es „hackt“ die Nachkommastellen ab (es rundet nicht, es hackt!). Ein Durchschnittsalter von 34.8 wird zu 34. Das ist Prüfungsfalle #6, und du hast sie hier in W5 auch geübt."
+          "d": "In SQL Server liefert AVG auf einer int-Spalte auch ein int – es „hackt“ die Nachkommastellen ab (es rundet nicht, es hackt!). Ein Durchschnittsalter von 34.8 wird zu 34. Das ist eine klassische Falle, und du hast sie hier in W5 auch geübt."
         },
         {
           "t": "CAST",
@@ -331,7 +330,8 @@
         "Genauer Durchschnitt: füge daneben AVG(CAST(Age AS DECIMAL(10,2))) AS AvgFixed hinzu.",
         "FROM Person; – eine Zeile mit zwei Spalten, vergleiche!",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

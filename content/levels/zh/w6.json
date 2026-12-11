@@ -35,7 +35,6 @@
       "visual": "join-animation",
       "explain": "INNER JOIN 只带回匹配上的行；没有订单的客户和没有客户的订单都会被丢掉。在 JOIN 里，表别名几乎是必需的。",
       "trap": "别忘了 ON 条件；没有 ON 的 JOIN 会报语法错误。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "JOIN 是什么意思？",
@@ -52,7 +51,8 @@
         "连接：INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "运行它；没有订单的客户不应该出现（这就是 INNER！）。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-02",
@@ -87,7 +87,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN 就是 LEFT OUTER JOIN。没匹配上的左表行带 NULL 出现一次；有多条匹配的行，每条匹配重复一次（一个客户的两笔订单）。",
       "trap": "LEFT JOIN 返回的行数可能比左表的行数还多（因为存在多条匹配）。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LEFT JOIN",
@@ -103,7 +102,8 @@
         "写下和上一关一样的 INNER 查询，但把 INNER 换成：LEFT JOIN",
         "运行它；这次没有订单的客户也来了，他们的 OrderID 是 NULL。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-03",
@@ -138,7 +138,6 @@
       "visual": "join-animation",
       "explain": "RIGHT JOIN 就是 RIGHT OUTER JOIN；相当于把 LEFT JOIN 的角色对调。任何 RIGHT JOIN 都可以写成等价的 LEFT JOIN——只要把两张表换一下位置。",
       "trap": "在参考答案里，写出 RIGHT 的 LEFT 等价形式通常也算对；但如果题目明确要求 RIGHT JOIN，就老老实实写 RIGHT JOIN。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "RIGHT JOIN",
@@ -151,7 +150,8 @@
         "连接：RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "运行它；所有订单都要回来（即使它们的客户不在名单里）。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-04",
@@ -186,7 +186,6 @@
       "visual": "join-animation",
       "explain": "FULL OUTER JOIN = 匹配上的 + 左边没匹配的 + 右边没匹配的。它相当于把 LEFT JOIN 和 RIGHT JOIN 的结果 UNION 起来（去掉重复的匹配）。",
       "trap": "FULL OUTER JOIN 是最少见的一种；如果你把它的答案误当成 INNER，就会丢掉那些没匹配上的行。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FULL OUTER JOIN",
@@ -195,7 +194,7 @@
         },
         {
           "t": "一句话记住 INNER / LEFT / RIGHT / FULL",
-          "d": "INNER：只要成对的。LEFT：左表全部。RIGHT：右表全部。FULL：两边全部。考试套路：先问“谁就算没配成对也必须出现？”，再选 JOIN 类型。"
+          "d": "INNER：只要成对的。LEFT：左表全部。RIGHT：右表全部。FULL：两边全部。实用套路：先问“谁就算没配成对也必须出现？”，再选 JOIN 类型。"
         }
       ],
       "steps": [
@@ -203,7 +202,8 @@
         "连接：FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "运行它；没有订单的客户和没有客户的订单都要带着 NULL 出现。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-05",
@@ -244,7 +244,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN + IS NULL 正是 anti-join；它等价于 NOT EXISTS，但要注意 NOT IN 在条件列可为 NULL 时会出问题。",
       "trap": "如果你把右表的条件放进 ON 而不是 WHERE，结果会变：ON o.OrderID IS NULL 的意思是在匹配时就过滤，而不是匹配之后——动手试试！",
-      "examWeight": 3,
       "teach": [
         {
           "t": "anti-join 模式",
@@ -261,7 +260,8 @@
         "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
         "过滤：WHERE o.OrderID IS NULL;——只留没有订单的人。",
         "运行它并提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-06",
@@ -296,7 +296,6 @@
       "visual": "join-animation",
       "explain": "JOIN 从左到右依次执行：每个 JOIN 的结果成为下一个 JOIN 的左表。用 INNER 时，JOIN 的先后顺序不会改变结果，但会改变可读性。",
       "trap": "在三表 JOIN 里，同名列（比如同时存在于两张表的 UnitPrice）一定要带上完整别名来引用，否则会报“列名不明确”（ambiguous column）。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "三表及更多表的 JOIN",
@@ -315,7 +314,8 @@
         "第三个 JOIN：INNER JOIN Products p ON p.ProductID = od.ProductID",
         "过滤并排序：WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
         "运行它并提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-07",
@@ -351,7 +351,6 @@
       "visual": "join-animation",
       "explain": "没有别名，就无法把一张表和自己 JOIN，因为引用会变得含糊不清。同样的模式也适用于组织架构图、树形分类和族谱表。",
       "trap": "如果不用 LEFT JOIN，没有经理的员工（Nancy 和 Andrew）就会从输出里消失。",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Self-join——一张表和自己连接",
@@ -368,7 +367,8 @@
         "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
         "运行它；没有经理的人也要出现，他们的 Manager 是 NULL。",
         "提交你的答案。（这一关是 bonus——额外一颗星！）"
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

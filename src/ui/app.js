@@ -9,6 +9,9 @@ import { renderGrid, renderDiff, setSchemaFormatter } from './grid.js';
 import { renderTree } from './level-tree.js';
 import { showLevelIntro, toast, confirmDialog, showWorldComplete, showGlossary, showTour, showPathPicker } from './dialogs.js';
 import { renderVisualization } from './visualizations/viz.js';
+import { resetSchemaViz } from './visualizations/schema-viz.js';
+import { runCoach, typeIntoEditor } from './coach.js';
+import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
 import {
   progress, onChange, recordSolved, userLevel, xpInLevel,
   worldComplete, exportJSON, importJSON, resetAll,
@@ -50,7 +53,7 @@ async function boot() {
   serverEngine = new ServerEngine();
 
   // مرحله‌ها (به زبان انتخاب‌شده، با fallback انگلیسی)
-  const worldFiles = ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9'];
+  const worldFiles = ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'];
   levels = [];
   for (const w of worldFiles) {
     const j = await fetchLocalized(`content/levels/{lang}/${w}.json`);
@@ -92,7 +95,7 @@ async function boot() {
   if (!progress.seenTour) {
     progress.seenTour = true;
     persistProgress();
-    setTimeout(() => showTour({ onDone: maybeShowPathPicker }), 350);
+    setTimeout(() => showTour({ onDone: maybeShowPathPicker, ctx: { editor, runSQL } }), 350);
   } else if (!progress.seenPath) {
     setTimeout(() => maybeShowPathPicker(), 350);
   }
@@ -161,8 +164,8 @@ function wireHeader() {
   sheet.querySelector('[data-close]').addEventListener('click', () => sheet.classList.add('hidden'));
   sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.classList.add('hidden'); });
 
-  // راهنمای ساده (تور)
-  $('#help-btn').addEventListener('click', () => { closeOverlays(); showTour({ onDone: updateHeaderStats }); });
+  // راهنمای تعاملی (تور)
+  $('#help-btn').addEventListener('click', () => { closeOverlays(); showTour({ onDone: updateHeaderStats, ctx: { editor, runSQL } }); });
 
   $('#theme-btn').addEventListener('click', () => {
     progress.theme = progress.theme === 'dark' ? 'light' : 'dark';
@@ -292,8 +295,14 @@ function selectLevel(level) {
   current = level;
   hintIdx = 0;
   closeOverlays();
+  resetSchemaViz();
   $('#level-dialog').classList.remove('hidden');
-  showLevelIntro($('#level-dialog'), level, { onStart: () => { $('#level-dialog').classList.add('hidden'); editor.focus(); }, schemaNotes: schemaNotes[level.db] || null });
+  showLevelIntro($('#level-dialog'), level, {
+    onStart: () => { $('#level-dialog').classList.add('hidden'); editor.focus(); },
+    schemaNotes: schemaNotes[level.db] || null,
+    onTryExample: (sql) => tryExample(sql),
+    onShowAnimation: () => { $('#level-dialog').classList.add('hidden'); document.body.classList.add('viz-open'); $('#drawer-backdrop').classList.remove('hidden'); },
+  });
   editor.setValue(level.starterSQL || '');
   editor.refresh();
   resetTabs();
@@ -312,8 +321,18 @@ function resetDb(silent = false) {
   engine.dbs.set(current.db, h);
   engine.currentDb = current.db;
   setSchemaFormatter(columnTypes());
+  resetSchemaViz();
   if (!silent) toast(t('toast.dbReset', { db: current.db }));
-  renderVisualization($('#viz-panel'), current, engine, editor.getValue(), { notes: schemaNotes[current.db] || null });
+  renderVisualization($('#viz-panel'), current, engine, editor.getValue(), { notes: schemaNotes[current.db] || null, animate: true });
+}
+
+/** teach-example button: "try it now" — closes the dialog, puts the snippet in the editor and runs it */
+function tryExample(sql) {
+  $('#level-dialog').classList.add('hidden');
+  editor.setValue(sql);
+  editor.focus();
+  runSQL();
+  toast(t('toast.tryIt'), 'info');
 }
 
 function columnTypes() {
@@ -332,6 +351,9 @@ async function runSQL() {
   if (!text.trim()) { toast(t('toast.emptyRun'), 'error'); return; }
   resetTabs();
   const db = current ? current.db : engine.currentDb || 'certdb';
+  // snapshot before the run (for row highlights and the schema diff animation)
+  let before = null;
+  try { before = snapshotDb(engine.dbs.get(db)); } catch { before = null; }
   let result;
   if (progress.enginePref === 'server') {
     result = await serverEngine.execute(text, { db });
@@ -342,12 +364,20 @@ async function runSQL() {
   } else {
     result = engine.execute(text, { db });
   }
-  renderRunResult(result);
-  renderVisualization($('#viz-panel'), current, engine, text, { notes: schemaNotes[current.db] || null });
+  let after = null;
+  try { after = snapshotDb(engine.dbs.get(result.currentDb || db)); } catch { after = null; }
+  const diff = diffSnapshots(before, after);
+  renderRunResult(result, diff);
+  const vizInfo = renderVisualization($('#viz-panel'), current, engine, text, { notes: schemaNotes[(result.currentDb || db)] || null, animate: true });
   renderTreeEl();
+  // on narrow screens auto-open the diagram when the database structure changed
+  if (vizInfo && vizInfo.structuralChange && window.matchMedia('(max-width: 1100px)').matches) {
+    document.body.classList.add('viz-open');
+    $('#drawer-backdrop').classList.remove('hidden');
+  }
 }
 
-function renderRunResult(result) {
+function renderRunResult(result, diff) {
   if (result.statements && result.statements.length) {
     renderTranslation($('#tab-translation'), result.statements);
   }
@@ -356,15 +386,55 @@ function renderRunResult(result) {
     for (const x of result.banners) b.appendChild(msgEl('banner', x.text));
   }
   for (const m of result.messages) $('#tab-messages').appendChild(msgEl(m.type, m.text));
+
+  const fb = renderFeedback(result.error ? $('#tab-messages') : $('#tab-result'), {
+    result, diff,
+    escapeHtml,
+    fmtCell: (v, col) => fmtCellSafe(v, col),
+    labels: {
+      errorTitle: t('fb.errorTitle'),
+      why: t('fb.why'),
+      fix: t('fb.fix'),
+      errorHint: t('fb.errorHint'),
+      okTitle: t('fb.okTitle'),
+      done: t('fb.done'),
+      selectHint: t('fb.selectHint'),
+      created: t('fb.created'),
+      added: t('fb.added'),
+      removed: t('fb.removed'),
+      updated: t('fb.updated'),
+      preview: t('fb.preview'),
+      dropped: t('fb.dropped'),
+      emptyTable: t('fb.emptyTable'),
+    },
+  });
+
   if (result.resultSets.length) {
     renderGrid($('#tab-result'), lastSet(result), { title: result.resultSets.length > 1 ? t('result.multi', { n: result.resultSets.length }) : '' });
-  } else if (!result.error) {
-    renderGrid($('#tab-result'), { columns: null, rows: [] }, {});
   }
-  if (result.error) {
-    $('#tab-messages').appendChild(msgEl('error', `${result.error.title}: ${result.error.why} ${result.error.fix}`));
+
+  if (fb.isError) {
+    $('#level-tabs').querySelector('[data-tab="messages"]').click();
+    const ed = document.querySelector('.editor-holder');
+    if (ed) { ed.classList.remove('flash-err'); void ed.offsetWidth; ed.classList.add('flash-err'); }
+    toast(t('toast.errorShown'), 'error');
+  } else {
+    $('#level-tabs').querySelector('[data-tab="result"]').click();
   }
-  $('#level-tabs').querySelector('[data-tab="result"]').click();
+}
+
+function fmtCellSafe(v, col) {
+  try {
+    const map = columnTypes() || {};
+    const ty = map[String(col || '').toLowerCase()];
+    if (v === null || v === undefined) return '<span class="null-cell">NULL</span>';
+    if (ty && /decimal|numeric|money/i.test(ty) && typeof v === 'number') {
+      const m = ty.match(/\(\s*\d+\s*,\s*(\d+)\s*\)/);
+      return Number(v).toFixed(m ? parseInt(m[1], 10) : 2);
+    }
+    if (typeof v === 'number') return String(v);
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  } catch { return String(v); }
 }
 
 function lastSet(result) {

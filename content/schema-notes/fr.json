@@ -10,7 +10,7 @@
       },
       {
         "name": "Certificate",
-        "what": "Contient les certificats qui ont été délivrés ; chaque ligne = un certificat avec une date de délivrance et un score d'examen.",
+        "what": "Contient les certificats qui ont été délivrés ; chaque ligne = un certificat avec une date de délivrance et un score.",
         "keys": "CertID est la clé primaire automatique ; PersonID est une clé étrangère (FK) qui indique à quelle personne appartient ce certificat ; Score peut être NULL — comme le dernier certificat, qui n'a pas encore de score.",
         "links": "Elle se connecte à Person via PersonID ; une personne peut avoir plusieurs certificats (une relation un-à-plusieurs) — par exemple, Ali Rezaei a deux certificats et Mariam Ahmadi n'en a qu'un."
       }

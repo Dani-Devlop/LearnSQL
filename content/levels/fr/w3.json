@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "DISTINCT s'applique à la « ligne de résultat entière » ; si tu prends deux colonnes, la combinaison des deux est la règle d'unicité. Les NULL comptent aussi comme des doublons entre eux.",
       "trap": "DISTINCT a un coût (tri/hachage) ; ne l'utilise pas sur de grandes tables sans raison.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "DISTINCT",
@@ -47,7 +46,8 @@
         "Écris : SELECT DISTINCT City FROM Person;",
         "Exécute — chaque ville ne doit apparaître qu'une fois ; NULL est aussi une ligne.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-02",
@@ -58,7 +58,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "Le résultat d'examen veut généralement des colonnes aux noms lisibles. Avec AS, tu peux donner à n'importe quelle colonne le nom de ton choix.",
+      "story": "Les rapports réels veulent généralement des colonnes aux noms lisibles. Avec AS, tu peux donner à n'importe quelle colonne le nom de ton choix.",
       "task": "Renvoie la colonne FullName sous le nom Name et la colonne Age sous le nom AgeYears (utilise AS).",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\n-- change les noms avec AS\n",
@@ -82,7 +82,6 @@
       "visual": null,
       "explain": "AS change le nom de la colonne du résultat, mais la colonne elle-même reste FullName. Un alias créé dans SELECT n'existe qu'après l'exécution de SELECT ; c'est pourquoi tu ne peux pas l'utiliser dans WHERE (piège n°2).",
       "trap": "N'utilise pas dans le WHERE d'un SELECT un alias créé dans ce même SELECT — tu auras une erreur « nom de colonne invalide ».",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS pour les colonnes",
@@ -94,7 +93,8 @@
         "Écris : SELECT FullName AS Name, Age AS AgeYears FROM Person;",
         "Exécute — les en-têtes des colonnes doivent être Name et AgeYears.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-03",
@@ -129,7 +129,6 @@
       "visual": null,
       "explain": "Un alias de table remplace le nom de la table pour toute la requête ; une fois que tu l'as aliasée, utiliser le nom complet de la table dans les références déclenche une erreur. Cette compétence est vitale dans les JOIN à trois tables.",
       "trap": "Si tu as aliasé la table, tu dois référencer les colonnes avec l'alias dans WHERE aussi ; mélanger Person.FullName et p.Age dans une même requête déclenche une erreur.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS pour les tables (alias)",
@@ -141,7 +140,8 @@
         "Écris : SELECT p.FullName, p.City FROM Person p",
         "Condition : WHERE p.Age >= 30;",
         "Exécute et soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-04",
@@ -179,7 +179,6 @@
       "visual": "execution-order-animation",
       "explain": "TOP est la dernière chose qui s'exécute : FROM/WHERE/GROUP BY/ORDER BY s'exécutent d'abord, puis la coupe de TOP arrive. Donc TOP sans ORDER BY donne un résultat non garanti (basé sur l'ordre physique).",
       "trap": "LIMIT n'existe pas en SQL Server ; l'écrire veut dire une réponse rejetée (le piège du dialecte MySQL).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TOP n",
@@ -196,7 +195,8 @@
         "Tri : ORDER BY Age DESC; — les plus âgés en haut.",
         "Exécute ; exactement 3 lignes doivent revenir.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-05",
@@ -232,8 +232,7 @@
       },
       "visual": "execution-order-animation",
       "explain": "PERCENT arrondit vers le haut : 6×0.5=3. WITH TIES n'a de sens qu'avec ORDER BY et amène les lignes à égalité à la « frontière » ; sans lui, l'une des deux personnes de 37 ans est laissée de côté.",
-      "trap": "WITH TIES sans ORDER BY équivaut à un TOP tout simple, et « égalités » ne veulent plus rien dire ; à l'examen, chaque fois que tu vois WITH TIES, cherche toujours aussi un ORDER BY.",
-      "examWeight": 3,
+      "trap": "WITH TIES sans ORDER BY équivaut à un TOP tout simple, et « égalités » ne veulent plus rien dire ; chaque fois que tu vois WITH TIES, cherche toujours aussi un ORDER BY.",
       "teach": [
         {
           "t": "TOP 50 PERCENT",
@@ -247,14 +246,15 @@
         },
         {
           "t": "Pourquoi les trois réponses sont-elles les mêmes ?",
-          "d": "Les données de ce niveau ont 6 personnes : TOP 3 = trois lignes ; 50 % de 6 = 3 lignes ; TOP 2 WITH TIES, comme la 2e et la 3e place sont à égalité en âge, = 3 lignes. Trois formes, un résultat — et c'est déjà un piège d'examen en soi."
+          "d": "Les données de ce niveau ont 6 personnes : TOP 3 = trois lignes ; 50 % de 6 = 3 lignes ; TOP 2 WITH TIES, comme la 2e et la 3e place sont à égalité en âge, = 3 lignes. Trois formes, un résultat — et c'est déjà un piège classique en soi."
         }
       ],
       "steps": [
         "Écris la forme la plus simple : SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
         "Exécute et regarde les 3 lignes (essaie aussi les formes PERCENT et WITH TIES dans le bac à sable).",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-06",
@@ -266,7 +266,7 @@
         "DESC"
       ],
       "difficulty": 2,
-      "story": "Le tri dans le monde réel est souvent multi-colonnes : d'abord la ville, puis l'âge. Fait d'examen clé : en SQL Server, NULL est la valeur la « plus petite » ; cela veut dire dernière en ASC et première en DESC.",
+      "story": "Le tri dans le monde réel est souvent multi-colonnes : d'abord la ville, puis l'âge. Fait clé : en SQL Server, NULL est la valeur la « plus petite » ; cela veut dire dernière en ASC et première en DESC.",
       "task": "Depuis Person, renvoie les colonnes FullName, City et Age, triées d'abord par City ascendante puis par Age descendante. Assure-toi que les lignes sans ville (NULL) viennent en dernier.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- deux clés de tri\n",
@@ -290,7 +290,6 @@
       "visual": null,
       "explain": "ASC est le défaut et n'a pas besoin d'être écrit ; DESC doit être explicite. Ici, les villes NULL viennent après toutes les vraies villes (comportement de SQL Server). Un alias de colonne est permis dans ORDER BY parce que SELECT s'est déjà exécuté avant ORDER BY.",
       "trap": "L'ordre des clés compte : ORDER BY Age DESC, City ASC donne un résultat différent de ORDER BY City ASC, Age DESC.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY multi-colonnes",
@@ -307,7 +306,8 @@
         "Tri en deux temps : ORDER BY City ASC, Age DESC;",
         "Exécute ; les lignes sans ville doivent être à la fin, et dans chaque ville les âges doivent descendre.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-07",
@@ -345,7 +345,6 @@
       "visual": "where-animation",
       "explain": "Sans parenthèses, AND se serre plus fort que OR : City='Tehran' OR City='Tabriz' AND Age>=30 veut dire (Tehran) ou (Tabriz et plus de 30) — un résultat différent ! Ordre d'évaluation : NOT d'abord, puis AND, puis OR.",
       "trap": "Il y a aussi NOT BETWEEN et NOT IN ; NOT prend d'abord la condition puis retourne le résultat — attention au NULL dans NOT IN (W7).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "AND / OR / NOT",
@@ -362,7 +361,8 @@
         "Condition avec parenthèses : WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
         "Exécute et vérifie que chaque ligne est Tehran/Tabriz et chaque âge est ≥ 30.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-08",
@@ -373,7 +373,7 @@
         "BETWEEN"
       ],
       "difficulty": 2,
-      "story": "Les opérateurs de base : =, <>, >, >=, et les motifs simples. Les valeurs texte entre guillemets simples, les nombres sans guillemets — une erreur d'examen classique !",
+      "story": "Les opérateurs de base : =, <>, >, >=, et les motifs simples. Les valeurs texte entre guillemets simples, les nombres sans guillemets — une erreur classique de débutant !",
       "task": "Renvoie les personnes âgées de 28 à 37 (bornes incluses) dont le nom ne commence pas par 'Mariam' ou 'Sara' — utilise BETWEEN et <>.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- combine BETWEEN et <>\n",
@@ -398,7 +398,6 @@
       "visual": "where-animation",
       "explain": "Les valeurs texte vont entre 'guillemets simples' et les nombres sans guillemets ; écrire Age='30' veut dire une comparaison de chaînes et peut déclencher une erreur ou donner des résultats faux par endroits. <> et != sont tous les deux légaux en T-SQL, mais <> est plus standard.",
       "trap": "BETWEEN inclut les deux bouts de l'intervalle (piège n°7) ; si on demande « strictement entre », décale toi-même les bornes d'un.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Opérateurs de comparaison",
@@ -406,7 +405,7 @@
         },
         {
           "t": "BETWEEN",
-          "d": "Que fait-il ? Il construit une condition « entre deux valeurs ». Son rôle : un raccourci pour un intervalle. Fait d'examen clé : l'intervalle est « fermé » — les deux bornes sont incluses : BETWEEN 28 AND 37 veut dire 28 ≤ âge ≤ 37 (pareil que Age >= 28 AND Age <= 37).",
+          "d": "Que fait-il ? Il construit une condition « entre deux valeurs ». Son rôle : un raccourci pour un intervalle. Fait clé : l'intervalle est « fermé » — les deux bornes sont incluses : BETWEEN 28 AND 37 veut dire 28 ≤ âge ≤ 37 (pareil que Age >= 28 AND Age <= 37).",
           "x": "WHERE Age BETWEEN 28 AND 37"
         },
         {
@@ -420,7 +419,8 @@
         "Condition de nom avec AND : AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
         "Exécute et vérifie que les bornes 28 et 37 sont bien dedans et que Mariam/Sara ont disparu.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

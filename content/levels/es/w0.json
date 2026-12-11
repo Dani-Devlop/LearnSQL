@@ -38,9 +38,8 @@
         "maxStatements": 2
       },
       "visual": null,
-      "explain": "USE solo cambia la \"base de datos actual\" y no produce ninguna salida; SELECT * trae todas las columnas de todas las filas. En el examen, usa * solo para mirar datos: en las respuestas de verdad, nombra las columnas.",
+      "explain": "USE solo cambia la \"base de datos actual\" y no produce ninguna salida; SELECT * trae todas las columnas de todas las filas. En las consultas de verdad, nombra las columnas; usa * solo para mirar datos.",
       "trap": "En entornos reales, si te saltas el USE, tu consulta corre contra la base de datos equivocada y normalmente te sale un error de \"el objeto no existe\".",
-      "examWeight": 1,
       "teach": [
         {
           "t": "¿Qué es una base de datos y una tabla?",
@@ -62,7 +61,8 @@
         "Debajo escribe: SELECT * FROM Person; — eso significa \"mostrar todas las columnas y todas las filas de la tabla Person\".",
         "Pulsa el botón \"▶ Ejecutar\" y mira la salida en la pestaña \"Resultado\": deberías ver la tabla de personas.",
         "Si la salida se ve bien, pulsa el botón \"✔ Enviar respuesta\"."
-      ]
+      ],
+      "weight": 1
     },
     {
       "id": "w0-02",
@@ -72,7 +72,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "En el nivel anterior volvían todas las columnas. En el mundo real y en el examen normalmente solo necesitas unas pocas, y saber leer las consultas de otros empieza justo aquí.",
+      "story": "En el nivel anterior volvían todas las columnas. En el mundo real normalmente solo necesitas unas pocas, y saber leer las consultas de otros empieza justo aquí.",
       "task": "De la tabla Person, devuelve solo las dos columnas FullName y City; no uses *.",
       "db": "certdb",
       "starterSQL": "SELECT * FROM Person\n-- haz que devuelva solo FullName y City\n",
@@ -100,7 +100,6 @@
       "visual": null,
       "explain": "SELECT hace \"proyección\": de cada fila salen solo las columnas pedidas. El orden de los nombres en el SELECT decide el orden de las columnas de la salida.",
       "trap": "Si una consulta devuelve dos columnas con el mismo nombre (por ejemplo, en un JOIN donde las dos tablas devuelven PersonID), la salida acaba con dos columnas que se llaman igual; eso lo arreglaremos con alias de tabla más adelante.",
-      "examWeight": 1,
       "teach": [
         {
           "t": "Elegir columnas concretas",
@@ -113,7 +112,8 @@
         "Escribe: FROM Person; — no uses *.",
         "Ejecútalo; la salida debe tener solo dos columnas.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 1
     }
   ]
 }

@@ -35,7 +35,6 @@
       "visual": "join-animation",
       "explain": "INNER JOIN ne ramène que les correspondances ; un client sans commandes et une commande sans client sont éliminés. Les alias de tables dans un JOIN sont pratiquement obligatoires.",
       "trap": "N'oublie pas la condition ON ; un JOIN sans ON donne une erreur de syntaxe.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Que signifie JOIN ?",
@@ -52,7 +51,8 @@
         "Relie : INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Exécute ; les clients sans commandes ne doivent pas apparaître (INNER !).",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-02",
@@ -87,7 +87,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN = LEFT OUTER JOIN. Les lignes de gauche sans correspondance arrivent une fois avec des NULL ; les lignes avec plusieurs correspondances reviennent une fois par correspondance (les commandes en double d'un client).",
       "trap": "Le nombre de lignes qu'un LEFT JOIN renvoie peut être plus grand que le nombre de lignes de la table de gauche (à cause des correspondances multiples).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LEFT JOIN",
@@ -103,7 +102,8 @@
         "Écris la même requête INNER mais au lieu d'INNER écris : LEFT JOIN",
         "Exécute ; cette fois les clients sans commandes arrivent aussi, et leur OrderID est NULL.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-03",
@@ -138,7 +138,6 @@
       "visual": "join-animation",
       "explain": "RIGHT JOIN = RIGHT OUTER JOIN ; le même LEFT JOIN avec les rôles échangés. N'importe quel RIGHT JOIN peut s'écrire comme un LEFT JOIN équivalent — échange juste les deux tables.",
       "trap": "Dans les corrigés, écrire l'équivalent LEFT d'un RIGHT est d'habitude accepté aussi ; mais si la question demande explicitement RIGHT JOIN, écris exactement ça.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "RIGHT JOIN",
@@ -151,7 +150,8 @@
         "Relie : RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Exécute ; toutes les commandes doivent revenir (même si leur client n'est pas dans la liste).",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-04",
@@ -186,7 +186,6 @@
       "visual": "join-animation",
       "explain": "FULL OUTER JOIN = les correspondances + les gauches sans correspondance + les droites sans correspondance. C'est l'équivalent d'un UNION du résultat du LEFT JOIN et du RIGHT JOIN (avec les correspondances en doublon retirées).",
       "trap": "FULL OUTER JOIN est le type le plus rare ; si tu prends sa réponse pour un INNER, tu perds les lignes sans correspondance.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FULL OUTER JOIN",
@@ -195,7 +194,7 @@
         },
         {
           "t": "INNER / LEFT / RIGHT / FULL en une ligne",
-          "d": "INNER : seulement les paires. LEFT : toute la gauche. RIGHT : toute la droite. FULL : tout des deux. Routine d'examen : demande-toi d'abord « qui doit apparaître même sans paire ? », puis choisis le type de JOIN."
+          "d": "INNER : seulement les paires. LEFT : toute la gauche. RIGHT : toute la droite. FULL : tout des deux. Règle pratique : demande-toi d'abord « qui doit apparaître même sans paire ? », puis choisis le type de JOIN."
         }
       ],
       "steps": [
@@ -203,7 +202,8 @@
         "Relie : FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Exécute ; les clients sans commandes et les commandes sans clients doivent tous deux arriver avec des NULL.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-05",
@@ -244,7 +244,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN + IS NULL est exactement l'anti-join ; c'est l'équivalent de NOT EXISTS, mais attention à une colonne de condition nullable dans NOT IN.",
       "trap": "Si tu mets la condition de la table de droite dans ON au lieu de WHERE, le résultat change : ON o.OrderID IS NULL signifie filtrer au moment de la correspondance, pas après — essaie !",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Le modèle anti-join",
@@ -261,7 +260,8 @@
         "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
         "Filtre : WHERE o.OrderID IS NULL; — seulement ceux sans commandes.",
         "Exécute et soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-06",
@@ -296,7 +296,6 @@
       "visual": "join-animation",
       "explain": "Les JOIN s'exécutent de gauche à droite : le résultat de chaque JOIN devient la table de gauche du JOIN suivant. Avec INNER, l'ordre des JOIN ne change pas le résultat, mais il change la lisibilité.",
       "trap": "Dans un JOIN à trois tables, référence toujours les colonnes de même nom (comme UnitPrice qui vit dans deux tables) avec l'alias complet, sinon tu obtiens 'ambiguous column'.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Les JOIN à trois tables et plus",
@@ -315,7 +314,8 @@
         "Troisième JOIN : INNER JOIN Products p ON p.ProductID = od.ProductID",
         "Filtre et trie : WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
         "Exécute et soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-07",
@@ -351,7 +351,6 @@
       "visual": "join-animation",
       "explain": "Sans alias, JOINer une table avec elle-même est impossible, car les références deviennent ambiguës. Le même modèle s'applique aux organigrammes, aux catégories en arbre et aux tables généalogiques.",
       "trap": "Sans LEFT JOIN, les employés sans manager (Nancy et Andrew) disparaissent de la sortie.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Self-join — une table avec elle-même",
@@ -368,7 +367,8 @@
         "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
         "Exécute ; ceux sans manager avec Manager=NULL doivent arriver aussi.",
         "Soumets ta réponse. (Ce niveau est un bonus — une étoile en plus !)"
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

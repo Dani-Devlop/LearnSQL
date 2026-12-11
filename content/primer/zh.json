@@ -28,12 +28,48 @@
     "lblUse": "用在哪里？",
     "lblExample": "现实中的例子：",
     "items": [
-      { "name": "关系型", "eng": "Relational (RDBMS)", "examples": "SQL Server、MySQL、PostgreSQL、SQLite、Oracle", "use": "关系清晰的结构化数据：表和键", "example": "你的银行账户、商店的订单、医院的病历" },
-      { "name": "文档型", "eng": "Document", "examples": "MongoDB、CouchDB", "use": "结构多变的半结构化数据，比如 JSON", "example": "属性各不相同的商品目录、用户资料" },
-      { "name": "键值型", "eng": "Key-Value", "examples": "Redis、Memcached", "use": "以简单 ID 为键的高速临时存储", "example": "缓存、购物车、用户会话" },
-      { "name": "宽列型", "eng": "Wide-column", "examples": "Cassandra、HBase", "use": "分布在大量服务器上的海量数据", "example": "物联网传感器数据、社交网络的实时统计" },
-      { "name": "图型", "eng": "Graph", "examples": "Neo4j、ArangoDB", "use": "实体之间复杂的网络状关系", "example": "社交网络上的共同好友、电影推荐" },
-      { "name": "时序型", "eng": "Time-series", "examples": "InfluxDB、TimescaleDB", "use": "按时间记录的数据", "example": "逐秒的股价、按分钟记录的温度、服务器日志" }
+      {
+        "name": "关系型",
+        "eng": "Relational (RDBMS)",
+        "examples": "SQL Server、MySQL、PostgreSQL、SQLite、Oracle",
+        "use": "关系清晰的结构化数据：表和键",
+        "example": "你的银行账户、商店的订单、医院的病历"
+      },
+      {
+        "name": "文档型",
+        "eng": "Document",
+        "examples": "MongoDB、CouchDB",
+        "use": "结构多变的半结构化数据，比如 JSON",
+        "example": "属性各不相同的商品目录、用户资料"
+      },
+      {
+        "name": "键值型",
+        "eng": "Key-Value",
+        "examples": "Redis、Memcached",
+        "use": "以简单 ID 为键的高速临时存储",
+        "example": "缓存、购物车、用户会话"
+      },
+      {
+        "name": "宽列型",
+        "eng": "Wide-column",
+        "examples": "Cassandra、HBase",
+        "use": "分布在大量服务器上的海量数据",
+        "example": "物联网传感器数据、社交网络的实时统计"
+      },
+      {
+        "name": "图型",
+        "eng": "Graph",
+        "examples": "Neo4j、ArangoDB",
+        "use": "实体之间复杂的网络状关系",
+        "example": "社交网络上的共同好友、电影推荐"
+      },
+      {
+        "name": "时序型",
+        "eng": "Time-series",
+        "examples": "InfluxDB、TimescaleDB",
+        "use": "按时间记录的数据",
+        "example": "逐秒的股价、按分钟记录的温度、服务器日志"
+      }
     ],
     "note": "本课程聚焦关系型数据库——世界上使用最广泛的一类，几乎是所有金融和购物系统的核心。它们的共同语言就是 SQL。"
   },
@@ -45,14 +81,46 @@
     ],
     "colAspect": "主题",
     "rows": [
-      { "aspect": "它是什么？", "sql": "标准语言（ISO）", "ss": "微软的 DBMS 产品" },
-      { "aspect": "取前几行", "sql": "LIMIT 5（MySQL/Postgres）", "ss": "TOP 5" },
-      { "aspect": "当前日期和时间", "sql": "NOW() 或 CURRENT_TIMESTAMP", "ss": "GETDATE()" },
-      { "aspect": "自动编号", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
-      { "aspect": "空值兜底", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
-      { "aspect": "名称的引号", "sql": "反引号 `name`", "ss": "方括号 [name]" },
-      { "aspect": "存储的代码", "sql": "有限或依引擎而定", "ss": "CREATE PROCEDURE + EXEC" },
-      { "aspect": "官方工具", "sql": "取决于引擎（pgAdmin、Workbench 等）", "ss": "SSMS 和 Azure Data Studio" }
+      {
+        "aspect": "它是什么？",
+        "sql": "标准语言（ISO）",
+        "ss": "微软的 DBMS 产品"
+      },
+      {
+        "aspect": "取前几行",
+        "sql": "LIMIT 5（MySQL/Postgres）",
+        "ss": "TOP 5"
+      },
+      {
+        "aspect": "当前日期和时间",
+        "sql": "NOW() 或 CURRENT_TIMESTAMP",
+        "ss": "GETDATE()"
+      },
+      {
+        "aspect": "自动编号",
+        "sql": "AUTO_INCREMENT",
+        "ss": "IDENTITY(1,1)"
+      },
+      {
+        "aspect": "空值兜底",
+        "sql": "IFNULL(x, y)",
+        "ss": "ISNULL(x, y)"
+      },
+      {
+        "aspect": "名称的引号",
+        "sql": "反引号 `name`",
+        "ss": "方括号 [name]"
+      },
+      {
+        "aspect": "存储的代码",
+        "sql": "有限或依引擎而定",
+        "ss": "CREATE PROCEDURE + EXEC"
+      },
+      {
+        "aspect": "官方工具",
+        "sql": "取决于引擎（pgAdmin、Workbench 等）",
+        "ss": "SSMS 和 Azure Data Studio"
+      }
     ],
     "note": "在你正在看的这门课程里，教的是 T-SQL（SQL Server）语法；凡是方言有差异的地方，都会用黄色的“幕后原理”警告提示你——等于一次学会两样！"
   },
@@ -76,16 +144,16 @@
         "连接表：INNER/LEFT/RIGHT/FULL JOIN",
         "组合结果：UNION、CASE 条件与子查询",
         "进阶工具：VIEW、存储过程与自动编号",
-        "12 道考试陷阱特训 + 一场 20 题模拟考试"
+        "终极挑战：12 道综合练习，检验全部所学"
       ]
     },
     "sqlserver": {
       "title": "SQL Server（T-SQL）",
       "sub": "面向微软技术栈的公司：SSMS、Azure SQL 等",
       "points": [
-        "考试和微软系工作中问到的精确 T-SQL 语法",
+        "微软系工作中实际使用的精确 T-SQL 语法",
         "兼容 SSMS：复制任何代码都能到那里运行",
-        "SQL Server 常见考试陷阱（TOP、GETDATE、IDENTITY 等）"
+        "SQL Server 常见易错细节（TOP、GETDATE、IDENTITY 等）"
       ],
       "roadmapTitle": "🧭 SQL Server 路线图",
       "roadmap": [
@@ -98,7 +166,7 @@
         "在真实的 shopdb 表上练 JOIN",
         "按 SQL Server 的严格规则学 UNION/CASE/子查询",
         "VIEW、CREATE PROCEDURE + EXEC 与 IDENTITY",
-        "12 道 SQL Server 考试陷阱特训 + 模拟考试"
+        "终极挑战：12 道综合练习，检验全部所学"
       ]
     }
   },

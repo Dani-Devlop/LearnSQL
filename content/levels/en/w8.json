@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "A VIEW doesn't store data; it stores the definition. If a new row with City='Tehran' is inserted, the VIEW shows it too (unlike a SELECT INTO table).",
       "trap": "A VIEW carrying its own ORDER BY without TOP doesn't even get created — level w8-04.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "What Is a VIEW?",
@@ -52,7 +51,8 @@
         "Then in the same run: SELECT * FROM TehranPersons;",
         "Run it; first the VIEW is created, then its contents come back.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-02",
@@ -88,7 +88,6 @@
       "visual": null,
       "explain": "The SQL engine 'merges' your query on the VIEW with the query inside it and runs it on the base table; meaning your WHERE gets added to the VIEW definition's WHERE.",
       "trap": "A column not selected in the VIEW (here City) can't be used in a query on the VIEW.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Querying a VIEW",
@@ -100,7 +99,8 @@
         "This level has preSQL: the VIEW has already been created.",
         "Write: SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
         "Run it and submit your answer."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w8-03",
@@ -140,11 +140,10 @@
       "visual": null,
       "explain": "ALTER VIEW = remove the old definition + build the new one; the underlying tables' data stays untouched. DROP VIEW removes the object completely, but the tables stay healthy.",
       "trap": "CREATE OR REPLACE VIEW doesn't exist in SQL Server; that answer gets rejected (the dialect trap).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER VIEW",
-          "d": "What does it do? It changes an existing VIEW's definition — without dropping and rebuilding. Its job is editing the stored query. Exam point: some databases have CREATE OR REPLACE VIEW, but in SQL Server that syntax doesn't exist — the right way is ALTER VIEW.",
+          "d": "What does it do? It changes an existing VIEW's definition — without dropping and rebuilding. Its job is editing the stored query. Good to know: some databases have CREATE OR REPLACE VIEW, but in SQL Server that syntax doesn't exist — the right way is ALTER VIEW.",
           "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
         },
         {
@@ -157,7 +156,8 @@
         "Then: SELECT * FROM TehranPersons;",
         "Run it; the output must be smaller than before.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-04",
@@ -194,7 +194,6 @@
       "visual": "execution-order-animation",
       "explain": "If you write the same ORDER BY without TOP, you get the 'The ORDER BY clause is invalid in views...' error — try it in the sandbox! The technical reason: a VIEW is a set and has no inherent order; TOP ties the order to the query.",
       "trap": "ORDER BY without TOP in a VIEW gives an error; but in a procedure and an ordinary query it's free.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Trap: ORDER BY Inside a VIEW",
@@ -202,7 +201,7 @@
         },
         {
           "t": "The Fix: TOP 100 PERCENT",
-          "d": "With TOP 100 PERCENT you take 'all the rows' (100%!) and SQL grants the ORDER BY too. This is the official way to guarantee order inside a VIEW — exam trap number 14.",
+          "d": "With TOP 100 PERCENT you take 'all the rows' (100%!) and SQL grants the ORDER BY too. This is the official way to guarantee order inside a VIEW — a classic trap.",
           "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
         }
       ],
@@ -211,7 +210,8 @@
         "Then: SELECT * FROM PersonsByAge;",
         "Run it; the output must be descending by Age.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-05",
@@ -248,7 +248,6 @@
       "visual": null,
       "explain": "The procedure is stored, and each EXEC runs the body with the parameter values (in this environment by substituting the parameters). In each fresh database run, the PROCEDURE definition must be executed again.",
       "trap": "Don't run it without a parameter value; you'll get the 'parameter was not supplied' error. Default parameters are defined like @pid int = 0.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "What Is a PROCEDURE?",
@@ -265,7 +264,8 @@
         "Call it: EXEC GetCertsByPerson @PersonID = 1;",
         "Run it; person 1's certificates come back.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-06",
@@ -301,7 +301,6 @@
       "visual": null,
       "explain": "SCOPE_IDENTITY gives 7 (the IDENTITY carries on). @@IDENTITY is similar but is also affected by triggers; in modern T-SQL SCOPE_IDENTITY is safer. After the manual insert of 100, the auto counter jumps above 100.",
       "trap": "IDENTITY_INSERT stays ON for only one table per session and must be turned OFF after the job; an insert that doesn't touch the IDENTITY column needs no ON.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "SCOPE_IDENTITY()",
@@ -310,7 +309,7 @@
         },
         {
           "t": "SET IDENTITY_INSERT ON/OFF",
-          "d": "What does it do? It opens and closes the 'manual insert into the IDENTITY column' switch. Its job is migrating old data with its original IDs (say, a data migration). Exam rules: only while it's ON can you give the ID a manual value, and afterwards definitely turn it OFF.",
+          "d": "What does it do? It opens and closes the 'manual insert into the IDENTITY column' switch. Its job is migrating old data with its original IDs (say, a data migration). The rules: only while it's ON can you give the ID a manual value, and afterwards definitely turn it OFF.",
           "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
         }
       ],
@@ -321,7 +320,8 @@
         "Manual insert: INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
         "Close the switch: SET IDENTITY_INSERT Person OFF;",
         "Finally: SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; and submit your answer."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

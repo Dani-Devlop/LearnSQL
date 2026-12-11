@@ -35,7 +35,6 @@
       "visual": "join-animation",
       "explain": "INNER JOIN فقط تطبیق‌ها را می‌آورد؛ مشتری بدون سفارش و سفارش بدون مشتری حذف می‌شوند. alias جدول در JOIN تقریباً اجباری است.",
       "trap": "شرط ON را یادت نرود؛ JOIN بدون ON خطای نحو می‌دهد.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "JOIN یعنی چه؟",
@@ -52,7 +51,8 @@
         "وصل‌کردن: INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "اجرا کن؛ مشتری‌های بدون سفارش نباید بیایند (INNER!).",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-02",
@@ -87,7 +87,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN = LEFT OUTER JOIN. سطرهای بی‌نظیرِ چپ یک بار با NULL می‌آیند؛ سطرهای چند تطبیقی به تعداد تطبیق‌ها تکرار می‌شوند (سفارش‌های دوگانهٔ یک مشتری).",
       "trap": "تعداد سطرهای خروجی LEFT JOIN می‌تواند بیشتر از تعداد سطرهای جدول چپ باشد (به‌خاطر تطبیق‌های چندگانه).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LEFT JOIN",
@@ -103,7 +102,8 @@
         "همان کوئری INNER را بنویس ولی به‌جای INNER بنویس: LEFT JOIN",
         "اجرا کن؛ این‌بار مشتری‌های بدون سفارش هم می‌آیند و OrderID شان NULL است.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-03",
@@ -138,7 +138,6 @@
       "visual": "join-animation",
       "explain": "RIGHT JOIN = RIGHT OUTER JOIN؛ همان LEFT JOIN با جابه‌جایی نقش‌ها. هر RIGHT JOIN را می‌شود با LEFT JOIN معادل نوشت — کافی است جدول‌ها را جابه‌جا کنی.",
       "trap": "در پاسخ‌نامه‌ها معمولاً LEFT نوشتنِ معادلِ RIGHT هم قابل قبول است؛ ولی اگر سؤال صریحاً RIGHT JOIN خواست، همان را بنویس.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "RIGHT JOIN",
@@ -151,7 +150,8 @@
         "وصل‌کردن: RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "اجرا کن؛ همهٔ سفارش‌ها باید بیایند (حتی اگر مشتری‌شان در لیست نبود).",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-04",
@@ -186,7 +186,6 @@
       "visual": "join-animation",
       "explain": "FULL OUTER JOIN = تطبیق‌ها + بی‌نظیرهای چپ + بی‌نظیرهای راست. معادل UNION نتیجهٔ LEFT JOIN و RIGHT JOIN است (با حذف تکرار تطبیق‌ها).",
       "trap": "FULL OUTER JOIN کم‌یاب‌ترین نوع است؛ اگر جوابش را با INNER اشتباه بگیری، بی‌نظیرها را از دست می‌دهی.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FULL OUTER JOIN",
@@ -195,7 +194,7 @@
         },
         {
           "t": "INNER / LEFT / RIGHT / FULL در یک خط",
-          "d": "INNER: فقط جفت‌ها. LEFT: همهٔ چپ. RIGHT: همهٔ راست. FULL: همهٔ هر دو. رویهٔ امتحان: اول بپرس «چه کسانی حتی بدون جفت هم باید بیایند؟» بعد نوع JOIN را انتخاب کن."
+          "d": "INNER: فقط جفت‌ها. LEFT: همهٔ چپ. RIGHT: همهٔ راست. FULL: همهٔ هر دو. قانون سرانگشتی: اول بپرس «چه کسانی حتی بدون جفت هم باید بیایند؟» بعد نوع JOIN را انتخاب کن."
         }
       ],
       "steps": [
@@ -203,7 +202,8 @@
         "وصل‌کردن: FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "اجرا کن؛ مشتری‌های بدون سفارش و سفارش‌های بدون مشتری هر دو باید با NULL بیایند.",
         "ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-05",
@@ -244,7 +244,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN + IS NULL همان anti-join است؛ معادل NOT EXISTS ولی مراقب NULL بودن ستون شرط در NOT IN باش.",
       "trap": "اگر شرط جدول راست را در ON بگذاری نه WHERE، نتیجه فرق می‌کند: ON o.OrderID IS NULL یعنی فیلتر موقع تطبیق، نه بعد از آن — امتحانش کن!",
-      "examWeight": 3,
       "teach": [
         {
           "t": "الگوی anti-join",
@@ -261,7 +260,8 @@
         "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
         "فیلتر: WHERE o.OrderID IS NULL; — فقط بدون‌سفارش‌ها.",
         "اجرا کن و ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-06",
@@ -296,7 +296,6 @@
       "visual": "join-animation",
       "explain": "JOIN‌ها به‌ترتیب از چپ به راست اجرا می‌شوند: نتیجهٔ هر JOIN جدول چپِ JOIN بعدی می‌شود. ترتیب JOIN در INNER اهمیت نتیجه ندارد ولی خوانایی را عوض می‌کند.",
       "trap": "در JOIN سه‌جدوله، ستون‌های هم‌نام (مثلاً UnitPrice در دو جدول) حتماً با alias کامل ارجاع بده وگرنه «ambiguous column» می‌گیری.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "JOIN سه‌جدوله و بیشتر",
@@ -315,7 +314,8 @@
         "JOIN سوم: INNER JOIN Products p ON p.ProductID = od.ProductID",
         "فیلتر و ترتیب: WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
         "اجرا کن و ثبت جواب."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-07",
@@ -351,7 +351,6 @@
       "visual": "join-animation",
       "explain": "بدون alias، JOIN یک جدول با خودش غیرممکن است چون ارجاع‌ها مبهم می‌شوند. الگوی یکسان در org-chart ها، دسته‌بندی‌های درختی و جدول‌های شجره‌نامه‌ای کاربرد دارد.",
       "trap": "بدون LEFT JOIN، کارمندان بی‌مدیر (Nancy و Andrew) از خروجی حذف می‌شوند.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Self-join — جدول با خودش",
@@ -368,7 +367,8 @@
         "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
         "اجرا کن؛ بی‌مدیرها با Manager=NULL باید هم بیایند.",
         "ثبت جواب. (این مرحله bonus است — ستارهٔ اضافه!)"
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

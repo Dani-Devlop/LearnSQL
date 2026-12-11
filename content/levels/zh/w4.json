@@ -39,7 +39,6 @@
       "visual": "where-animation",
       "explain": "LIKE 只对字符串有意义。模式：'T%' 以 T 开头，'%n' 以 n 结尾，'%an%' 含有 an，'_la' 第二个字母是 l、第三个是 a。[^AMH]% 表示不以 A/M/H 中任何一个开头。对 ASCII 文本，LIKE 不区分大小写（默认排序规则）。",
       "trap": "方括号只在 LIKE 模式里才有这个含义；SQLite 没有它，但我们用一个等价函数来实现这个模式——同样的语法在真实 SQL Server 里也有效。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LIKE",
@@ -55,7 +54,8 @@
         "写：SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
         "运行它——每个名字都应该以 A、M 或 H 开头。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-02",
@@ -92,8 +92,7 @@
       },
       "visual": "where-animation",
       "explain": "NULL 不能用 = 或 <> 来比较；比较结果是 UNKNOWN，而 WHERE 只放行 TRUE。NULL≠0≠''——三件完全不同的事：未知、数字零、空字符串。",
-      "trap": "陷阱 #8：考试里如果某个选项写着 WHERE City = NULL，当场把它划掉。",
-      "examWeight": 3,
+      "trap": "陷阱 #8：WHERE City = NULL 一行都查不出来——请改用 IS NULL。",
       "teach": [
         {
           "t": "NULL 是什么意思？",
@@ -114,7 +113,8 @@
         "运行它——应该只回来没有城市的人。",
         "练习一下：在沙盒里也试试 WHERE City = NULL，看看输出空空如也！",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-03",
@@ -149,7 +149,6 @@
       "visual": "where-animation",
       "explain": "BETWEEN 对数字、文本和日期都适用：[Date] BETWEEN '2024-01-01' AND '2024-12-31'。小心 datetime：要把结束边界延到 23:59:59，否则当天晚些时候的行会漏掉。",
       "trap": "陷阱 #7：between 包含两端；有些系统的行为不同，但在 SQL Server 和这个沙盒里，两端都包含。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "BETWEEN / NOT BETWEEN",
@@ -161,7 +160,8 @@
         "写：SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
         "运行它；检查恰好 30 岁和恰好 37 岁的人都在结果里。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-04",
@@ -196,7 +196,6 @@
       "visual": "where-animation",
       "explain": "IN 把一个固定列表变成若干个 OR；NOT IN 是它的反面，但如果列表里有任何一个元素是 NULL，NOT IN 就一行都不返回（陷阱 #9）——遇到子查询，请改用 NOT EXISTS。",
       "trap": "如果 NOT IN 的子查询返回 NULL，整个结果就会变空；固定列表里写一个 NULL 也是同样的下场。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "IN",
@@ -208,7 +207,8 @@
         "写：SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
         "运行它——全程没有一个 OR。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-05",
@@ -246,8 +246,7 @@
       },
       "visual": "where-animation",
       "explain": "IFNULL 属于 MySQL，NVL 属于 Oracle——SQL Server 对两个都不认。ISNULL(x,y) 的输出类型跟 x 走；COALESCE 根据所有参数来决定。",
-      "trap": "方言陷阱：IFNULL 和 NVL 在 SQL Server 考试里都是错的。",
-      "examWeight": 2,
+      "trap": "方言陷阱：IFNULL 和 NVL 在 SQL Server 里都不存在——正确的函数是 ISNULL。",
       "teach": [
         {
           "t": "ISNULL(值, 替换值)",
@@ -263,7 +262,8 @@
         "写：SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
         "运行它——空的城市位置应该变成 Unknown，列名应该是 CityInfo。",
         "提交答案。"
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w4-06",
@@ -305,7 +305,6 @@
       "visual": null,
       "explain": "DATEPART(YEAR, d)、DATEADD(MONTH, 3, d)、DATEDIFF(DAY, a, b) 是 T-SQL 的日期三件套。DATEDIFF 数的是“单位边界”的个数，不是完整的间隔：DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1。",
       "trap": "这些函数的第一个参数不加引号：DATEDIFF(DAY, ...)，而不是 'DAY'。还有，NOW() 属于 MySQL。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GETDATE()",
@@ -331,7 +330,8 @@
         "条件：WHERE [Date] > GETDATE(); ——只要未来的证书。",
         "运行它；DaysAhead 列应该是离每张证书还剩的天数。",
         "提交答案。"
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

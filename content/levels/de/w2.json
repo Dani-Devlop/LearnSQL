@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "INSERT INTO t (spalten) VALUES (...); Die Spaltenliste ist optional, aber sie zu schreiben ist sicherer und lesbarer. Ein teilweiser Insert lässt NULL in den Spalten, die du überspringst; ist eine Spalte NOT NULL, bekommst du einen Fehler.",
       "trap": "Manuelles Einfügen in eine IDENTITY-Spalte (etwa PersonID=9) ohne SET IDENTITY_INSERT schlägt fehl – Falle #13, vollständig geübt in W8.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "INSERT INTO ... VALUES",
@@ -58,7 +57,8 @@
         "Insert 3 (mehrzeilig): ein INSERT für zwei Personen: 'Omid Tabatabaei'/'Qom'/33 und 'Parisa Jamshidi'/'Kerman'/29.",
         "Führe am Ende SELECT * FROM Person; aus und sieh dir die neuen Zeilen an.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-02",
@@ -69,7 +69,7 @@
         "WHERE"
       ],
       "difficulty": 2,
-      "story": "Mariam Ahmadis Stadt wurde falsch erfasst und muss korrigiert werden. Denk dran: Ein UPDATE ohne WHERE überschreibt jede einzelne Zeile – ein klassisches Desaster in Prüfung und Job!",
+      "story": "Mariam Ahmadis Stadt wurde falsch erfasst und muss korrigiert werden. Denk dran: Ein UPDATE ohne WHERE überschreibt jede einzelne Zeile – ein klassisches Desaster im Job!",
       "task": "Ändere die Stadt (City) der Zeile mit PersonID 2 auf 'Shiraz' und gib die Zeile dann mit SELECT zurück.",
       "db": "certdb",
       "starterSQL": "UPDATE Person\nSET -- Spalte und Wert\n-- vergiss WHERE nicht!\n",
@@ -94,7 +94,6 @@
       "visual": null,
       "explain": "UPDATE wählt zuerst die Zeilen mit WHERE aus und wendet dann SET auf alle an. Schau nach der Meldung „1 row updated“ im Tab „Meldungen“; ist die Zahl größer als erwartet, ist dein WHERE verloren gegangen.",
       "trap": "UPDATE ohne WHERE = die ganze Tabelle ändern! Profi-Gewohnheit: Erst ein SELECT mit demselben WHERE ausführen, dann daraus ein UPDATE machen.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UPDATE ... SET",
@@ -103,7 +102,7 @@
         },
         {
           "t": "WHERE im UPDATE",
-          "d": "Seine Aufgabe: Er entscheidet, „welche Zeilen“ gemeint sind. Der gefährlichste Fehler in Prüfung und Praxis: UPDATE ohne WHERE! Dann ändert sich „jede“ Zeile der Tabelle, und nichts kommt zurück. Schreibe das WHERE immer zuerst.",
+          "d": "Seine Aufgabe: Er entscheidet, „welche Zeilen“ gemeint sind. Der gefährlichste Fehler in der Praxis: UPDATE ohne WHERE! Dann ändert sich „jede“ Zeile der Tabelle, und nichts kommt zurück. Schreibe das WHERE immer zuerst.",
           "x": "... WHERE PersonID = 2;"
         }
       ],
@@ -112,7 +111,8 @@
         "Führe es aus (eine Meldung sagt dir, wie viele Zeilen sich geändert haben).",
         "Führe dann SELECT * FROM Person WHERE PersonID = 2; aus und sieh dir die Änderung an.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-03",
@@ -147,7 +147,6 @@
       "visual": null,
       "explain": "DELETE entfernt Zeilen, aber die Tabellenstruktur und der IDENTITY-Zähler bleiben. Das Löschen einer Zeile, auf die eine andere Tabelle über einen FK verweist, schlägt fehl (entferne zuerst die Kinder).",
       "trap": "DELETE ohne WHERE wischt alle Zeilen weg – Falle #4: Lerne, DELETE vs. TRUNCATE vs. DROP auseinanderzuhalten.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "DELETE FROM",
@@ -160,7 +159,8 @@
         "Führe es aus.",
         "Sieh dir die Überlebenden mit SELECT * FROM Person; an – niemand über 40 sollte übrig bleiben.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w2-04",
@@ -195,7 +195,6 @@
       "visual": null,
       "explain": "SELECT INTO baut eine neue Tabelle mit derselben Struktur wie die Ausgabespalten und füllt sie; perfekt für ein schnelles Backup. Existiert die Tabelle schon, bekommst du einen Fehler; dann nimmst du INSERT INTO ... SELECT.",
       "trap": "INTO gehört nur zu SELECT INTO; bei INSERT INTO steht es woanders. Verwechsle sie nicht.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "SELECT INTO",
@@ -212,7 +211,8 @@
         "Führe es aus – die Tabelle PersonBackup ist jetzt erstellt.",
         "Schau hinein mit SELECT * FROM PersonBackup; (nur die Tehran-Leute, zwei Spalten).",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 2
     }
   ]
 }

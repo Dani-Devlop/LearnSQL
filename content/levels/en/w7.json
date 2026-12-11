@@ -38,7 +38,6 @@
       "visual": "union-animation",
       "explain": "UNION works like a DISTINCT over the whole combined result; NULLs also get deduplicated among themselves. The output column names come from the first SELECT.",
       "trap": "Trap number 10: the column count and the type order must match in both SELECTs; and ORDER BY too — only once, at the very end.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION",
@@ -56,7 +55,8 @@
         "Second SELECT: SELECT ShipCity FROM Orders;",
         "Run it; the duplicates are gone — each city once.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-02",
@@ -89,13 +89,12 @@
         "maxStatements": 1
       },
       "visual": "union-animation",
-      "explain": "8 customer cities + 11 shipping cities = 19 rows in UNION ALL; in UNION only 8 rows remain. If the exam asks for 'all entries, even duplicates', the answer is UNION ALL.",
+      "explain": "8 customer cities + 11 shipping cities = 19 rows in UNION ALL; in UNION only 8 rows remain. If the task asks for 'all entries, even duplicates', the answer is UNION ALL.",
       "trap": "UNION (without ALL) is slower because it cleans up duplicates; if speed matters and duplicates are no problem, UNION ALL is the better choice.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION ALL",
-          "d": "What does it do? It stacks like UNION but 'keeps the duplicates'. Its job is counting/showing every record; it's also faster because there's no duplicate check. The difference between UNION and UNION ALL is exam trap number 10.",
+          "d": "What does it do? It stacks like UNION but 'keeps the duplicates'. Its job is counting/showing every record; it's also faster because there's no duplicate check. The difference between UNION and UNION ALL is a classic trap.",
           "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
         }
       ],
@@ -103,7 +102,8 @@
         "Write the same query as the last level but instead of UNION write: UNION ALL",
         "Run it; the row count is higher than before because the duplicates stayed.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-03",
@@ -139,7 +139,6 @@
       "visual": "union-animation",
       "explain": "In SQL Server, only the last SELECT of the whole combination can have ORDER BY; give ORDER BY to the middle SELECTs and you get a syntax error (unless with TOP). The sort column name uses the final output names.",
       "trap": "The wrong shortcut: SELECT ... ORDER BY City UNION ... — since it's 'once and at the end', the place and order of ORDER BY matter.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY Only at the End",
@@ -152,7 +151,8 @@
         "On the same line after the second SELECT write: ORDER BY City;",
         "Run it; the output must be alphabetically sorted.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-04",
@@ -186,8 +186,7 @@
       },
       "visual": "where-animation",
       "explain": "Simple CASE = CASE expression WHEN value THEN result ... [ELSE result] END. Comparing against NULL in simple CASE never becomes TRUE, because NULL can't be compared with =; for NULL use the searched form.",
-      "trap": "NULL cities fall into ELSE, not into WHEN NULL — a subtle exam point!",
-      "examWeight": 3,
+      "trap": "NULL cities fall into ELSE, not into WHEN NULL — a subtle point!",
       "teach": [
         {
           "t": "CASE — Decision Making in SQL",
@@ -204,7 +203,8 @@
         "Write: SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
         "Run it; the new column shows each city's label.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-05",
@@ -239,7 +239,6 @@
       "visual": "where-animation",
       "explain": "In a searched CASE, a full condition comes after WHEN (even several joined with AND/OR). When Age is NULL, no WHEN turns true and ELSE runs.",
       "trap": "The order of the WHENs: narrower conditions must sit higher, otherwise you never reach them.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Searched CASE",
@@ -256,7 +255,8 @@
         "FROM Person; — don't change the order of the WHENs!",
         "Run it; check the ages to be sure the groups are right.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-06",
@@ -292,11 +292,10 @@
       "visual": "groupby-animation",
       "explain": "Two certificates scored 18+ (18.5 and 19) and two below 18 (16.2 and 17.75); the score-less certificate made it into neither, because the condition Score>=18 is unknown for NULL and falls to ELSE as zero. The same pattern inside GROUP BY builds pivots too.",
       "trap": "CASE is also allowed inside ORDER BY: ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CASE Inside an Aggregate",
-          "d": "The famous 'conditional counting' pattern: SUM(CASE WHEN condition THEN 1 ELSE 0 END) — it builds a 1 or 0 for each row, and their sum = the number of rows meeting the condition. Its job is grabbing several different stats in 'one query'; exam writers love this pattern.",
+          "d": "The famous 'conditional counting' pattern: SUM(CASE WHEN condition THEN 1 ELSE 0 END) — it builds a 1 or 0 for each row, and their sum = the number of rows meeting the condition. Its job is grabbing several different stats in 'one query'; interviewers love this pattern.",
           "x": "SUM(CASE WHEN Score >= 18 THEN 1 ELSE 0 END) AS Passed"
         },
         {
@@ -309,7 +308,8 @@
         "FROM Certificate; — no GROUP BY.",
         "Run it; see the two numbers and compare their sum with COUNT(*).",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-07",
@@ -356,9 +356,8 @@
           "explain": "JOIN with DISTINCT gives the same people; careful: Ali has two future certificates, so without DISTINCT he'd come twice."
         }
       ],
-      "explain": "The subquery runs first and builds the list of PersonIDs with 'future certificates' (Ali and Sara), then the Person rows that are in that list come back. These three routes (IN/EXISTS/JOIN+DISTINCT) are equivalent in the exam.",
+      "explain": "The subquery runs first and builds the list of PersonIDs with 'future certificates' (Ali and Sara), then the Person rows that are in that list come back. These three routes (IN/EXISTS/JOIN+DISTINCT) are fully equivalent.",
       "trap": "The subquery inside IN must return exactly one column; two columns give an error.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Subquery (SUBQUERY)",
@@ -367,7 +366,7 @@
         },
         {
           "t": "Three Equivalent Routes",
-          "d": "You can write this same question with IN, with EXISTS, and with a JOIN too — all three give the same answer and all three are accepted in the exam. After submitting, open the 'Three Solutions' tab and see how they differ."
+          "d": "You can write this same question with IN, with EXISTS, and with a JOIN too — all three give the same answer and all three are correct. After submitting, open the 'Three Solutions' tab and see how they differ."
         }
       ],
       "steps": [
@@ -375,7 +374,8 @@
         "Run it; the people with a future certificate come back.",
         "From the 'Three Solutions' tab, also run the EXISTS and JOIN forms and compare.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-08",
@@ -410,7 +410,6 @@
       "visual": "subquery-animation",
       "explain": "The scalar subquery runs first (average = 34), then the outer query compares against it. If the subquery returns more than one row, you get the 'subquery returned more than 1 value' error.",
       "trap": "You can also put a scalar subquery in SELECT: SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Scalar Subquery",
@@ -427,7 +426,8 @@
         "Run it; only the above-average ones should come.",
         "To understand it better: run SELECT AVG(Age) FROM Person separately and see the number.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-09",
@@ -463,7 +463,6 @@
       "visual": "subquery-animation",
       "explain": "A correlated EXISTS runs once per customer and its output is 'exists/doesn't'; without a match, the outer row is dropped. For a safe anti-join: NOT EXISTS — because it doesn't have NOT IN's problem with NULL.",
       "trap": "Trap number 9: WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) returns no rows at all when the list contains a NULL; NOT EXISTS doesn't fall into that.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "EXISTS",
@@ -484,7 +483,8 @@
         "Existence condition: WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
         "Run it; only the customers with orders should come.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

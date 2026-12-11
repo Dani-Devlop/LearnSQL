@@ -30,7 +30,7 @@ const TITLE_KEYS = {
 };
 const vizTitle = (kind) => t(kind && TITLE_KEYS[kind] ? 'viz.title.' + TITLE_KEYS[kind] : 'viz.title.schema');
 
-export function renderVisualization(container, level, engine, userSQL, { replay = false, notes = null } = {}) {
+export function renderVisualization(container, level, engine, userSQL, { replay = false, notes = null, animate = false } = {}) {
   container.innerHTML = '';
   const kind = level && MAP[level.visual] ? level.visual : null;
   const head = document.createElement('div');
@@ -45,18 +45,26 @@ export function renderVisualization(container, level, engine, userSQL, { replay 
   const body = document.createElement('div');
   body.className = 'viz-body';
   container.appendChild(body);
-  head.querySelector('#viz-replay').addEventListener('click', () => renderVisualization(container, level, engine, userSQL, { replay: true }));
+  head.querySelector('#viz-replay').addEventListener('click', () => renderVisualization(container, level, engine, userSQL, { replay: true, notes }));
   head.querySelector('#viz-close').addEventListener('click', () => {
     document.body.classList.remove('viz-open');
     const bd = document.getElementById('drawer-backdrop');
     if (bd) bd.classList.add('hidden');
   });
+  // live badge: the panel was just re-rendered after a run
+  if (animate && !kind) {
+    const live = document.createElement('span');
+    live.className = 'viz-live';
+    live.textContent = t('viz.live');
+    head.querySelector('.viz-head-btns').prepend(live);
+  }
 
   try {
-    if (kind && MAP[kind]) MAP[kind](body, { level, engine, sql: userSQL || '', replay });
-    else renderSchema(body, { level, engine, sql: userSQL || '', notes });
+    if (kind && MAP[kind]) return MAP[kind](body, { level, engine, sql: userSQL || '', replay });
+    return renderSchema(body, { level, engine, sql: userSQL || '', notes, animate });
   } catch (e) {
     body.innerHTML = `<div class="viz-error">${t('viz.error', { msg: String(e.message || e) })}</div>`;
+    return null;
   }
 }
 

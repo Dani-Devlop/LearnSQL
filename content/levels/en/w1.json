@@ -39,7 +39,6 @@
       "visual": null,
       "explain": "In this sandbox, CREATE DATABASE builds a database in memory; in real SQL Server, MDF/LDF files are created on disk. To move between databases, always use USE.",
       "trap": "CREATE DATABASE doesn't put you inside the new database; you have to run USE as well. The next level practices exactly that.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "CREATE DATABASE",
@@ -51,7 +50,8 @@
         "Write: CREATE DATABASE TestDB;",
         "Run it (a success message appears in the \"Messages\" tab).",
         "Submit your answer."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w1-02",
@@ -62,7 +62,7 @@
         "DATA TYPES"
       ],
       "difficulty": 2,
-      "story": "The workshopdb database is empty. We want to build the students table; picking the right data type is part of your design-exam score.",
+      "story": "The workshopdb database is empty. We want to build the students table; picking the right data type is a core part of good database design.",
       "task": "In the current database, create a Student table with three columns: StudentID as int, FullName as nvarchar(50), and Age as int.",
       "db": "workshopdb",
       "starterSQL": "CREATE TABLE Student\n(\n  -- complete the columns\n)\n",
@@ -109,7 +109,6 @@
       "visual": null,
       "explain": "int for whole numbers, nvarchar(n) for Unicode text up to n characters, varchar for non-Unicode text, decimal(p,s) for exact decimals, date/datetime for dates. NVARCHAR means every character takes 2 bytes, so Unicode text is stored intact.",
       "trap": "AUTO_INCREMENT is a MySQL thing; in SQL Server the auto-counter is named IDENTITY (a few levels from now).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CREATE TABLE",
@@ -131,7 +130,8 @@
         "Second line: FullName nvarchar(50) — text up to 50 characters.",
         "Third line: Age int — then close the parenthesis at the end and finish with a semicolon.",
         "Run it, then submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-03",
@@ -190,7 +190,6 @@
       "visual": null,
       "explain": "PK = UNIQUE + NOT NULL; a table has only one PK, but several columns can be UNIQUE. A composite PK is possible too (two columns unique together). NOT NULL means inserting without a value for that column raises an error.",
       "trap": "A PK is automatically UNIQUE as well; writing UNIQUE next to a PK is pointless. Don't constrain nullable columns.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "PRIMARY KEY",
@@ -209,7 +208,8 @@
         "Next to FullName write: NOT NULL — the name is required.",
         "Leave City without a constraint so it stays optional (nullable).",
         "Run it and submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-04",
@@ -276,7 +276,6 @@
       "visual": null,
       "explain": "An FK means the value of this column must already exist in the referenced table; otherwise the insert fails with \"FOREIGN KEY constraint failed\". Unlike a PK, a table can have several FKs, and an FK value can be NULL.",
       "trap": "Order matters: the referenced table (Student) must be built before the table holding the FK; dropping works the other way around: child first, then parent.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FOREIGN KEY",
@@ -293,7 +292,8 @@
         "Then build Enrollment with EnrollmentID int PRIMARY KEY.",
         "In Enrollment, define StudentID int with FOREIGN KEY REFERENCES Student(StudentID).",
         "Run it (you can run both CREATEs at once) and submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-05",
@@ -331,7 +331,6 @@
       "visual": null,
       "explain": "In this sandbox, ALTER COLUMN is simulated with a \"table rebuild\"; in real SQL Server the data is converted too, depending on the type. ADD COLUMN with NOT NULL only works if you also provide a DEFAULT.",
       "trap": "You can't cleanly DROP a column that is a PK or FK; drop the constraint first.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER TABLE",
@@ -350,7 +349,7 @@
         },
         {
           "t": "DROP COLUMN",
-          "d": "What does it do? It deletes the column \"along with all its data\" for good — there's no undo. Exam warning: if the column is a PK/FK or carries a constraint, the constraint must be removed first, or DROP errors out.",
+          "d": "What does it do? It deletes the column \"along with all its data\" for good — there's no undo. Warning: if the column is a PK/FK or carries a constraint, the constraint must be removed first, or DROP errors out.",
           "x": "ALTER TABLE Student DROP COLUMN Age;"
         }
       ],
@@ -360,7 +359,8 @@
         "Job 3 — dropping: ALTER TABLE Student DROP COLUMN Age;",
         "Run the three statements one after another (you can send them all at once), then look at the result with SELECT * FROM Student.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-06",
@@ -402,7 +402,6 @@
       "visual": null,
       "explain": "The differences: DELETE removes rows one by one (it takes a WHERE, doesn't reset the IDENTITY counter, and can be rolled back); TRUNCATE removes all rows in one shot and resets the counter to the seed; DROP TABLE wipes out the whole table and its structure. IDENTITY(10,5) means the first value is 10 and every insert adds 5.",
       "trap": "TRUNCATE errors out on a table that an FK points to; remove the FK first or use DELETE. (Try it right here: TRUNCATE TABLE Person in certdb errors out because Certificate references it.)",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TRUNCATE TABLE",
@@ -420,7 +419,8 @@
         "Insert a row that only fills Msg: INSERT INTO WLog (Msg) VALUES ('after');",
         "Look with SELECT * FROM WLog: the new row's ID should be 1, not a continuation of the old ones.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

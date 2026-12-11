@@ -39,7 +39,6 @@
       "visual": "where-animation",
       "explain": "LIKE only means something on strings. Patterns: 'T%' starts with T, '%n' ends with n, '%an%' contains an, '_la' has l as the second letter and a as the third. [^AMH]% means starting with none of A/M/H. For ASCII text, LIKE is case-insensitive (default collation).",
       "trap": "Brackets only carry this meaning inside a LIKE pattern; SQLite doesn't have them, but we run the pattern through an equivalent function — and the same syntax works in real SQL Server too.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LIKE",
@@ -55,7 +54,8 @@
         "Write: SELECT FullName FROM Person WHERE FullName LIKE '[AMH]%';",
         "Run it — every name should start with A, M or H.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-02",
@@ -92,8 +92,7 @@
       },
       "visual": "where-animation",
       "explain": "NULL isn't compared with = or <>; the comparison comes out UNKNOWN, and WHERE only lets TRUE through. NULL≠0≠'' — three completely different things: unknown, the number zero, an empty string.",
-      "trap": "Trap #8: on the exam, if an option says WHERE City = NULL, cross it out on the spot.",
-      "examWeight": 3,
+      "trap": "Trap #8: WHERE City = NULL matches no row at all — always write IS NULL instead.",
       "teach": [
         {
           "t": "What does NULL mean?",
@@ -114,7 +113,8 @@
         "Run it — only the city-less people should come back.",
         "For practice: also try WHERE City = NULL in the sandbox and watch the output come out empty!",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-03",
@@ -149,7 +149,6 @@
       "visual": "where-animation",
       "explain": "BETWEEN works on numbers, text and dates: [Date] BETWEEN '2024-01-01' AND '2024-12-31'. Careful with datetime: you have to stretch the ending boundary to 23:59:59, otherwise rows late in the day slip through.",
       "trap": "Trap #7: between includes both ends; some other systems behave differently, but in SQL Server and this sandbox both boundaries are included.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "BETWEEN / NOT BETWEEN",
@@ -161,7 +160,8 @@
         "Write: SELECT * FROM Person WHERE Age BETWEEN 30 AND 37;",
         "Run it; check that someone aged exactly 30 and exactly 37 made it in.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-04",
@@ -196,7 +196,6 @@
       "visual": "where-animation",
       "explain": "IN turns a fixed list into several ORs; NOT IN is its opposite, but if one element of the list is NULL, NOT IN returns no rows at all (trap #9) — for subqueries, use NOT EXISTS instead.",
       "trap": "If a NOT IN's subquery returns NULL, the whole result goes empty; with a fixed list, writing NULL does the same thing.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "IN",
@@ -208,7 +207,8 @@
         "Write: SELECT * FROM Person WHERE City IN ('Tehran', 'Isfahan');",
         "Run it — without a single OR.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w4-05",
@@ -246,8 +246,7 @@
       },
       "visual": "where-animation",
       "explain": "IFNULL belongs to MySQL and NVL to Oracle — SQL Server rejects both of them. ISNULL(x,y) takes its output type from x; COALESCE decides based on all the arguments.",
-      "trap": "Dialect trap: IFNULL and NVL are wrong on the SQL Server exam.",
-      "examWeight": 2,
+      "trap": "Dialect trap: IFNULL and NVL don't exist in SQL Server — the correct function is ISNULL.",
       "teach": [
         {
           "t": "ISNULL(value, replacement)",
@@ -263,7 +262,8 @@
         "Write: SELECT FullName, ISNULL(City, 'Unknown') AS CityInfo FROM Person;",
         "Run it — the empty city spots should become Unknown and the column should be named CityInfo.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w4-06",
@@ -305,7 +305,6 @@
       "visual": null,
       "explain": "DATEPART(YEAR, d), DATEADD(MONTH, 3, d), DATEDIFF(DAY, a, b) are T-SQL's date trio. DATEDIFF counts the number of unit \"boundaries\", not the whole gap: DATEDIFF(YEAR, '2024-12-31', '2025-01-01') = 1.",
       "trap": "The first parameter of these functions takes no quotes: DATEDIFF(DAY, ...) not 'DAY'. And NOW() belongs to MySQL.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "GETDATE()",
@@ -331,7 +330,8 @@
         "Condition: WHERE [Date] > GETDATE(); — only the future certificates.",
         "Run it; the DaysAhead column should be the number of days left until each certificate.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

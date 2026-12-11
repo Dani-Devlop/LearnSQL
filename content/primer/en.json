@@ -28,12 +28,48 @@
     "lblUse": "Where is it used?",
     "lblExample": "Real-world example:",
     "items": [
-      { "name": "Relational", "eng": "Relational (RDBMS)", "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle", "use": "Structured data with clear relationships: tables and keys", "example": "Your bank account, a shop's orders, hospital records" },
-      { "name": "Document", "eng": "Document", "examples": "MongoDB, CouchDB", "use": "Semi-structured data like JSON with a changing shape", "example": "Product catalogs with different attributes, user profiles" },
-      { "name": "Key-Value", "eng": "Key-Value", "examples": "Redis, Memcached", "use": "Fast temporary storage keyed by a simple ID", "example": "Caches, shopping carts, user sessions" },
-      { "name": "Wide-column", "eng": "Wide-column", "examples": "Cassandra, HBase", "use": "Huge data volumes spread across many servers", "example": "IoT sensor data, real-time social-network stats" },
-      { "name": "Graph", "eng": "Graph", "examples": "Neo4j, ArangoDB", "use": "Complex network-like relationships between entities", "example": "Mutual friends on a social network, movie recommendations" },
-      { "name": "Time-series", "eng": "Time-series", "examples": "InfluxDB, TimescaleDB", "use": "Data recorded against time", "example": "Stock prices per second, minute-by-minute temperature, server logs" }
+      {
+        "name": "Relational",
+        "eng": "Relational (RDBMS)",
+        "examples": "SQL Server, MySQL, PostgreSQL, SQLite, Oracle",
+        "use": "Structured data with clear relationships: tables and keys",
+        "example": "Your bank account, a shop's orders, hospital records"
+      },
+      {
+        "name": "Document",
+        "eng": "Document",
+        "examples": "MongoDB, CouchDB",
+        "use": "Semi-structured data like JSON with a changing shape",
+        "example": "Product catalogs with different attributes, user profiles"
+      },
+      {
+        "name": "Key-Value",
+        "eng": "Key-Value",
+        "examples": "Redis, Memcached",
+        "use": "Fast temporary storage keyed by a simple ID",
+        "example": "Caches, shopping carts, user sessions"
+      },
+      {
+        "name": "Wide-column",
+        "eng": "Wide-column",
+        "examples": "Cassandra, HBase",
+        "use": "Huge data volumes spread across many servers",
+        "example": "IoT sensor data, real-time social-network stats"
+      },
+      {
+        "name": "Graph",
+        "eng": "Graph",
+        "examples": "Neo4j, ArangoDB",
+        "use": "Complex network-like relationships between entities",
+        "example": "Mutual friends on a social network, movie recommendations"
+      },
+      {
+        "name": "Time-series",
+        "eng": "Time-series",
+        "examples": "InfluxDB, TimescaleDB",
+        "use": "Data recorded against time",
+        "example": "Stock prices per second, minute-by-minute temperature, server logs"
+      }
     ],
     "note": "This course focuses on the relational type — the most widely used kind in the world and the heart of almost every financial and shopping system. Their common language is SQL."
   },
@@ -45,14 +81,46 @@
     ],
     "colAspect": "Topic",
     "rows": [
-      { "aspect": "What is it?", "sql": "A standard language (ISO)", "ss": "Microsoft's DBMS product" },
-      { "aspect": "First few rows", "sql": "LIMIT 5 (MySQL/Postgres)", "ss": "TOP 5" },
-      { "aspect": "Current date & time", "sql": "NOW() or CURRENT_TIMESTAMP", "ss": "GETDATE()" },
-      { "aspect": "Auto-numbering", "sql": "AUTO_INCREMENT", "ss": "IDENTITY(1,1)" },
-      { "aspect": "Null fallback", "sql": "IFNULL(x, y)", "ss": "ISNULL(x, y)" },
-      { "aspect": "Quoting names", "sql": "Backticks `name`", "ss": "Brackets [name]" },
-      { "aspect": "Stored code", "sql": "Limited or engine-specific", "ss": "CREATE PROCEDURE + EXEC" },
-      { "aspect": "Official tool", "sql": "Depends on engine (pgAdmin, Workbench...)", "ss": "SSMS and Azure Data Studio" }
+      {
+        "aspect": "What is it?",
+        "sql": "A standard language (ISO)",
+        "ss": "Microsoft's DBMS product"
+      },
+      {
+        "aspect": "First few rows",
+        "sql": "LIMIT 5 (MySQL/Postgres)",
+        "ss": "TOP 5"
+      },
+      {
+        "aspect": "Current date & time",
+        "sql": "NOW() or CURRENT_TIMESTAMP",
+        "ss": "GETDATE()"
+      },
+      {
+        "aspect": "Auto-numbering",
+        "sql": "AUTO_INCREMENT",
+        "ss": "IDENTITY(1,1)"
+      },
+      {
+        "aspect": "Null fallback",
+        "sql": "IFNULL(x, y)",
+        "ss": "ISNULL(x, y)"
+      },
+      {
+        "aspect": "Quoting names",
+        "sql": "Backticks `name`",
+        "ss": "Brackets [name]"
+      },
+      {
+        "aspect": "Stored code",
+        "sql": "Limited or engine-specific",
+        "ss": "CREATE PROCEDURE + EXEC"
+      },
+      {
+        "aspect": "Official tool",
+        "sql": "Depends on engine (pgAdmin, Workbench...)",
+        "ss": "SSMS and Azure Data Studio"
+      }
     ],
     "note": "In the course you are looking at, T-SQL (SQL Server) syntax is taught, and wherever dialects differ, a yellow 'behind the scenes' warning shows you — so you learn both at once!"
   },
@@ -76,16 +144,16 @@
         "Linking tables: INNER/LEFT/RIGHT/FULL JOIN",
         "Combining results: UNION, CASE conditions and subqueries",
         "Pro tools: VIEWs, procedures and auto-numbering",
-        "12 exam-trap drills + a simulated 20-question exam"
+        "Bonus challenge: 12 mixed drills that test everything together"
       ]
     },
     "sqlserver": {
       "title": "SQL Server (T-SQL)",
       "sub": "For companies on the Microsoft stack: SSMS, Azure SQL and more",
       "points": [
-        "Exact T-SQL syntax asked in exams and Microsoft-world jobs",
+        "Exact T-SQL syntax used in Microsoft-world jobs",
         "SSMS compatible: copy any code and run it there",
-        "Common SQL Server exam traps (TOP, GETDATE, IDENTITY and more)"
+        "Common SQL Server dialect gotchas (TOP, GETDATE, IDENTITY and more)"
       ],
       "roadmapTitle": "🧭 SQL Server roadmap",
       "roadmap": [
@@ -98,7 +166,7 @@
         "JOINs over real shopdb tables",
         "UNION/CASE/SUBQUERY under SQL Server's strict rules",
         "VIEW, CREATE PROCEDURE + EXEC, and IDENTITY",
-        "12 SQL Server exam-trap drills + a simulated exam"
+        "Bonus challenge: 12 mixed drills that test everything together"
       ]
     }
   },

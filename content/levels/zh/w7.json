@@ -38,7 +38,6 @@
       "visual": "union-animation",
       "explain": "UNION 就像对整个合并结果做了一次 DISTINCT；NULL 和 NULL 之间也会互相去重。输出列名来自第一个 SELECT。",
       "trap": "第 10 号陷阱：两个 SELECT 的列数和类型顺序必须对应；ORDER BY 也是——只能出现一次，而且在整个组合的最末尾。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION",
@@ -56,7 +55,8 @@
         "第二个 SELECT：SELECT ShipCity FROM Orders;",
         "运行它；重复没了——每个城市只出现一次。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-02",
@@ -89,13 +89,12 @@
         "maxStatements": 1
       },
       "visual": "union-animation",
-      "explain": "8 个客户城市 + 11 个收货城市 = UNION ALL 里 19 行；UNION 里只剩 8 行。如果考试问“所有条目，重复也要”，答案就是 UNION ALL。",
+      "explain": "8 个客户城市 + 11 个收货城市 = UNION ALL 里 19 行；UNION 里只剩 8 行。如果任务要“所有条目，重复也要”，答案就是 UNION ALL。",
       "trap": "UNION（不带 ALL）更慢，因为它要清理重复；如果速度重要、重复又无所谓，UNION ALL 是更好的选择。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "UNION ALL",
-          "d": "它是做什么的？它像 UNION 一样上下叠，但“保留重复”。它的职责是把每条记录都数出来、展示出来；因为没有去重检查，它还更快。UNION 和 UNION ALL 的区别是考试陷阱第 10 号。",
+          "d": "它是做什么的？它像 UNION 一样上下叠，但“保留重复”。它的职责是把每条记录都数出来、展示出来；因为没有去重检查，它还更快。UNION 和 UNION ALL 的区别是一道经典陷阱。",
           "x": "SELECT City FROM Customers UNION ALL SELECT ShipCity FROM Orders"
         }
       ],
@@ -103,7 +102,8 @@
         "写下和上一关一样的查询，但把 UNION 换成：UNION ALL",
         "运行它；行数比之前多，因为重复留下了。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-03",
@@ -139,7 +139,6 @@
       "visual": "union-animation",
       "explain": "在 SQL Server 里，整个组合中只有最后一个 SELECT 可以带 ORDER BY；给中间的 SELECT 加 ORDER BY 会报语法错误（除非配合 TOP）。排序列名用的是最终输出的名字。",
       "trap": "错误的抄近路：SELECT ... ORDER BY City UNION ...——既然规则是“只一次、在最末尾”，ORDER BY 的位置和先后就很关键。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY 只放在最末尾",
@@ -152,7 +151,8 @@
         "在第二个 SELECT 后面接着写：ORDER BY City;",
         "运行它；输出必须按字母顺序排好。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-04",
@@ -186,8 +186,7 @@
       },
       "visual": "where-animation",
       "explain": "简单 CASE = CASE 表达式 WHEN 值 THEN 结果 ... [ELSE 结果] END。在简单 CASE 里和 NULL 比较永远不会成立，因为 NULL 没法用 = 来比；遇到 NULL 要用搜索式形式。",
-      "trap": "城市为 NULL 的行会落到 ELSE 里，而不是 WHEN NULL——这是考试里很细微的一个考点！",
-      "examWeight": 3,
+      "trap": "城市为 NULL 的行会落到 ELSE 里，而不是 WHEN NULL——这是一个很细微的考点！",
       "teach": [
         {
           "t": "CASE——SQL 里的条件判断",
@@ -204,7 +203,8 @@
         "写下：SELECT FullName, CASE City WHEN 'Tehran' THEN 'Capital' WHEN 'Isfahan' THEN 'Historic' ELSE 'Other' END AS CityLabel FROM Person;",
         "运行它；新列会显示每个城市的标签。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-05",
@@ -239,7 +239,6 @@
       "visual": "where-animation",
       "explain": "在搜索式 CASE 里，WHEN 后面是完整的条件（甚至可以用 AND/OR 连接好几个）。当 Age 是 NULL 时，没有任何 WHEN 会为真，于是执行 ELSE。",
       "trap": "WHEN 的顺序：范围更窄的条件要放在上面，否则永远轮不到它们。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "搜索式 CASE",
@@ -256,7 +255,8 @@
         "FROM Person;——别把 WHEN 的顺序写反了！",
         "运行它；对照年龄检查一下，确认分组没错。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-06",
@@ -292,7 +292,6 @@
       "visual": "groupby-animation",
       "explain": "两张证书分数在 18 及以上（18.5 和 19），两张低于 18（16.2 和 17.75）；没有分数的那张两边都没进，因为对 NULL 来说 Score>=18 是未知，于是落到 ELSE 变成零。同样的模式放进 GROUP BY 里还能做透视表。",
       "trap": "CASE 也可以放进 ORDER BY：ORDER BY CASE WHEN City IS NULL THEN 1 ELSE 0 END, City",
-      "examWeight": 3,
       "teach": [
         {
           "t": "聚合函数里的 CASE",
@@ -309,7 +308,8 @@
         "FROM Certificate;——不需要 GROUP BY。",
         "运行它；看看两个数字，并把它们的和与 COUNT(*) 对比。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-07",
@@ -356,9 +356,8 @@
           "explain": "JOIN 加 DISTINCT 得到同样的人；小心：Ali 有两张未来证书，不加 DISTINCT 他会出现两次。"
         }
       ],
-      "explain": "子查询先运行，构建出拥有“未来证书”的 PersonID 名单（Ali 和 Sara），然后在这个名单里的 Person 行被返回。这三条路（IN/EXISTS/JOIN+DISTINCT）在考试里是等价的。",
+      "explain": "子查询先运行，构建出拥有“未来证书”的 PersonID 名单（Ali 和 Sara），然后在这个名单里的 Person 行被返回。这三条路（IN/EXISTS/JOIN+DISTINCT）是完全等价的。",
       "trap": "IN 里的子查询必须恰好返回一列；两列会报错。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "子查询（SUBQUERY）",
@@ -367,7 +366,7 @@
         },
         {
           "t": "三条等价的路",
-          "d": "同一个问题可以用 IN 写，可以用 EXISTS 写，也可以用 JOIN 写——三者答案相同，考试里都算对。提交之后，打开“三种解法”标签页，看看它们有什么不同。"
+          "d": "同一个问题可以用 IN 写，可以用 EXISTS 写，也可以用 JOIN 写——三者答案相同，都是正确写法。提交之后，打开“三种解法”标签页，看看它们有什么不同。"
         }
       ],
       "steps": [
@@ -375,7 +374,8 @@
         "运行它；拥有未来证书的人会回来。",
         "在“三种解法”标签页里，也运行一下 EXISTS 和 JOIN 的形式，对比看看。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-08",
@@ -410,7 +410,6 @@
       "visual": "subquery-animation",
       "explain": "标量子查询先运行（平均值 = 34），然后外层查询拿它来比较。如果子查询返回了不止一行，你会看到“子查询返回了超过 1 个值”（subquery returned more than 1 value）的报错。",
       "trap": "标量子查询也可以放进 SELECT：SELECT FullName, (SELECT AVG(Age) FROM Person) AS AvgAll FROM Person。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "标量子查询",
@@ -427,7 +426,8 @@
         "运行它；应该只回来高于平均的人。",
         "想理解得更透：单独运行 SELECT AVG(Age) FROM Person，看看那个数字。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w7-09",
@@ -463,7 +463,6 @@
       "visual": "subquery-animation",
       "explain": "相关 EXISTS 对每个客户运行一次，输出只有“存在/不存在”；没有匹配时，外层那行就被丢掉。想要安全的 anti-join 就用 NOT EXISTS——它没有 NOT IN 的 NULL 问题。",
       "trap": "第 9 号陷阱：WHERE o.CustomerID NOT IN (SELECT CustomerID FROM Orders) 在列表里含 NULL 时会一行都不返回；NOT EXISTS 不会掉进这个坑。",
-      "examWeight": 3,
       "teach": [
         {
           "t": "EXISTS",
@@ -484,7 +483,8 @@
         "存在条件：WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID = c.CustomerID);",
         "运行它；应该只回来有订单的客户。",
         "提交你的答案。"
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

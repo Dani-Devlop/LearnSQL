@@ -39,7 +39,6 @@
       "visual": null,
       "explain": "En este sandbox, CREATE DATABASE construye una base de datos en memoria; en el SQL Server real se crean archivos MDF/LDF en disco. Para moverte entre bases de datos, usa siempre USE.",
       "trap": "CREATE DATABASE no te mete dentro de la base de datos nueva; tienes que ejecutar USE también. El siguiente nivel practica justo eso.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "CREATE DATABASE",
@@ -51,7 +50,8 @@
         "Escribe: CREATE DATABASE TestDB;",
         "Ejecútalo (aparece un mensaje de éxito en la pestaña \"Mensajes\").",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w1-02",
@@ -62,7 +62,7 @@
         "DATA TYPES"
       ],
       "difficulty": 2,
-      "story": "La base de datos workshopdb está vacía. Queremos construir la tabla de estudiantes; elegir el tipo de dato correcto es parte de tu nota de diseño en el examen.",
+      "story": "La base de datos workshopdb está vacía. Queremos construir la tabla de estudiantes; elegir el tipo de dato correcto es una parte importante de un buen diseño de base de datos.",
       "task": "En la base de datos actual, crea una tabla Student con tres columnas: StudentID como int, FullName como nvarchar(50) y Age como int.",
       "db": "workshopdb",
       "starterSQL": "CREATE TABLE Student\n(\n  -- completa las columnas\n)\n",
@@ -109,7 +109,6 @@
       "visual": null,
       "explain": "int para números enteros, nvarchar(n) para texto Unicode de hasta n caracteres, varchar para texto no Unicode, decimal(p,s) para decimales exactos, date/datetime para fechas. NVARCHAR significa que cada carácter ocupa 2 bytes, así el texto Unicode se guarda intacto.",
       "trap": "AUTO_INCREMENT es cosa de MySQL; en SQL Server el contador automático se llama IDENTITY (lo veremos en unos cuantos niveles).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CREATE TABLE",
@@ -131,7 +130,8 @@
         "Segunda línea: FullName nvarchar(50) — texto de hasta 50 caracteres.",
         "Tercera línea: Age int — luego cierra el paréntesis al final y termina con punto y coma.",
         "Ejecútalo y luego envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-03",
@@ -190,7 +190,6 @@
       "visual": null,
       "explain": "PK = UNIQUE + NOT NULL; una tabla tiene una sola PK, pero varias columnas pueden ser UNIQUE. Una PK compuesta también es posible (dos columnas únicas juntas). NOT NULL significa que insertar sin valor para esa columna lanza un error.",
       "trap": "Una PK ya es automáticamente UNIQUE; escribir UNIQUE junto a una PK no sirve de nada. No pongas restricciones a columnas que admiten nulos.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "PRIMARY KEY",
@@ -209,7 +208,8 @@
         "Junto a FullName escribe: NOT NULL — el nombre es obligatorio.",
         "Deja City sin restricción para que siga siendo opcional (nullable).",
         "Ejecútalo y envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-04",
@@ -276,7 +276,6 @@
       "visual": null,
       "explain": "Una FK significa que el valor de esta columna ya debe existir en la tabla referenciada; si no, el insert falla con \"FOREIGN KEY constraint failed\". A diferencia de una PK, una tabla puede tener varias FKs, y el valor de una FK puede ser NULL.",
       "trap": "El orden importa: la tabla referenciada (Student) debe construirse antes que la tabla que lleva la FK; para borrar es al revés: primero la hija, luego la padre.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FOREIGN KEY",
@@ -293,7 +292,8 @@
         "Luego construye Enrollment con EnrollmentID int PRIMARY KEY.",
         "En Enrollment, define StudentID int con FOREIGN KEY REFERENCES Student(StudentID).",
         "Ejecútalo (puedes lanzar los dos CREATE a la vez) y envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-05",
@@ -331,7 +331,6 @@
       "visual": null,
       "explain": "En este sandbox, ALTER COLUMN se simula con una \"reconstrucción de la tabla\"; en el SQL Server real los datos también se convierten, según el tipo. ADD COLUMN con NOT NULL solo funciona si además das un DEFAULT.",
       "trap": "No puedes hacer un DROP limpio de una columna que sea PK o FK; primero suelta la restricción.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER TABLE",
@@ -350,7 +349,7 @@
         },
         {
           "t": "DROP COLUMN",
-          "d": "¿Qué hace? Borra la columna \"junto con todos sus datos\" para siempre — no hay deshacer. Aviso de examen: si la columna es PK/FK o lleva una restricción, hay que quitar la restricción primero, o el DROP da error.",
+          "d": "¿Qué hace? Borra la columna \"junto con todos sus datos\" para siempre — no hay deshacer. Aviso: si la columna es PK/FK o lleva una restricción, hay que quitar la restricción primero, o el DROP da error.",
           "x": "ALTER TABLE Student DROP COLUMN Age;"
         }
       ],
@@ -360,7 +359,8 @@
         "Trabajo 3 — borrar: ALTER TABLE Student DROP COLUMN Age;",
         "Ejecuta las tres instrucciones una tras otra (puedes enviarlas todas a la vez) y luego mira el resultado con SELECT * FROM Student.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-06",
@@ -402,7 +402,6 @@
       "visual": null,
       "explain": "Las diferencias: DELETE quita las filas una por una (acepta WHERE, no reinicia el contador IDENTITY y se puede revertir); TRUNCATE quita todas las filas de un solo golpe y reinicia el contador a la semilla; DROP TABLE elimina la tabla entera con su estructura. IDENTITY(10,5) significa que el primer valor es 10 y cada insert suma 5.",
       "trap": "TRUNCATE da error en una tabla a la que apunta una FK; quita primero la FK o usa DELETE. (Pruébalo aquí mismo: TRUNCATE TABLE Person en certdb da error porque Certificate la referencia.)",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TRUNCATE TABLE",
@@ -420,7 +419,8 @@
         "Inserta una fila que solo llene Msg: INSERT INTO WLog (Msg) VALUES ('after');",
         "Mira con SELECT * FROM WLog: el ID de la fila nueva debe ser 1, no una continuación de los antiguos.",
         "Envía tu respuesta."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

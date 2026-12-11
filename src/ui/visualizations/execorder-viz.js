@@ -50,7 +50,7 @@ export function renderExecOrder(container, { level, engine, sql }) {
     }
   });
   setTimeout(() => {
-    note.innerHTML = `<b>${t('eo.examNote')}</b> ${t('eo.topAlways')}`;
+    note.innerHTML = `<b>${t('eo.aliasNote')}</b> ${t('eo.topAlways')}`;
   }, tm + 200);
 }
 

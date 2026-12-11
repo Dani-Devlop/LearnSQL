@@ -38,9 +38,8 @@
         "maxStatements": 2
       },
       "visual": null,
-      "explain": "USE wechselt nur die „aktuelle Datenbank“ und hat keine Ausgabe; SELECT * bringt jede Spalte jeder Zeile zurück. In der Prüfung nimm * nur, um Daten anzusehen – in echten Antworten nennst du die Spalten.",
+      "explain": "USE wechselt nur die „aktuelle Datenbank“ und hat keine Ausgabe; SELECT * bringt jede Spalte jeder Zeile zurück. In echten Queries nennst du die Spalten – * nimmst du nur, um Daten anzusehen.",
       "trap": "In echten Umgebungen läuft deine Abfrage ohne USE gegen die falsche Datenbank, und du bekommst meistens die Fehlermeldung „Objekt existiert nicht“.",
-      "examWeight": 1,
       "teach": [
         {
           "t": "Was ist eine Datenbank und eine Tabelle?",
@@ -62,7 +61,8 @@
         "Darunter schreibe: SELECT * FROM Person; – das bedeutet „zeig jede Spalte und jede Zeile der Tabelle Person“.",
         "Drücke den Button „▶ Ausführen“ und schau dir die Ausgabe im Tab „Ergebnis“ an: du solltest die Tabelle mit den Personen sehen.",
         "Wenn die Ausgabe richtig aussieht, drücke den Button „✔ Antwort abschicken“."
-      ]
+      ],
+      "weight": 1
     },
     {
       "id": "w0-02",
@@ -72,7 +72,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "Im vorherigen Level kamen alle Spalten zurück. In der echten Welt und in der Prüfung brauchst du meistens nur wenige Spalten – und Queries von anderen lesen fängt genau hier an.",
+      "story": "Im vorherigen Level kamen alle Spalten zurück. In der echten Welt brauchst du meistens nur wenige Spalten – und Queries von anderen lesen fängt genau hier an.",
       "task": "Gib aus der Tabelle Person nur die zwei Spalten FullName und City zurück; verwende kein *.",
       "db": "certdb",
       "starterSQL": "SELECT * FROM Person\n-- sorge dafür, dass nur FullName und City zurückkommen\n",
@@ -100,7 +100,6 @@
       "visual": null,
       "explain": "SELECT macht „Projektion“: Aus jeder Zeile kommen nur die angeforderten Spalten heraus. Die Reihenfolge der Namen in SELECT entscheidet über die Reihenfolge der Ausgabespalten.",
       "trap": "Gibt eine Query zwei Spalten mit demselben Namen zurück (zum Beispiel in einem JOIN, wo beide Tabellen PersonID liefern), hat die Ausgabe am Ende zwei gleichnamige Spalten; das fixen wir später mit Tabellen-Aliasen.",
-      "examWeight": 1,
       "teach": [
         {
           "t": "Bestimmte Spalten auswählen",
@@ -113,7 +112,8 @@
         "Schreibe: FROM Person; – verwende kein *.",
         "Führe es aus; die Ausgabe sollte nur zwei Spalten haben.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 1
     }
   ]
 }

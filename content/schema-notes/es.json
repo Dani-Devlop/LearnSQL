@@ -10,7 +10,7 @@
       },
       {
         "name": "Certificate",
-        "what": "Guarda los certificados que se han emitido; cada fila = un certificado con una fecha de emisión y una calificación de examen.",
+        "what": "Guarda los certificados que se han emitido; cada fila = un certificado con una fecha de emisión y una puntuación.",
         "keys": "CertID es la clave primaria automática; PersonID es una clave foránea (FK) que indica a qué persona pertenece este certificado; Score puede ser NULL — como el último certificado, que todavía no tiene calificación.",
         "links": "Se conecta a Person a través de PersonID; una persona puede tener varios certificados (una relación uno a muchos) — por ejemplo, Ali Rezaei tiene dos certificados y Mariam Ahmadi tiene solo uno."
       }

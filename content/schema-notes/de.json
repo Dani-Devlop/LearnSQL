@@ -10,7 +10,7 @@
       },
       {
         "name": "Certificate",
-        "what": "Enthält die ausgestellten Zertifikate; jede Zeile = ein Zertifikat mit Ausstellungsdatum und Prüfungsergebnis.",
+        "what": "Enthält die ausgestellten Zertifikate; jede Zeile = ein Zertifikat mit Ausstellungsdatum und Score.",
         "keys": "CertID ist der automatische Primärschlüssel; PersonID ist ein Fremdschlüssel (FK), der sagt, zu welcher Person dieses Zertifikat gehört; Score darf NULL sein — wie das letzte Zertifikat, das noch kein Ergebnis hat.",
         "links": "Sie verbindet sich über PersonID mit Person; eine Person kann mehrere Zertifikate haben (eine 1:n-Beziehung) — zum Beispiel hat Ali Rezaei zwei Zertifikate und Mariam Ahmadi nur eines."
       }

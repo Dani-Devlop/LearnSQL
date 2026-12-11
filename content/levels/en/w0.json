@@ -38,9 +38,8 @@
         "maxStatements": 2
       },
       "visual": null,
-      "explain": "USE only switches the \"current database\" and has no output; SELECT * brings back every column of every row. On the exam, use * only to look at data — in real answers, name the columns.",
+      "explain": "USE only switches the \"current database\" and has no output; SELECT * brings back every column of every row. When writing real queries, name the columns; use * only to peek at the data.",
       "trap": "In real environments, if you skip USE, your query runs against the wrong database and you usually get an \"object does not exist\" error.",
-      "examWeight": 1,
       "teach": [
         {
           "t": "What is a database and a table?",
@@ -62,7 +61,8 @@
         "Below it write: SELECT * FROM Person; — that means \"show every column and every row of the Person table\".",
         "Press the \"▶ Run\" button and look at the output in the \"Result\" tab: you should see the table of people.",
         "If the output looks right, press the \"✔ Submit answer\" button."
-      ]
+      ],
+      "weight": 1
     },
     {
       "id": "w0-02",
@@ -72,7 +72,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "In the previous level every column came back. In the real world and on the exam, you usually need only a few columns — and reading other people's queries starts right here.",
+      "story": "In the previous level every column came back. In the real world, you usually need only a few columns — and reading other people's queries starts right here.",
       "task": "From the Person table, return only the two columns FullName and City; don't use *.",
       "db": "certdb",
       "starterSQL": "SELECT * FROM Person\n-- make it bring back only FullName and City\n",
@@ -100,7 +100,6 @@
       "visual": null,
       "explain": "SELECT does \"projection\": from each row only the requested columns come out. The order of the names in SELECT decides the order of the output columns.",
       "trap": "If a query gives back two columns with the same name (for example, in a JOIN where both tables return PersonID), the output ends up with two same-named columns; we'll fix that with table aliases later on.",
-      "examWeight": 1,
       "teach": [
         {
           "t": "Picking specific columns",
@@ -113,7 +112,8 @@
         "Write: FROM Person; — don't use *.",
         "Run it; the output should have only two columns.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 1
     }
   ]
 }

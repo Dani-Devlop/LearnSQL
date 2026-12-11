@@ -1,27 +1,33 @@
 # LearnSQL — Interactive SQL & SQL Server Course
 
-Learn SQL from absolute zero, in your browser, in **7 languages** — no installation, no build tools, no server required. 66 hand-crafted levels, 12 exam-trap drills, a simulated exam, live schema diagrams and animations that show *what SQL actually does to your data*.
+Learn SQL from absolute zero, in your browser, in **7 languages** — no installation, no build tools, no server required. 54 hand-crafted levels across 9 worlds, live schema diagrams and animations that show *what SQL actually does to your data*.
 
-**Play now: [https://dani-devlop.github.io/LearnSQL/](https://dani-devlop.github.io/LearnSQL/)**
+**Start learning now: [https://dani-devlop.github.io/LearnSQL/](https://dani-devlop.github.io/LearnSQL/)**
 
 ---
 
 ## ✨ What is this?
 
-A self-contained, game-style SQL course that runs entirely in your browser. Every level:
+A self-contained, game-style SQL course that runs entirely in your browser — inspired by the way [learngitbranching.js.org](https://learngitbranching.js.org) teaches: you *watch* things happen instead of memorizing them. Every level:
 
-1. **Explains the concept first** — what each keyword does, what its job is, how it works, in plain language.
+1. **Explains the concept first** — what each keyword does, what its job is, how it works, in plain language — with a runnable example you can fire with one click (*"▶ Try it now"*).
 2. **Explains the database map** — every table, its key columns, and how tables relate (foreign keys), before you write a line of code.
 3. **Gives you a step-by-step mission** — a bullet list of exactly what to do.
 4. **Validates your SQL like SQL Server** — row-by-row output comparison, dialect checks (no `LIMIT` — use `TOP`!), and teaching warnings for classic mistakes.
 
 You write real T-SQL into an editor with autocomplete (keywords **and** live schema columns), press *Run*, see the result grid, then *Submit* to have your answer verified. Stars, XP, streaks and medals keep you moving.
 
+## 🎬 Learn by watching, not memorizing
+
+- **An interactive welcome tour** types a real query in front of you (letter by letter), presses Run, and walks you through the result grid, the live diagram, Submit and Hints with a spotlight on each part of the screen. Re-run it anytime with the **?** button.
+- **Instant run feedback** — press *Run* and you immediately see either a clear **error card** (what failed, why, how to fix it, with the editor flashing) or a green **success card** with a *live preview of the changed table*: new rows highlighted green, changed cells yellow, deleted rows counted. No need to press Submit to see what your code did.
+- **A living schema diagram** — the panel always shows the *current* state of your database with row counts per table. After each run it diffs against the previous state and animates slowly: created tables pop in green, dropped tables fade out as ghosts, new columns flash, and row-count badges pulse with `+N` / `-N`. On phones the panel opens automatically when the structure changes.
+
 ## 🌍 Languages
 
 English · فارسی · Español · Français · Deutsch · Русский · 中文
 
-Switch anytime with the 🌐 button (top right). The UI, all 66 levels, the glossary, the exam and the exam-trap drills are fully translated. Persian runs right-to-left automatically; everything else is left-to-right. Your progress is shared across languages.
+Switch anytime with the 🌐 button (top right). The UI, all 54 levels, the glossary and the "what is a database?" primer are fully translated. Persian runs right-to-left automatically; everything else is left-to-right. Your progress is shared across languages.
 
 ## 🧭 SQL or SQL Server?
 
@@ -47,9 +53,8 @@ You can switch paths anytime with the 🧭 button. The course teaches T-SQL synt
 | **W6** | JOINs — `INNER/LEFT/RIGHT/FULL` over a realistic shop database |
 | **W7** | `UNION`, `CASE`, subqueries (with three equivalent solutions) |
 | **W8** | `VIEW`, stored procedures, `EXEC`, `IDENTITY` in depth |
-| **W9** | 12 exam-trap drills (the classic questions that fail people) |
 
-Plus: a **glossary**, a **one-page cheatsheet**, a **free sandbox** with three seeded databases, and a **20-question simulated exam** with grading, per-topic breakdown and answer key.
+Plus: a **glossary**, a **one-page cheatsheet**, and a **free sandbox** with three seeded databases where you can test any query you like.
 
 ## 💾 Your progress is saved
 
@@ -85,26 +90,24 @@ Then pick *“Real SQL Server”* in ⚙ Settings. If the container isn't runnin
 ```
 index.html            learning page (levels)
 sandbox.html          free-query sandbox
-exam.html             simulated exam + flashcards
 cheatsheet.en/fa.html one-page reference
 content/
-  levels/<lang>/      66 levels × 7 languages
-  i18n/               UI dictionaries (526 keys × 7 languages)
+  levels/<lang>/      54 levels × 7 languages
+  i18n/               UI dictionaries (494 keys × 7 languages)
   primer/             "What is a database?" guide × 7
   glossary/           term glossary × 7
   schema-notes/       database-map explanations × 7
-  exam/  traps/       exam questions and trap flashcards × 7
   seeds/              the three practice databases (certdb, shopdb, workshopdb)
 src/                  no-bundler ES modules (engine, T-SQL shim, validator, UI)
 vendor/               sql.js + CodeMirror, vendored for offline use
 server/               optional real-SQL-Server proxy (Docker)
-tests/                validation suite (level solutions, dialect rules, exam)
+tests/                validation suite (level solutions, dialect rules, reset/repair)
 ```
 
 ## 🧪 Testing
 
 ```bash
-npm test   # 164 checks: every level's solution validates, dialect rules hold, exam answers are correct
+npm test   # 124 checks: every level's solution validates, starter code fails, dialect rules hold, reset/repair works
 ```
 
 ## 📖 Further reading

@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "Un VIEW ne stocke pas de données ; il stocke la définition. Si une nouvelle ligne avec City='Tehran' est insérée, le VIEW la montre aussi (contrairement à une table créée avec SELECT INTO).",
       "trap": "Un VIEW qui porte son propre ORDER BY sans TOP ne se crée même pas — niveau w8-04.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "C'est quoi, un VIEW ?",
@@ -52,7 +51,8 @@
         "Puis dans la même exécution : SELECT * FROM TehranPersons;",
         "Exécute ; d'abord le VIEW est créé, puis son contenu revient.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-02",
@@ -88,7 +88,6 @@
       "visual": null,
       "explain": "Le moteur SQL « fusionne » ta requête sur le VIEW avec la requête à l'intérieur et l'exécute sur la table de base ; ça veut dire que ton WHERE vient s'ajouter au WHERE de la définition du VIEW.",
       "trap": "Une colonne non sélectionnée dans le VIEW (ici City) ne peut pas être utilisée dans une requête sur le VIEW.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Interroger un VIEW",
@@ -100,7 +99,8 @@
         "Ce niveau a un preSQL : le VIEW a déjà été créé.",
         "Écris : SELECT FullName, Age FROM TehranPersons WHERE Age >= 35;",
         "Exécute et soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w8-03",
@@ -140,11 +140,10 @@
       "visual": null,
       "explain": "ALTER VIEW = retirer l'ancienne définition + construire la nouvelle ; les données des tables sous-jacentes restent intactes. DROP VIEW supprime complètement l'objet, mais les tables restent saines.",
       "trap": "CREATE OR REPLACE VIEW n'existe pas dans SQL Server ; cette réponse est rejetée (le piège du dialecte).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER VIEW",
-          "d": "Que fait-il ? Il change la définition d'un VIEW existant — sans le supprimer et le reconstruire. Son rôle : éditer la requête stockée. Point d'examen : certaines bases de données ont CREATE OR REPLACE VIEW, mais dans SQL Server cette syntaxe n'existe pas — la bonne façon, c'est ALTER VIEW.",
+          "d": "Que fait-il ? Il change la définition d'un VIEW existant — sans le supprimer et le reconstruire. Son rôle : éditer la requête stockée. Bon à savoir : certaines bases de données ont CREATE OR REPLACE VIEW, mais dans SQL Server cette syntaxe n'existe pas — la bonne façon, c'est ALTER VIEW.",
           "x": "ALTER VIEW TehranPersons AS SELECT ... WHERE ..."
         },
         {
@@ -157,7 +156,8 @@
         "Puis : SELECT * FROM TehranPersons;",
         "Exécute ; la sortie doit être plus petite qu'avant.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-04",
@@ -194,7 +194,6 @@
       "visual": "execution-order-animation",
       "explain": "Si tu écris le même ORDER BY sans TOP, tu obtiens l'erreur 'The ORDER BY clause is invalid in views...' — essaie dans le bac à sable ! La raison technique : un VIEW est un ensemble et n'a pas d'ordre propre ; TOP relie l'ordre à la requête.",
       "trap": "ORDER BY sans TOP dans un VIEW donne une erreur ; mais dans une procédure et une requête ordinaire, c'est libre.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Piège : ORDER BY dans un VIEW",
@@ -202,7 +201,7 @@
         },
         {
           "t": "Le correctif : TOP 100 PERCENT",
-          "d": "Avec TOP 100 PERCENT tu prends « toutes les lignes » (100 % !) et SQL t'accorde aussi le ORDER BY. C'est la façon officielle de garantir l'ordre à l'intérieur d'un VIEW — piège d'examen numéro 14.",
+          "d": "Avec TOP 100 PERCENT tu prends « toutes les lignes » (100 % !) et SQL t'accorde aussi le ORDER BY. C'est la façon officielle de garantir l'ordre à l'intérieur d'un VIEW — un piège classique.",
           "x": "CREATE VIEW V AS SELECT TOP 100 PERCENT ... ORDER BY Age DESC"
         }
       ],
@@ -211,7 +210,8 @@
         "Puis : SELECT * FROM PersonsByAge;",
         "Exécute ; la sortie doit être décroissante par Age.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-05",
@@ -248,7 +248,6 @@
       "visual": null,
       "explain": "La procédure est stockée, et chaque EXEC exécute le corps avec les valeurs des paramètres (dans cet environnement, en substituant les paramètres). À chaque nouvelle exécution de la base, la définition de la PROCEDURE doit être exécutée à nouveau.",
       "trap": "Ne l'exécute pas sans valeur de paramètre ; tu obtiendras l'erreur 'parameter was not supplied'. Les paramètres par défaut se définissent comme @pid int = 0.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "C'est quoi, une PROCEDURE ?",
@@ -265,7 +264,8 @@
         "Appelle-la : EXEC GetCertsByPerson @PersonID = 1;",
         "Exécute ; les certificats de la personne 1 reviennent.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w8-06",
@@ -301,7 +301,6 @@
       "visual": null,
       "explain": "SCOPE_IDENTITY donne 7 (l'IDENTITY continue). @@IDENTITY est semblable mais il est aussi affecté par les triggers ; dans le T-SQL moderne, SCOPE_IDENTITY est plus sûr. Après l'insert manuel de 100, le compteur automatique saute au-dessus de 100.",
       "trap": "IDENTITY_INSERT reste ON pour une seule table par session et doit être remis OFF après le travail ; un insert qui ne touche pas la colonne IDENTITY n'a pas besoin de ON.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "SCOPE_IDENTITY()",
@@ -310,7 +309,7 @@
         },
         {
           "t": "SET IDENTITY_INSERT ON/OFF",
-          "d": "Que fait-il ? Il ouvre et ferme l'interrupteur « insert manuel dans la colonne IDENTITY ». Son rôle : migrer d'anciennes données avec leurs ID d'origine (une migration de données, par exemple). Règles d'examen : seulement pendant qu'il est ON tu peux donner une valeur manuelle à l'ID, et ensuite, remets-le sûrement OFF.",
+          "d": "Que fait-il ? Il ouvre et ferme l'interrupteur « insert manuel dans la colonne IDENTITY ». Son rôle : migrer d'anciennes données avec leurs ID d'origine (une migration de données, par exemple). Les règles : seulement pendant qu'il est ON tu peux donner une valeur manuelle à l'ID, et ensuite, remets-le sûrement OFF.",
           "x": "SET IDENTITY_INSERT Person ON; ... SET IDENTITY_INSERT Person OFF;"
         }
       ],
@@ -321,7 +320,8 @@
         "Insert manuel : INSERT INTO Person (PersonID, FullName) VALUES (100, 'Manual Person');",
         "Ferme l'interrupteur : SET IDENTITY_INSERT Person OFF;",
         "Enfin : SELECT PersonID, FullName FROM Person WHERE PersonID >= 7 ORDER BY PersonID; et soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

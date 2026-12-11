@@ -5,6 +5,8 @@ import { t, initI18n } from '../core/i18n.js';
 import { createEditor } from './editor.js';
 import { renderGrid } from './grid.js';
 import { renderVisualization } from './visualizations/viz.js';
+import { resetSchemaViz } from './visualizations/schema-viz.js';
+import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
 import { progress } from '../state/progress.js';
 import { toast } from './dialogs.js';
 
@@ -38,6 +40,7 @@ async function boot() {
     const name = $('#db-select').value;
     engine.dbs.set(name, engine.createFresh(name));
     engine.currentDb = name;
+    resetSchemaViz();
     toast(t('sb.resetToast', { db: name }));
   });
   $('#db-select').addEventListener('change', () => {
@@ -46,6 +49,7 @@ async function boot() {
       engine.dbs.set(name, engine.createFresh(name));
     }
     engine.currentDb = name;
+    resetSchemaViz();
     toast(t('sb.dbCurrent', { name }));
   });
   $('#btn-copy').addEventListener('click', async () => {
@@ -120,12 +124,17 @@ function run() {
   if (!text.trim()) return;
   const db = $('#db-select').value;
   if (!engine.dbs.has(db)) engine.dbs.set(db, engine.createFresh(db));
+  let before = null;
+  try { before = snapshotDb(engine.dbs.get(db)); } catch { before = null; }
   const result = engine.execute(text, { db });
   if (result.currentDb) {
     $('#db-select').value = result.currentDb;
   }
   sessionScript.push(text);
-  // رندر
+  let after = null;
+  try { after = snapshotDb(engine.dbs.get(result.currentDb || db)); } catch { after = null; }
+  const diff = diffSnapshots(before, after);
+  // render
   $('#tab-result').innerHTML = '';
   $('#tab-messages').innerHTML = '';
   $('#tab-translation').innerHTML = '';
@@ -150,23 +159,49 @@ function run() {
     el.textContent = b.text;
     $('#tab-messages').appendChild(el);
   }
-  if (result.error) {
-    const el = document.createElement('div');
-    el.className = 'msg error';
-    el.textContent = `${result.error.title}: ${result.error.why} — ${result.error.fix}`;
-    $('#tab-messages').appendChild(el);
-  }
+  const fb = renderFeedback(result.error ? $('#tab-messages') : $('#tab-result'), {
+    result, diff,
+    escapeHtml,
+    fmtCell: (v) => (v === null || v === undefined) ? '<span class="null-cell">NULL</span>' : (typeof v === 'number' ? String(v) : escapeHtml(String(v))),
+    labels: {
+      errorTitle: t('fb.errorTitle'),
+      why: t('fb.why'),
+      fix: t('fb.fix'),
+      errorHint: t('fb.errorHint'),
+      okTitle: t('fb.okTitle'),
+      done: t('fb.done'),
+      selectHint: t('fb.selectHint'),
+      created: t('fb.created'),
+      added: t('fb.added'),
+      removed: t('fb.removed'),
+      updated: t('fb.updated'),
+      preview: t('fb.preview'),
+      dropped: t('fb.dropped'),
+      emptyTable: t('fb.emptyTable'),
+    },
+  });
   if (result.resultSets.length) {
     renderGrid($('#tab-result'), result.resultSets[result.resultSets.length - 1], {});
-  } else {
-    renderGrid($('#tab-result'), { columns: null, rows: [] }, {});
   }
-  $('#tab-result').classList.add('active');
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  $('#tab-result').classList.add('active');
-  $('#sb-tabs').querySelectorAll('button[data-tab]').forEach(b => b.classList.remove('active'));
-  $('#sb-tabs').querySelector('button[data-tab="result"]').classList.add('active');
-  renderVisualization($('#viz-panel'), { db: $('#db-select').value }, engine, text);
+  if (fb.isError) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    $('#tab-messages').classList.add('active');
+    $('#sb-tabs').querySelectorAll('button[data-tab]').forEach(b => b.classList.remove('active'));
+    $('#sb-tabs').querySelector('button[data-tab="messages"]').classList.add('active');
+    const ed = document.querySelector('.editor-holder');
+    if (ed) { ed.classList.remove('flash-err'); void ed.offsetWidth; ed.classList.add('flash-err'); }
+    toast(t('toast.errorShown'), 'error');
+  } else {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    $('#tab-result').classList.add('active');
+    $('#sb-tabs').querySelectorAll('button[data-tab]').forEach(b => b.classList.remove('active'));
+    $('#sb-tabs').querySelector('button[data-tab="result"]').classList.add('active');
+  }
+  const vizInfo = renderVisualization($('#viz-panel'), { db: $('#db-select').value }, engine, text, { animate: true });
+  if (vizInfo && vizInfo.structuralChange && window.matchMedia('(max-width: 1100px)').matches) {
+    document.body.classList.add('viz-open');
+    $('#drawer-backdrop').classList.remove('hidden');
+  }
 }
 
 function escapeHtml(s) {

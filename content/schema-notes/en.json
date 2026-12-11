@@ -10,7 +10,7 @@
       },
       {
         "name": "Certificate",
-        "what": "Holds the certificates that have been issued; each row = one certificate with an issue date and an exam score.",
+        "what": "Holds the certificates that have been issued; each row = one certificate with an issue date and a score.",
         "keys": "CertID is the automatic primary key; PersonID is a foreign key (FK) that says which person this certificate belongs to; Score can be NULL — like the last certificate, which doesn't have a score yet.",
         "links": "It connects to Person through PersonID; one person can have several certificates (a one-to-many relationship) — for example, Ali Rezaei has two certificates and Mariam Ahmadi has just one."
       }

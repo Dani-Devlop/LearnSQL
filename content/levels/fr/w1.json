@@ -39,7 +39,6 @@
       "visual": null,
       "explain": "Dans ce bac à sable, CREATE DATABASE construit une base en mémoire ; dans un vrai SQL Server, des fichiers MDF/LDF sont créés sur le disque. Pour passer d'une base à l'autre, utilise toujours USE.",
       "trap": "CREATE DATABASE ne te place pas dans la nouvelle base ; tu dois aussi exécuter USE. Le niveau suivant s'entraîne exactement là-dessus.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "CREATE DATABASE",
@@ -51,7 +50,8 @@
         "Écris : CREATE DATABASE TestDB;",
         "Exécute (un message de succès apparaît dans l'onglet « Messages »).",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w1-02",
@@ -62,7 +62,7 @@
         "DATA TYPES"
       ],
       "difficulty": 2,
-      "story": "La base de données workshopdb est vide. On veut construire la table des étudiants ; bien choisir le type de données fait partie de ta note à l'examen de conception.",
+      "story": "La base de données workshopdb est vide. On veut construire la table des étudiants ; bien choisir le type de données fait partie d'une bonne conception de base de données.",
       "task": "Dans la base de données courante, crée une table Student avec trois colonnes : StudentID en int, FullName en nvarchar(50) et Age en int.",
       "db": "workshopdb",
       "starterSQL": "CREATE TABLE Student\n(\n  -- complète les colonnes\n)\n",
@@ -109,7 +109,6 @@
       "visual": null,
       "explain": "int pour les nombres entiers, nvarchar(n) pour le texte Unicode jusqu'à n caractères, varchar pour le texte non Unicode, decimal(p,s) pour les décimales exactes, date/datetime pour les dates. NVARCHAR veut dire que chaque caractère prend 2 octets, donc le texte Unicode est stocké intact.",
       "trap": "AUTO_INCREMENT, c'est une affaire de MySQL ; en SQL Server, le compteur automatique s'appelle IDENTITY (dans quelques niveaux).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "CREATE TABLE",
@@ -131,7 +130,8 @@
         "Deuxième ligne : FullName nvarchar(50) — du texte jusqu'à 50 caractères.",
         "Troisième ligne : Age int — puis ferme la parenthèse à la fin et termine par un point-virgule.",
         "Exécute, puis soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-03",
@@ -190,7 +190,6 @@
       "visual": null,
       "explain": "PK = UNIQUE + NOT NULL ; une table n'a qu'une seule PK, mais plusieurs colonnes peuvent être UNIQUE. Une PK composée est possible aussi (deux colonnes uniques ensemble). NOT NULL veut dire qu'insérer sans valeur pour cette colonne déclenche une erreur.",
       "trap": "Une PK est automatiquement UNIQUE aussi ; écrire UNIQUE à côté d'une PK ne sert à rien. Ne contrains pas les colonnes nullable.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "PRIMARY KEY",
@@ -209,7 +208,8 @@
         "À côté de FullName, écris : NOT NULL — le nom est obligatoire.",
         "Laisse City sans contrainte pour qu'elle reste facultative (nullable).",
         "Exécute et soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-04",
@@ -276,7 +276,6 @@
       "visual": null,
       "explain": "Une FK veut dire que la valeur de cette colonne doit déjà exister dans la table référencée ; sinon l'insertion échoue avec « FOREIGN KEY constraint failed ». Contrairement à une PK, une table peut avoir plusieurs FK, et une valeur de FK peut être NULL.",
       "trap": "L'ordre compte : la table référencée (Student) doit être construite avant la table qui porte la FK ; pour supprimer, c'est l'inverse : d'abord l'enfant, puis le parent.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FOREIGN KEY",
@@ -293,7 +292,8 @@
         "Puis construis Enrollment avec EnrollmentID int PRIMARY KEY.",
         "Dans Enrollment, définis StudentID int avec FOREIGN KEY REFERENCES Student(StudentID).",
         "Exécute (tu peux lancer les deux CREATE d'un coup) et soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-05",
@@ -331,7 +331,6 @@
       "visual": null,
       "explain": "Dans ce bac à sable, ALTER COLUMN est simulé par une « reconstruction de table » ; dans un vrai SQL Server, les données sont converties aussi, selon le type. ADD COLUMN avec NOT NULL ne marche que si tu fournis aussi un DEFAULT.",
       "trap": "Tu ne peux pas supprimer proprement une colonne qui est PK ou FK ; supprime d'abord la contrainte.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ALTER TABLE",
@@ -350,7 +349,7 @@
         },
         {
           "t": "DROP COLUMN",
-          "d": "Que fait-il ? Il supprime la colonne « avec toutes ses données » pour de bon — impossible de revenir en arrière. Avertissement pour l'examen : si la colonne est PK/FK ou porte une contrainte, la contrainte doit être retirée d'abord, sinon DROP déclenche une erreur.",
+          "d": "Que fait-il ? Il supprime la colonne « avec toutes ses données » pour de bon — impossible de revenir en arrière. Avertissement : si la colonne est PK/FK ou porte une contrainte, la contrainte doit être retirée d'abord, sinon DROP déclenche une erreur.",
           "x": "ALTER TABLE Student DROP COLUMN Age;"
         }
       ],
@@ -360,7 +359,8 @@
         "Travail 3 — supprimer : ALTER TABLE Student DROP COLUMN Age;",
         "Exécute les trois instructions l'une après l'autre (tu peux tout envoyer d'un coup), puis regarde le résultat avec SELECT * FROM Student.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w1-06",
@@ -402,7 +402,6 @@
       "visual": null,
       "explain": "Les différences : DELETE supprime les lignes une par une (il accepte un WHERE, ne remet pas à zéro le compteur IDENTITY et peut être annulé) ; TRUNCATE supprime toutes les lignes d'un coup et remet le compteur à la valeur de départ ; DROP TABLE efface toute la table et sa structure. IDENTITY(10,5) veut dire que la première valeur est 10 et chaque insertion ajoute 5.",
       "trap": "TRUNCATE déclenche une erreur sur une table vers laquelle une FK pointe ; retire d'abord la FK ou utilise DELETE. (Essaie ici même : TRUNCATE TABLE Person dans certdb échoue parce que Certificate la référence.)",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TRUNCATE TABLE",
@@ -420,7 +419,8 @@
         "Insère une ligne qui ne remplit que Msg : INSERT INTO WLog (Msg) VALUES ('after');",
         "Regarde avec SELECT * FROM WLog : l'ID de la nouvelle ligne doit être 1, pas la suite des anciens.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

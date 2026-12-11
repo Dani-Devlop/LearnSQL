@@ -38,9 +38,8 @@
         "maxStatements": 2
       },
       "visual": null,
-      "explain": "USE ne fait que changer de « base de données courante » et n'affiche rien ; SELECT * ramène chaque colonne de chaque ligne. À l'examen, utilise * seulement pour regarder les données — dans les vraies réponses, nomme les colonnes.",
+      "explain": "USE ne fait que changer de « base de données courante » et n'affiche rien ; SELECT * ramène chaque colonne de chaque ligne. Dans les vraies requêtes, nomme les colonnes ; utilise * seulement pour regarder les données.",
       "trap": "Dans de vrais environnements, si tu oublies USE, ta requête s'exécute sur la mauvaise base de données et tu reçois en général une erreur « l'objet n'existe pas ».",
-      "examWeight": 1,
       "teach": [
         {
           "t": "C'est quoi, une base de données et une table ?",
@@ -62,7 +61,8 @@
         "En dessous, écris : SELECT * FROM Person; — cela veut dire « montre chaque colonne et chaque ligne de la table Person ».",
         "Appuie sur le bouton « ▶ Exécuter » et regarde la sortie dans l'onglet « Résultat » : tu dois voir la table des personnes.",
         "Si la sortie semble correcte, appuie sur le bouton « ✔ Soumettre la réponse »."
-      ]
+      ],
+      "weight": 1
     },
     {
       "id": "w0-02",
@@ -72,7 +72,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "Au niveau précédent, toutes les colonnes sont revenues. Dans le monde réel et à l'examen, tu n'as souvent besoin que de quelques colonnes — et lire les requêtes des autres commence juste ici.",
+      "story": "Au niveau précédent, toutes les colonnes sont revenues. Dans le monde réel, tu n'as souvent besoin que de quelques colonnes — et lire les requêtes des autres commence juste ici.",
       "task": "Depuis la table Person, renvoie seulement les deux colonnes FullName et City ; n'utilise pas *.",
       "db": "certdb",
       "starterSQL": "SELECT * FROM Person\n-- fais-le renvoyer seulement FullName et City\n",
@@ -100,7 +100,6 @@
       "visual": null,
       "explain": "SELECT fait une « projection » : de chaque ligne, seules les colonnes demandées sortent. L'ordre des noms dans SELECT décide de l'ordre des colonnes du résultat.",
       "trap": "Si une requête renvoie deux colonnes avec le même nom (par exemple, dans un JOIN où les deux tables renvoient PersonID), le résultat se retrouve avec deux colonnes homonymes ; on réglera ça avec des alias de tables plus tard.",
-      "examWeight": 1,
       "teach": [
         {
           "t": "Choisir des colonnes précises",
@@ -113,7 +112,8 @@
         "Écris : FROM Person; — n'utilise pas *.",
         "Exécute ; le résultat ne doit avoir que deux colonnes.",
         "Soumets ta réponse."
-      ]
+      ],
+      "weight": 1
     }
   ]
 }

@@ -35,7 +35,6 @@
       "visual": null,
       "explain": "DISTINCT gilt für die „ganze Ausgabezeile“; nimmst du zwei Spalten, ist die Kombination beider die Eindeutigkeitsregel. NULLs gelten auch gegenseitig als Duplikate.",
       "trap": "DISTINCT kostet etwas (Sortieren/Hashen); benutze es nicht ohne Grund auf großen Tabellen.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "DISTINCT",
@@ -47,7 +46,8 @@
         "Schreibe: SELECT DISTINCT City FROM Person;",
         "Führe es aus – jede Stadt sollte nur einmal erscheinen; NULL ist auch eine Zeile.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-02",
@@ -58,7 +58,7 @@
         "SELECT"
       ],
       "difficulty": 1,
-      "story": "Prüfungsausgaben wollen meistens Spalten mit lesbaren Namen. Mit AS kannst du jeder Spalte einen Namen deiner Wahl geben.",
+      "story": "Echte Berichte wollen meistens Spalten mit lesbaren Namen. Mit AS kannst du jeder Spalte einen Namen deiner Wahl geben.",
       "task": "Gib die Spalte FullName als Name und die Spalte Age als AgeYears zurück (verwende AS).",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\n-- ändere die Namen mit AS\n",
@@ -82,7 +82,6 @@
       "visual": null,
       "explain": "AS ändert den Namen der Ausgabespalte, aber die Spalte selbst bleibt FullName. Ein Alias, der in SELECT entsteht, existiert erst, nachdem SELECT gelaufen ist; deshalb kannst du ihn nicht im WHERE benutzen (Falle #2).",
       "trap": "Benutze einen Alias, den du im selben SELECT erzeugt hast, nicht im WHERE dieses SELECTs – sonst bekommst du die Fehlermeldung „ungültiger Spaltenname“.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS für Spalten",
@@ -94,7 +93,8 @@
         "Schreibe: SELECT FullName AS Name, Age AS AgeYears FROM Person;",
         "Führe es aus – die Spaltenüberschriften sollten Name und AgeYears sein.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-03",
@@ -129,7 +129,6 @@
       "visual": null,
       "explain": "Ein Tabellen-Alias ersetzt den Tabellennamen für die ganze Query; sobald du ihn gesetzt hast, schlägt der volle Tabellenname in Verweisen fehl. Diese Fertigkeit ist bei JOINs über drei Tabellen lebenswichtig.",
       "trap": "Hast du die Tabelle mit einem Alias versehen, musst du die Spalten auch im WHERE mit dem Alias ansprechen; Person.FullName und p.Age in einer Query zu mischen, schlägt fehl.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "AS für Tabellen (Alias)",
@@ -141,7 +140,8 @@
         "Schreibe: SELECT p.FullName, p.City FROM Person p",
         "Bedingung: WHERE p.Age >= 30;",
         "Führe es aus und schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 2
     },
     {
       "id": "w3-04",
@@ -179,7 +179,6 @@
       "visual": "execution-order-animation",
       "explain": "TOP läuft als Letztes: FROM/WHERE/GROUP BY/ORDER BY laufen zuerst, dann kommt der TOP-Schnitt. Deshalb liefert TOP ohne ORDER BY ein unbestimmtes Ergebnis (nach physischer Reihenfolge).",
       "trap": "LIMIT existiert in SQL Server nicht; es zu schreiben bedeutet eine abgelehnte Antwort (die MySQL-Dialekt-Falle).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "TOP n",
@@ -196,7 +195,8 @@
         "Sortieren: ORDER BY Age DESC; – die ältesten oben.",
         "Führe es aus; es sollten genau 3 Zeilen zurückkommen.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-05",
@@ -232,8 +232,7 @@
       },
       "visual": "execution-order-animation",
       "explain": "PERCENT rundet auf: 6×0.5=3. WITH TIES ergibt nur mit ORDER BY Sinn und bringt die Zeilen mit, die an der „Grenze“ gleichziehen; ohne ihn bleibt eine der beiden 37-Jährigen außen vor.",
-      "trap": "WITH TIES ohne ORDER BY ist praktisch nacktes TOP, und „Gleichziehen“ bedeutet nichts; in der Prüfung gilt: Immer, wenn du WITH TIES siehst, suche auch nach einem ORDER BY.",
-      "examWeight": 3,
+      "trap": "WITH TIES ohne ORDER BY ist praktisch nacktes TOP, und „Gleichziehen“ bedeutet nichts; Immer, wenn du WITH TIES siehst, suche auch nach einem ORDER BY.",
       "teach": [
         {
           "t": "TOP 50 PERCENT",
@@ -247,14 +246,15 @@
         },
         {
           "t": "Warum sind alle drei Antworten gleich?",
-          "d": "Die Daten dieses Levels haben 6 Personen: TOP 3 = drei Zeilen; 50% von 6 = 3 Zeilen; TOP 2 WITH TIES, da Platz 2 und Platz 3 im Alter gleichziehen, = 3 Zeilen. Drei Formen, ein Ergebnis – und das ist allein schon eine Prüfungs-Falle."
+          "d": "Die Daten dieses Levels haben 6 Personen: TOP 3 = drei Zeilen; 50% von 6 = 3 Zeilen; TOP 2 WITH TIES, da Platz 2 und Platz 3 im Alter gleichziehen, = 3 Zeilen. Drei Formen, ein Ergebnis – und das ist allein schon eine klassische Falle."
         }
       ],
       "steps": [
         "Schreibe die einfachste Form: SELECT TOP 3 FullName, Age FROM Person ORDER BY Age DESC;",
         "Führe es aus und sieh dir die 3 Zeilen an (probier in der Sandbox auch die Formen mit PERCENT und WITH TIES).",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-06",
@@ -266,7 +266,7 @@
         "DESC"
       ],
       "difficulty": 2,
-      "story": "Sortieren in der echten Welt ist meist mehrspaltig: erst Stadt, dann Alter. Wichtige Prüfungs-Fakta: In SQL Server ist NULL der „kleinste“ Wert; das heißt: zuletzt bei ASC, zuerst bei DESC.",
+      "story": "Sortieren in der echten Welt ist meist mehrspaltig: erst Stadt, dann Alter. Wichtige Fakta: In SQL Server ist NULL der „kleinste“ Wert; das heißt: zuletzt bei ASC, zuerst bei DESC.",
       "task": "Gib aus Person die Spalten FullName, City und Age zurück, sortiert zuerst nach City aufsteigend und dann nach Age absteigend. Achte darauf, dass die Zeilen ohne Stadt (NULL) am Ende kommen.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, City, Age\nFROM Person\nORDER BY -- zwei Sortierkriterien\n",
@@ -290,7 +290,6 @@
       "visual": null,
       "explain": "ASC ist der Standard und muss nicht hingeschrieben werden; DESC muss explizit dastehen. Hier kommen die NULL-Städte nach allen echten Städten (SQL-Server-Verhalten). Ein Spalten-Alias ist im ORDER BY erlaubt, weil SELECT schon vor ORDER BY gelaufen ist.",
       "trap": "Die Reihenfolge der Kriterien zählt: ORDER BY Age DESC, City ASC liefert ein anderes Ergebnis als ORDER BY City ASC, Age DESC.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "ORDER BY über mehrere Spalten",
@@ -307,7 +306,8 @@
         "Zweistufige Sortierung: ORDER BY City ASC, Age DESC;",
         "Führe es aus; die Zeilen ohne Stadt sollten am Ende stehen, und innerhalb jeder Stadt sollten die Alter absteigend laufen.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-07",
@@ -345,7 +345,6 @@
       "visual": "where-animation",
       "explain": "Ohne Klammern bindet AND enger als OR: City='Tehran' OR City='Tabriz' AND Age>=30 bedeutet (Tehran) oder (Tabriz und über 30) – ein anderes Ergebnis! Auswertungsreihenfolge: zuerst NOT, dann AND, dann OR.",
       "trap": "Es gibt auch NOT BETWEEN und NOT IN; NOT nimmt erst die Bedingung und dreht dann das Ergebnis um – Achtung bei NULL in NOT IN (W7).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "AND / OR / NOT",
@@ -362,7 +361,8 @@
         "Bedingung mit Klammern: WHERE (City = 'Tehran' OR City = 'Tabriz') AND Age >= 30;",
         "Führe es aus und prüfe, dass jede Zeile Tehran/Tabriz ist und jedes Alter ≥ 30 ist.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w3-08",
@@ -373,7 +373,7 @@
         "BETWEEN"
       ],
       "difficulty": 2,
-      "story": "Die Grundoperatoren: =, <>, >, >=, und einfache Muster. Textwerte in einfachen Anführungszeichen, Zahlen ohne Anführungszeichen – ein klassischer Prüfungsfehler!",
+      "story": "Die Grundoperatoren: =, <>, >, >=, und einfache Muster. Textwerte in einfachen Anführungszeichen, Zahlen ohne Anführungszeichen – ein klassischer Anfängerfehler!",
       "task": "Gib die Personen zurück, die zwischen 28 und 37 Jahre alt sind (Grenzen inklusive) und deren Name nicht mit 'Mariam' oder 'Sara' beginnt – benutze BETWEEN und <>.",
       "db": "certdb",
       "starterSQL": "SELECT FullName, Age\nFROM Person\nWHERE -- kombiniere BETWEEN und <>\n",
@@ -398,7 +398,6 @@
       "visual": "where-animation",
       "explain": "Textwerte gehören in 'einfache Anführungszeichen' und Zahlen ohne Anführungszeichen; Age='30' zu schreiben bedeutet einen Stringvergleich und kann an manchen Stellen einen Fehler oder falsche Ergebnisse liefern. <> und != sind in T-SQL beide legal, aber <> ist gebräuchlicher.",
       "trap": "BETWEEN schließt beide Enden des Bereichs ein (Falle #7); verlangen sie „echt dazwischen“, verschiebst du die Grenzen selbst um eins.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Vergleichsoperatoren",
@@ -406,7 +405,7 @@
         },
         {
           "t": "BETWEEN",
-          "d": "Was macht er? Er baut eine „zwischen zwei Werten“-Bedingung. Seine Aufgabe: Kurzfassung für einen Bereich. Wichtiges Prüfungs-Faktum: Der Bereich ist „geschlossen“ – beide Grenzen sind dabei: BETWEEN 28 AND 37 bedeutet 28 ≤ Alter ≤ 37 (genau wie Age >= 28 AND Age <= 37).",
+          "d": "Was macht er? Er baut eine „zwischen zwei Werten“-Bedingung. Seine Aufgabe: Kurzfassung für einen Bereich. Wichtiges Faktum: Der Bereich ist „geschlossen“ – beide Grenzen sind dabei: BETWEEN 28 AND 37 bedeutet 28 ≤ Alter ≤ 37 (genau wie Age >= 28 AND Age <= 37).",
           "x": "WHERE Age BETWEEN 28 AND 37"
         },
         {
@@ -420,7 +419,8 @@
         "Namensbedingung mit AND: AND FullName NOT LIKE 'Mariam%' AND FullName NOT LIKE 'Sara%'",
         "Führe es aus und prüfe, dass die Grenzen 28 und 37 dabei sind und Mariam/Sara weg sind.",
         "Schicke deine Antwort ab."
-      ]
+      ],
+      "weight": 3
     }
   ]
 }

@@ -35,7 +35,6 @@
       "visual": "join-animation",
       "explain": "INNER JOIN brings back only the matches; a customer without orders and an order without a customer are dropped. Table aliases in a JOIN are practically mandatory.",
       "trap": "Don't forget the ON condition; a JOIN without ON gives a syntax error.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "What Does JOIN Mean?",
@@ -52,7 +51,8 @@
         "Connect: INNER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Run it; customers without orders must not appear (INNER!).",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-02",
@@ -87,7 +87,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN = LEFT OUTER JOIN. Unmatched left rows come once with NULLs; rows with multiple matches repeat once per match (one customer's double orders).",
       "trap": "The number of rows a LEFT JOIN returns can be greater than the number of rows in the left table (because of multiple matches).",
-      "examWeight": 3,
       "teach": [
         {
           "t": "LEFT JOIN",
@@ -103,7 +102,8 @@
         "Write the same INNER query but instead of INNER write: LEFT JOIN",
         "Run it; this time the customers without orders come too, and their OrderID is NULL.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-03",
@@ -138,7 +138,6 @@
       "visual": "join-animation",
       "explain": "RIGHT JOIN = RIGHT OUTER JOIN; the same LEFT JOIN with the roles swapped. Any RIGHT JOIN can be written as an equivalent LEFT JOIN — just swap the two tables.",
       "trap": "In answer keys, writing the LEFT equivalent of a RIGHT is usually accepted too; but if the question explicitly asks for RIGHT JOIN, write exactly that.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "RIGHT JOIN",
@@ -151,7 +150,8 @@
         "Connect: RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Run it; all the orders must come back (even if their customer isn't in the list).",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-04",
@@ -186,7 +186,6 @@
       "visual": "join-animation",
       "explain": "FULL OUTER JOIN = the matches + unmatched lefts + unmatched rights. It's the equivalent of UNIONing the LEFT JOIN and RIGHT JOIN results (with the duplicate matches removed).",
       "trap": "FULL OUTER JOIN is the rarest kind; if you mistake its answer for INNER, you lose the unmatched rows.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "FULL OUTER JOIN",
@@ -195,7 +194,7 @@
         },
         {
           "t": "INNER / LEFT / RIGHT / FULL in One Line",
-          "d": "INNER: only the pairs. LEFT: all of the left. RIGHT: all of the right. FULL: all of both. Exam routine: first ask 'who must appear even without a pair?', then pick the JOIN type."
+          "d": "INNER: only the pairs. LEFT: all of the left. RIGHT: all of the right. FULL: all of both. Rule of thumb: first ask 'who must appear even without a pair?', then pick the JOIN type."
         }
       ],
       "steps": [
@@ -203,7 +202,8 @@
         "Connect: FULL OUTER JOIN Orders o ON c.CustomerID = o.CustomerID;",
         "Run it; customers without orders and orders without customers must both come with NULLs.",
         "Submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-05",
@@ -244,7 +244,6 @@
       "visual": "join-animation",
       "explain": "LEFT JOIN + IS NULL is exactly the anti-join; it's the equivalent of NOT EXISTS, but watch out for a NULL-able condition column in NOT IN.",
       "trap": "If you put the right table's condition in ON instead of WHERE, the result changes: ON o.OrderID IS NULL means filter at match time, not after — try it!",
-      "examWeight": 3,
       "teach": [
         {
           "t": "The anti-join Pattern",
@@ -261,7 +260,8 @@
         "LEFT JOIN Orders o ON c.CustomerID = o.CustomerID",
         "Filter: WHERE o.OrderID IS NULL; — only the order-less ones.",
         "Run it and submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-06",
@@ -296,7 +296,6 @@
       "visual": "join-animation",
       "explain": "JOINs run left to right in order: each JOIN's result becomes the left table of the next JOIN. With INNER, the order of JOINs doesn't change the result, but it changes readability.",
       "trap": "In a three-table JOIN, always reference same-named columns (like UnitPrice living in two tables) with the full alias, otherwise you get 'ambiguous column'.",
-      "examWeight": 3,
       "teach": [
         {
           "t": "Three-Table and Bigger JOINs",
@@ -315,7 +314,8 @@
         "Third JOIN: INNER JOIN Products p ON p.ProductID = od.ProductID",
         "Filter and order: WHERE o.OrderID <= 3 ORDER BY o.OrderID;",
         "Run it and submit your answer."
-      ]
+      ],
+      "weight": 3
     },
     {
       "id": "w6-07",
@@ -351,7 +351,6 @@
       "visual": "join-animation",
       "explain": "Without aliases, JOINing a table with itself is impossible because the references become ambiguous. The same pattern applies in org charts, tree categorizations and genealogy tables.",
       "trap": "Without LEFT JOIN, the manager-less employees (Nancy and Andrew) disappear from the output.",
-      "examWeight": 2,
       "teach": [
         {
           "t": "Self-join — a Table with Itself",
@@ -368,7 +367,8 @@
         "LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;",
         "Run it; the manager-less ones with Manager=NULL must come too.",
         "Submit your answer. (This level is a bonus — an extra star!)"
-      ]
+      ],
+      "weight": 2
     }
   ]
 }
