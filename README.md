@@ -1,1 +1,1 @@
-# LearnSQLServer
+# LearnSQL
