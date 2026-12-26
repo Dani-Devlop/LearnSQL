@@ -414,7 +414,23 @@ code, pre { font-family: var(--font-code); }
 :root[data-theme='light'] .cm-s-sqlfa .cm-number { color: #098658; }
 :root[data-theme='light'] .cm-s-sqlfa .cm-comment { color: #008000; }
 :root[data-theme='light'] .cm-s-sqlfa .cm-variable, :root[data-theme='light'] .cm-s-sqlfa .cm-variable-2 { color: #001080; }
-.CodeMirror-hints { font-family: var(--font-code); z-index: 100; }
+.CodeMirror-hints {
+  font-family: var(--font-code);
+  z-index: 1000;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+  max-height: 250px;
+  overflow-y: auto;
+}
+.CodeMirror-hint { color: var(--text); }
+li.CodeMirror-hint-active { background: var(--accent); color: #fff; }
+/* اهداف لمسی بزرگ‌تر برای موبایل — پاپ‌آپ کوچک روی گوشی قابل تپ نیست */
+@media (pointer: coarse) {
+  .CodeMirror-hints { max-height: 38vh; min-width: 190px; }
+  .CodeMirror-hint { padding: 9px 16px; font-size: 15px; line-height: 1.4; }
+}
 
 /* ---------- تب‌ها و گرید ---------- */
 .tabs { display: flex; gap: 2px; padding: 0 10px; border-top: 1px solid var(--border); flex-shrink: 0; background: var(--panel); }

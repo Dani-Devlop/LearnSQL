@@ -28,32 +28,65 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
   });
   cm.setSize('100%', '100%');
 
-  // autocomplete با اسکیمای دیتابیس جاری
-  cm.on('inputRead', (cmInstance, change) => {
-    if (change.text && /^[A-Za-z_.\[\]]$/.test(change.text[0])) {
-      cmInstance.showHint({ completeSingle: false, hint: hintFn });
-    }
+  // autocomplete با اسکیمای دیتابیس جاری — دسکتاپ (inputRead) + موبایل (compositionend/keyup)
+  let hintTimer = null;
+  function scheduleHint(extraDelay = 0) {
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => {
+      hintTimer = null;
+      try { cm.showHint({ hint: hintFn, completeSingle: false }); } catch (_) { /* ignore */ }
+    }, 90 + extraDelay);
+  }
+  // پاپ‌آپ فقط بعد از نویسه‌های معنادار باز شود (حرف، نقطه، براکت) — نه بعد از فاصله یا دیجیت
+  function lastCharIsTrigger() {
+    const cur = cm.getCursor();
+    const line = cm.getLine(cur.line) || '';
+    return /^[A-Za-z_.\[\]]$/.test(line.slice(cur.ch - 1, cur.ch));
+  }
+
+  cm.on('inputRead', () => { if (lastCharIsTrigger()) scheduleHint(); });
+  // کیبورد مجازی موبایل از composition استفاده می‌کند؛ CM سیگنال داخلی برای آن نمی‌فرستد
+  cm.getInputField().addEventListener('compositionend', () => { if (lastCharIsTrigger()) scheduleHint(120); });
+  // پشتیبانِ موبایل: رویداد keyup روی wrapper ادیتور
+  cm.getWrapperElement().addEventListener('keyup', (e) => {
+    if (e.key && e.key.length === 1 && /^[A-Za-z_.\[\]]$/.test(e.key)) scheduleHint(60);
   });
+
+  // نگاشت alias → جدول از متنِ کوئری جاری (FROM Customers c / JOIN Orders o)
+  function aliasMap(text, tables) {
+    const map = {};
+    const re = /\b(?:FROM|JOIN)\s+([A-Za-z_][\w]*)\s*(?:AS\s+)?([A-Za-z_][\w]*)?/gi;
+    const stop = /^(ON|WHERE|GROUP|ORDER|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|AS|SET|HAVING|UNION|VALUES)$/i;
+    let m;
+    while ((m = re.exec(text))) {
+      const tbl = Object.keys(tables).find(k => k.toLowerCase() === m[1].toLowerCase());
+      if (!tbl) continue;
+      map[m[1].toLowerCase()] = tbl;
+      if (m[2] && !stop.test(m[2])) map[m[2].toLowerCase()] = tbl;
+    }
+    return map;
+  }
 
   function hintFn(editor) {
     const tables = (schemaProvider && schemaProvider()) || {};
     const keywords = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'LIKE', 'IS NULL', 'IS NOT NULL', 'BETWEEN', 'IN', 'TOP', 'PERCENT', 'WITH TIES', 'ORDER BY', 'ASC', 'DESC', 'GROUP BY', 'HAVING', 'AS', 'DISTINCT', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN', 'ON', 'UNION', 'UNION ALL', 'CASE WHEN', 'THEN', 'ELSE', 'END', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'CREATE TABLE', 'CREATE VIEW', 'ALTER TABLE', 'DROP TABLE', 'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'NOT NULL', 'IDENTITY', 'USE', 'GO', 'SUM', 'COUNT', 'AVG', 'MIN', 'MAX', 'GETDATE', 'ISNULL', 'COALESCE', 'LEN', 'UPPER', 'LOWER', 'SUBSTRING', 'CAST', 'CONVERT', 'DATEADD', 'DATEDIFF', 'DATEPART', 'DECLARE', 'EXEC', 'SCOPE_IDENTITY', 'VIEW', 'PROCEDURE'];
     const cur = editor.getCursor();
+    const line = editor.getLine(cur.line) || '';
+    const end = cur.ch;
+    // نقطه: جدول/alias قبل از نقطه → لیست ستون‌ها (مثل Customers. یا c.)
+    const before = line.slice(0, end);
+    const dotMatch = before.match(/([A-Za-z_][\w]*)\.\s*$/);
+    if (dotMatch) {
+      const amap = aliasMap(editor.getValue(), tables);
+      const tbl = amap[dotMatch[1].toLowerCase()];
+      const cols = tbl && tables[tbl] ? tables[tbl] : [];
+      return { list: cols.map(c => ({ text: c, displayText: c })), from: { line: cur.line, ch: end }, to: cur };
+    }
     const token = editor.getTokenAt(cur);
     const start = token.start;
-    const end = cur.ch;
-    const line = editor.getLine(cur.line);
     let word = line.slice(start, end).trim();
     let from = { line: cur.line, ch: start };
     if (!word) {
-      // کلمهٔ قبل از نقطه: جدول
-      const before = line.slice(0, end);
-      const dotMatch = before.match(/([A-Za-z_][\w]*)\.\s*$/);
-      if (dotMatch) {
-        const t = Object.keys(tables).find(k => k.toLowerCase() === dotMatch[1].toLowerCase());
-        const list = t ? tables[t].map(c => ({ text: c, displayText: c })) : [];
-        return { list, from: { line: cur.line, ch: end }, to: cur };
-      }
       from = { line: cur.line, ch: end };
     } else {
       from = { line: cur.line, ch: start };
