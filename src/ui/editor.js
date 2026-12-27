@@ -28,28 +28,25 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
   });
   cm.setSize('100%', '100%');
 
-  // autocomplete با اسکیمای دیتابیس جاری — دسکتاپ (inputRead) + موبایل (compositionend/keyup)
-  let hintTimer = null;
-  function scheduleHint(extraDelay = 0) {
-    if (hintTimer) clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => {
-      hintTimer = null;
-      try { cm.showHint({ hint: hintFn, completeSingle: false }); } catch (_) { /* ignore */ }
-    }, 90 + extraDelay);
-  }
-  // پاپ‌آپ فقط بعد از نویسه‌های معنادار باز شود (حرف، نقطه، براکت) — نه بعد از فاصله یا دیجیت
-  function lastCharIsTrigger() {
-    const cur = cm.getCursor();
-    const line = cm.getLine(cur.line) || '';
-    return /^[A-Za-z_.\[\]]$/.test(line.slice(cur.ch - 1, cur.ch));
-  }
+  // autocomplete — همان تریگر اثبات‌شدهٔ نسخهٔ اصلی: هر حرفِ تایپ‌شده، فوری پاپ‌آپ (دسکتاپ و موبایلِ تایپ مستقیم)
+  cm.on('inputRead', (cmInstance, change) => {
+    if (change.text && change.text.length === 1 && /^[A-Za-z_.\[\]]$/.test(change.text[0])) {
+      cmInstance.showHint({ completeSingle: false, hint: hintFn });
+    }
+  });
 
-  cm.on('inputRead', () => { if (lastCharIsTrigger()) scheduleHint(); });
-  // کیبورد مجازی موبایل از composition استفاده می‌کند؛ CM سیگنال داخلی برای آن نمی‌فرستد
-  cm.getInputField().addEventListener('compositionend', () => { if (lastCharIsTrigger()) scheduleHint(120); });
-  // پشتیبانِ موبایل: رویداد keyup روی wrapper ادیتور
-  cm.getWrapperElement().addEventListener('keyup', (e) => {
-    if (e.key && e.key.length === 1 && /^[A-Za-z_.\[\]]$/.test(e.key)) scheduleHint(60);
+  // کیبورد مجازی با autocorrect/فارسی: کلمه با composition یک‌جا ثبت می‌شود و inputRead تک‌حرفی نمی‌گیرد؛
+  // بعد از ثبتِ کلمه — و بعد از اینکه CM متن را به سند اعمال کرد — پاپ‌آپ باز شود.
+  // چک داخل setTimeout انجام می‌شود تا با اعمال async متن رِیس نکند؛ تایمر مشترک هم ندارد که مسیر اصلی را خراب کند.
+  cm.getInputField().addEventListener('compositionend', () => {
+    setTimeout(() => {
+      if (cm.state.completionActive) return; // پاپ‌آپ باز است؛ show-hint خودش با تغییر سند آپدیت می‌کند
+      const cur = cm.getCursor();
+      const line = cm.getLine(cur.line) || '';
+      if (/^[A-Za-z_.\[\]]$/.test(line.slice(cur.ch - 1, cur.ch))) {
+        cm.showHint({ completeSingle: false, hint: hintFn });
+      }
+    }, 160);
   });
 
   // نگاشت alias → جدول از متنِ کوئری جاری (FROM Customers c / JOIN Orders o)
