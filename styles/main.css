@@ -417,6 +417,8 @@ code, pre { font-family: var(--font-code); }
 .CodeMirror-hints {
   font-family: var(--font-code);
   z-index: 1000;
+  direction: ltr; /* کد LTR است؛ در صفحهٔ RTL وارونه نشان داده نمی‌شود */
+  text-align: left;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;

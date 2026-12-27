@@ -2,7 +2,7 @@
 
 import { Engine } from '../core/engine-wasm.js';
 import { t, initI18n } from '../core/i18n.js';
-import { createEditor } from './editor.js?v=11';
+import { createEditor } from './editor.js?v=13';
 import { renderGrid } from './grid.js';
 import { renderVisualization } from './visualizations/viz.js';
 import { resetSchemaViz } from './visualizations/schema-viz.js';

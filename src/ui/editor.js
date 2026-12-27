@@ -6,7 +6,15 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
   const hasCM = typeof window !== 'undefined' && window.CodeMirror;
   if (!hasCM) return createFallback(container, { value, onRun, onSubmit, placeholder });
 
-  const cm = window.CodeMirror(container, {
+  // دستگاه لمسی واقعی: pointer:coarse (اصلی‌ترین نشانه) یا UA موبایل
+  function isTouchLike() {
+    return (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) ||
+           /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  }
+
+  // گزینه‌های CodeMirror — کلید inputStyle فقط وقتی ست می‌شود که دستگاه لمسی است؛
+  // پاس‌دادن صریح undefined باعث خطای inputStyles[undefined] در CM5 می‌شود
+  const cmOptions = {
     value,
     mode: 'text/x-sql',
     theme: 'sqlfa',
@@ -25,29 +33,35 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
       'Shift-Cmd-Enter': () => onSubmit && onSubmit(),
       'Ctrl-Space': 'autocomplete',
     },
-  });
+  };
+  // تشخیص موبایل در CM فقط با UA است و بعضی مرورگرها (مثل Brave با shield) UA را دستکاری می‌کنند؛
+  // pointer:coarse مطمئن‌ترین نشانهٔ دستگاه لمسی است — همان حالتی که CM برای موبایل واقعی انتخاب می‌کند
+  if (isTouchLike()) cmOptions.inputStyle = 'contenteditable';
+  const cm = window.CodeMirror(container, cmOptions);
   cm.setSize('100%', '100%');
 
-  // autocomplete — همان تریگر اثبات‌شدهٔ نسخهٔ اصلی: هر حرفِ تایپ‌شده، فوری پاپ‌آپ (دسکتاپ و موبایلِ تایپ مستقیم)
-  cm.on('inputRead', (cmInstance, change) => {
-    if (change.text && change.text.length === 1 && /^[A-Za-z_.\[\]]$/.test(change.text[0])) {
-      cmInstance.showHint({ completeSingle: false, hint: hintFn });
-    }
-  });
+  // ---------- autocomplete ----------
+  // واقعیت موبایل (CodeMirror روی موبایل inputStyle=contenteditable است):
+  //  ۱) حین composition (کیبورد مجازی همیشه کلمه را با suggestion-strip «می‌سازد») CM رویداد input را نادیده می‌گیرد
+  //     و سند هنوز متن را ندارد → inputRead اصلاً فایر نمی‌شود.
+  //  ۲) اعمال متن به سند از مسیر pollContent→replaceRange انجام می‌شود که inputRead نمی‌دهد.
+  //  ۳) کیبورد مجازی keypress واقعی نمی‌فرستد.
+  // پس سه مسیر مستقل لازم است: inputRead (دسکتاپ/سخت‌افزاری)، compositionupdate (ساجست زنده حین تایپ موبایل)،
+  // و compositionend + keyup (کلمه‌های کام‌شده و کیبوردهای بدون composition).
 
-  // کیبورد مجازی با autocorrect/فارسی: کلمه با composition یک‌جا ثبت می‌شود و inputRead تک‌حرفی نمی‌گیرد؛
-  // بعد از ثبتِ کلمه — و بعد از اینکه CM متن را به سند اعمال کرد — پاپ‌آپ باز شود.
-  // چک داخل setTimeout انجام می‌شود تا با اعمال async متن رِیس نکند؛ تایمر مشترک هم ندارد که مسیر اصلی را خراب کند.
-  cm.getInputField().addEventListener('compositionend', () => {
-    setTimeout(() => {
-      if (cm.state.completionActive) return; // پاپ‌آپ باز است؛ show-hint خودش با تغییر سند آپدیت می‌کند
-      const cur = cm.getCursor();
-      const line = cm.getLine(cur.line) || '';
-      if (/^[A-Za-z_.\[\]]$/.test(line.slice(cur.ch - 1, cur.ch))) {
-        cm.showHint({ completeSingle: false, hint: hintFn });
-      }
-    }, 160);
-  });
+  const WORD_CHAR = /[A-Za-z0-9_.\[\]]/;
+  const isTouch = isTouchLike();
+
+  function buildList(wordLower, tables) {
+    const keywords = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'LIKE', 'IS NULL', 'IS NOT NULL', 'BETWEEN', 'IN', 'TOP', 'PERCENT', 'WITH TIES', 'ORDER BY', 'ASC', 'DESC', 'GROUP BY', 'HAVING', 'AS', 'DISTINCT', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN', 'ON', 'UNION', 'UNION ALL', 'CASE WHEN', 'THEN', 'ELSE', 'END', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'CREATE TABLE', 'CREATE VIEW', 'ALTER TABLE', 'DROP TABLE', 'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'NOT NULL', 'IDENTITY', 'USE', 'GO', 'SUM', 'COUNT', 'AVG', 'MIN', 'MAX', 'GETDATE', 'ISNULL', 'COALESCE', 'LEN', 'UPPER', 'LOWER', 'SUBSTRING', 'CAST', 'CONVERT', 'DATEADD', 'DATEDIFF', 'DATEPART', 'DECLARE', 'EXEC', 'SCOPE_IDENTITY', 'VIEW', 'PROCEDURE'];
+    const list = [];
+    for (const kw of keywords) if (kw.toLowerCase().startsWith(wordLower)) list.push({ text: kw, displayText: kw });
+    for (const tn of Object.keys(tables)) {
+      if (tn.toLowerCase().startsWith(wordLower)) list.push({ text: tn, displayText: tn + ' ' + t('ed.table') });
+      for (const c of tables[tn]) if (c.toLowerCase().startsWith(wordLower)) list.push({ text: c, displayText: c + ' (' + tn + ')' });
+    }
+    return list;
+  }
 
   // نگاشت alias → جدول از متنِ کوئری جاری (FROM Customers c / JOIN Orders o)
   function aliasMap(text, tables) {
@@ -64,39 +78,166 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
     return map;
   }
 
+  // ستون‌های جدول/alias برای حالت «نقطه» (Customers. یا c.)
+  // اول alias/جدول از متن سند، اگر پیدا نشد خودِ نام قبل از نقطه (حین composition سند هنوز کامل نیست)
+  function columnsFor(prefixWord, tables, docText) {
+    const dotMatch = prefixWord.match(/([A-Za-z_][\w]*)\.\s*$/);
+    if (!dotMatch) return null;
+    const name = dotMatch[1].toLowerCase();
+    const amap = aliasMap(docText, tables);
+    const tbl = amap[name] || Object.keys(tables).find(k => k.toLowerCase() === name);
+    const cols = tbl && tables[tbl] ? tables[tbl] : [];
+    return cols.map(c => ({ text: c, displayText: c }));
+  }
+
   function hintFn(editor) {
     const tables = (schemaProvider && schemaProvider()) || {};
-    const keywords = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'LIKE', 'IS NULL', 'IS NOT NULL', 'BETWEEN', 'IN', 'TOP', 'PERCENT', 'WITH TIES', 'ORDER BY', 'ASC', 'DESC', 'GROUP BY', 'HAVING', 'AS', 'DISTINCT', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN', 'ON', 'UNION', 'UNION ALL', 'CASE WHEN', 'THEN', 'ELSE', 'END', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'CREATE TABLE', 'CREATE VIEW', 'ALTER TABLE', 'DROP TABLE', 'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'NOT NULL', 'IDENTITY', 'USE', 'GO', 'SUM', 'COUNT', 'AVG', 'MIN', 'MAX', 'GETDATE', 'ISNULL', 'COALESCE', 'LEN', 'UPPER', 'LOWER', 'SUBSTRING', 'CAST', 'CONVERT', 'DATEADD', 'DATEDIFF', 'DATEPART', 'DECLARE', 'EXEC', 'SCOPE_IDENTITY', 'VIEW', 'PROCEDURE'];
     const cur = editor.getCursor();
     const line = editor.getLine(cur.line) || '';
     const end = cur.ch;
-    // نقطه: جدول/alias قبل از نقطه → لیست ستون‌ها (مثل Customers. یا c.)
     const before = line.slice(0, end);
-    const dotMatch = before.match(/([A-Za-z_][\w]*)\.\s*$/);
-    if (dotMatch) {
-      const amap = aliasMap(editor.getValue(), tables);
-      const tbl = amap[dotMatch[1].toLowerCase()];
-      const cols = tbl && tables[tbl] ? tables[tbl] : [];
-      return { list: cols.map(c => ({ text: c, displayText: c })), from: { line: cur.line, ch: end }, to: cur };
-    }
+    const cols = columnsFor(before, tables, editor.getValue());
+    if (cols && cols.length) return guardPick({ list: cols, from: { line: cur.line, ch: end }, to: cur });
     const token = editor.getTokenAt(cur);
-    const start = token.start;
-    let word = line.slice(start, end).trim();
-    let from = { line: cur.line, ch: start };
-    if (!word) {
-      from = { line: cur.line, ch: end };
-    } else {
-      from = { line: cur.line, ch: start };
+    let word = line.slice(token.start, end).trim();
+    // اگر متن با نقطه تمام می‌شود ولی alias/جدولی پیدا نشد (مثل dbo. یا نامِ اشتباه) →
+    // به‌جای لیست خالی، همهٔ جدول‌ها را پیشنهاد بده (اسکما-کوالیفای: dbo.Customers)
+    if (!word || word === '.') {
+      const dm = before.match(/([A-Za-z_][\w]*)\.\s*$/);
+      if (dm) {
+        const tbls = Object.keys(tables).map(tn => ({ text: tn, displayText: tn + ' ' + t('ed.table') }));
+        return guardPick({ list: tbls, from: { line: cur.line, ch: end }, to: cur });
+      }
     }
-    const list = [];
-    const w = word.toLowerCase();
-    for (const kw of keywords) if (kw.toLowerCase().startsWith(w)) list.push({ text: kw, displayText: kw });
-    for (const tn of Object.keys(tables)) {
-      if (tn.toLowerCase().startsWith(w)) list.push({ text: tn, displayText: tn + ' ' + t('ed.table') });
-      for (const c of tables[tn]) if (c.toLowerCase().startsWith(w)) list.push({ text: c, displayText: c + ' (' + tn + ')' });
-    }
-    return { list, from, to: cur };
+    const from = word ? { line: cur.line, ch: token.start } : { line: cur.line, ch: end };
+    return guardPick({ list: buildList(word.toLowerCase(), tables), from, to: cur });
   }
+
+  // ساجست بر اساس «کلمهٔ در حال ساخت» — حین composition سند هنوز متن را ندارد، پس از خودِ کلمه استفاده می‌کنیم
+  // اگر CM محدودهٔ composition را روی متن موجود نشانه گذاری کرده (تصحیح خودکارِ کلمهٔ قبلی)، جایگزینی همان محدوده
+  function compositionRange(editor) {
+    try {
+      const comp = editor.display.input.composing;
+      if (comp && comp.range) {
+        const pos = comp.range.find();
+        if (pos && pos.from && pos.to && (pos.from.line !== pos.to.line || pos.from.ch !== pos.to.ch)) return pos;
+      }
+    } catch { /* بی‌اهمیت */ }
+    return null;
+  }
+
+  function hintsForWord(word, editor) {
+    const tables = (schemaProvider && schemaProvider()) || {};
+    const docText = editor ? editor.getValue() : '';
+    const cur = editor.getCursor();
+    const crange = compositionRange(editor);
+    const from = crange ? crange.from : cur;
+    const to = crange ? crange.to : cur;
+    const cols = columnsFor(word, tables, docText);
+    if (cols && cols.length) return guardPick({ list: cols, from, to });
+    const clean = word.replace(/[^\w]*$/, '');
+    return guardPick({ list: buildList(clean.toLowerCase(), tables), from, to });
+  }
+
+  // باز کردن پاپ‌آپ فقط وقتی باز نیست و لیست خالی نیست (لیست خالی = بدون پاپ‌آپ، بدون state خراب)
+  // pickGuard: بعد از انتخاب یک آیتم، باز شدن مجدد فوری را چند صد میلی‌ثانیه بخوابان
+  let pickGuardUntil = 0;
+  function markPick() { pickGuardUntil = Date.now() + 600; }
+  function guardPick(data) { if (window.CodeMirror && CodeMirror.on) CodeMirror.on(data, 'pick', markPick); return data; }
+
+  function openHint(respectPickGuard) {
+    if (respectPickGuard && Date.now() < pickGuardUntil) return;
+    if (cm.state.completionActive && cm.state.completionActive.widget) return; // باز است؛ CM خودش با تغییر سند به‌روز می‌کند
+    // در تریگرهای سند-محور (compositionend / input DOM / نظرسنجی): فقط وقتی نویسهٔ قبل از
+    // مکان‌نما حرف/نقطه/براکت است پاپ‌آپ باز شود؛ بعد از فاصله یا پرانتز لیستِ کاملِ بی‌فیلتر مزاحم است
+    if (respectPickGuard) {
+      const cur = cm.getCursor();
+      const lineText = cm.getLine(cur.line) || '';
+      const ch = lineText.charAt(cur.ch - 1);
+      if (!(ch && WORD_CHAR.test(ch))) return;
+    }
+    const data = hintFn(cm);
+    if (data.list.length) cm.showHint({ completeSingle: false, completeOnSingleClick: isTouch, hint: hintFn });
+  }
+
+  // حین composition سند تغییر نمی‌کند → cursorActivity فایر نمی‌شود → باید خودمان هر بار تازه کنیم.
+  // اگر پاپ‌آپ قبلاً باز است، اول ببند (وگرنه CM لیستِ کهنه را نگه می‌دارد و کلمهٔ در حال ساخت جلو می‌رود)
+  function openHintForWord(word) {
+    const w = (word || '').trim();
+    if (!w || !WORD_CHAR.test(w.slice(-1))) return;
+    const data = hintsForWord(w, cm);
+    if (!data.list.length) {
+      if (cm.state.completionActive) cm.state.completionActive.close();
+      return;
+    }
+    if (cm.state.completionActive && cm.state.completionActive.widget) {
+      try { cm.state.completionActive.widget.close(); } catch { /* noop */ }
+      cm.state.completionActive = null;
+    }
+    cm.showHint({ completeSingle: false, completeOnSingleClick: isTouch, hint: () => hintsForWord(w, cm) });
+  }
+
+  // مسیر ۱ — دسکتاپ و کیبورد سخت‌افزاری: هر ورود متن که با حرف/نقطه/براکت تمام شود
+  cm.on('inputRead', (cmInstance, change) => {
+    if (!change.text || !change.text.length) return;
+    const last = change.text[change.text.length - 1];
+    if (last && WORD_CHAR.test(last.slice(-1))) openHint();
+  });
+
+  // مسیر ۲ — ساجست زنده حین تایپ با کیبورد مجازی (Gboard/SwiftKey همیشه composition دارند)
+  const inputField = cm.getInputField();
+  let composeTimer = null;
+  let composeWord = '';
+  inputField.addEventListener('compositionupdate', (e) => {
+    composeWord = (e && e.data) || '';
+    if (composeTimer) clearTimeout(composeTimer);
+    composeTimer = setTimeout(() => {
+      composeTimer = null;
+      if (cm.state.focused) openHintForWord(composeWord);
+    }, 100);
+  });
+
+  // مسیر ۳ — پایان کلمه: سند این‌جا (بعد از ۸۰ms خواندن DOM) همگام است؛ پاپ‌آپِ composition را ببند و بر اساس سند باز کن
+  inputField.addEventListener('compositionend', () => {
+    composeWord = '';
+    if (composeTimer) { clearTimeout(composeTimer); composeTimer = null; }
+    if (cm.state.completionActive) cm.state.completionActive.close();
+    setTimeout(() => { if (cm.state.focused) openHint(true); }, 150);
+  });
+
+  // مسیر ۴ — کیبوردهایی که بدون composition مستقیم می‌نویسند: بعد از keyup سند همگام شده است
+  cm.on('keyup', (cmInstance, e) => {
+    if (!e || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key && e.key.length === 1 && WORD_CHAR.test(e.key)) setTimeout(openHint, 90);
+  });
+
+  // مسیر ۵ — رویداد سطح DOM «input» روی خودِ فیلد ورودی: با inputStyle=contenteditable روی موبایل،
+  // هر نوع درج (با یا بدون composition) روی همین نود فایر می‌شود؛ مطمئن‌ترین سیگنالِ مستقل از CM
+  let domInputTimer = null;
+  inputField.addEventListener('input', () => {
+    if (domInputTimer) clearTimeout(domInputTimer);
+    domInputTimer = setTimeout(() => { domInputTimer = null; if (cm.state.focused) openHint(true); }, 90);
+  });
+
+  // مسیر ۶ — نگهبانِ نظرسنجی (آخرین خط دفاعی): بعضی کیبوردها/مرورگرها هیچ‌کدام از رویدادهای بالا را
+  // نمی‌دهند. تا وقتی ادیتور فوکوس دارد، هر ۱۵۰ms متن سند + مکان‌نما را با اسنپ‌شات قبلی مقایسه
+  // می‌کنیم؛ اگر عوض شده باشد و نویسهٔ قبل از مکان‌نما حرف/نقطه/براکت باشد، ساجست باز می‌شود.
+  // حین composition سند کهنه است → اسنپ‌شات عوض نمی‌شود → تداخلی پیش نمی‌آید.
+  let pollSnap = '';
+  setInterval(() => {
+    try {
+      if (!cm.state.focused) { pollSnap = ''; return; }
+      const cur = cm.getCursor();
+      const snap = cm.getValue() + '|' + cur.line + ':' + cur.ch;
+      if (snap === pollSnap) return;
+      const wasLive = pollSnap !== '';
+      pollSnap = snap;
+      if (!wasLive) return; // اولین اسنپ‌شات بعد از فوکوس، تریگر نیست
+      const lineText = cm.getLine(cur.line) || '';
+      const ch = lineText.charAt(cur.ch - 1);
+      if (ch && WORD_CHAR.test(ch)) openHint(true);
+    } catch { /* noop */ }
+  }, 150);
 
   return {
     getValue: () => cm.getValue(),

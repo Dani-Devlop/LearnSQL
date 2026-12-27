@@ -4,7 +4,7 @@ import { Engine } from '../core/engine-wasm.js';
 import { ServerEngine } from '../core/engine-server.js';
 import { validateLevel } from '../core/validator.js';
 import { t, getLang, initI18n, setLang, fetchLocalized, LANGS } from '../core/i18n.js';
-import { createEditor } from './editor.js?v=11';
+import { createEditor } from './editor.js?v=13';
 import { renderGrid, renderDiff, setSchemaFormatter } from './grid.js';
 import { renderTree } from './level-tree.js';
 import { showLevelIntro, toast, confirmDialog, showWorldComplete, showGlossary, showTour, showPathPicker } from './dialogs.js';
@@ -219,6 +219,7 @@ function wireHeader() {
   $('#lang-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     langMenu.classList.toggle('hidden');
+    if (!langMenu.classList.contains('hidden')) clampMenuInViewport(langMenu);
   });
   document.addEventListener('click', (e) => {
     if (!langMenu.classList.contains('hidden') && !langMenu.contains(e.target) && e.target.id !== 'lang-btn') {
@@ -237,9 +238,30 @@ function wireHeader() {
 
   // دکمهٔ «⋯ بیشتر»
   const moreMenu = $('#more-menu');
+  // منوی شناور هرگز نباید از لبه‌های صفحه بیرون بزند (موبایل: کاربر فقط «یه گوشه» می‌بیند
+  // و تپ روی آیتم‌ها هم عملاً کار نمی‌کند) — بعد از باز شدن، داخل ویوپورت clamp می‌کنیم
+  function clampMenuInViewport(menu) {
+    menu.style.transform = '';
+    menu.style.top = '';
+    menu.style.bottom = '';
+    const r = menu.getBoundingClientRect();
+    let dx = 0;
+    if (r.right > window.innerWidth - 8) dx = window.innerWidth - 8 - r.right;
+    if (r.left + dx < 8) dx = 8 - r.left;
+    if (dx) menu.style.transform = 'translateX(' + dx + 'px)';
+    const r2 = menu.getBoundingClientRect();
+    if (r2.top < 8) { // بالا جا نشد → به‌سمت پایین باز کن
+      menu.style.bottom = 'auto';
+      menu.style.top = 'calc(100% + 8px)';
+    } else if (r2.bottom > window.innerHeight - 8) { // پایین جا نشد → به‌سمت بالا باز کن
+      menu.style.top = 'auto';
+      menu.style.bottom = 'calc(100% + 8px)';
+    }
+  }
   $('#btn-more').addEventListener('click', (e) => {
     e.stopPropagation();
     moreMenu.classList.toggle('hidden');
+    if (!moreMenu.classList.contains('hidden')) clampMenuInViewport(moreMenu);
   });
   document.addEventListener('click', (e) => {
     if (!moreMenu.classList.contains('hidden') && !moreMenu.contains(e.target) && e.target.id !== 'btn-more') {
