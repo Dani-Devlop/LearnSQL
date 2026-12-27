@@ -506,5 +506,6 @@
   "dbview.title": "Database {db} — {n} tables",
   "dbview.noTable": "No tables in this database yet — run a CREATE TABLE first.",
   "dbview.cols": "columns",
-  "dbview.limit": "first {n} rows"
+  "dbview.limit": "first {n} rows",
+  "prog.storageLimited": "Normal browser storage is unavailable; your progress is kept inside the page URL. To keep progress, refresh this same page address."
 }

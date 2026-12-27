@@ -506,5 +506,6 @@
   "dbview.title": "Datenbank {db} — {n} Tabellen",
   "dbview.noTable": "Noch keine Tabellen in dieser Datenbank — führe zuerst ein CREATE TABLE aus.",
   "dbview.cols": "Spalten",
-  "dbview.limit": "erste {n} Zeilen"
+  "dbview.limit": "erste {n} Zeilen",
+  "prog.storageLimited": "Normaler Browser-Speicher ist nicht verfügbar; dein Fortschritt wird in der Seiten-URL gespeichert. Zum Behalten lade dieselbe Adresse neu."
 }

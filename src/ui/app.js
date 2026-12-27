@@ -4,10 +4,10 @@ import { Engine } from '../core/engine-wasm.js';
 import { ServerEngine } from '../core/engine-server.js';
 import { validateLevel } from '../core/validator.js';
 import { t, getLang, initI18n, setLang, fetchLocalized, LANGS } from '../core/i18n.js';
-import { createEditor } from './editor.js?v=17';
+import { createEditor } from './editor.js?v=18';
 import { renderGrid, renderDiff, setSchemaFormatter } from './grid.js';
 import { renderTree } from './level-tree.js';
-import { showLevelIntro, toast, confirmDialog, showWorldComplete, showGlossary, showTour, showPathPicker } from './dialogs.js?v=17';
+import { showLevelIntro, toast, confirmDialog, showWorldComplete, showGlossary, showTour, showPathPicker } from './dialogs.js?v=18';
 import { renderVisualization } from './visualizations/viz.js';
 import { resetSchemaViz } from './visualizations/schema-viz.js';
 import { runCoach, typeIntoEditor } from './coach.js';
@@ -15,6 +15,7 @@ import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
 import {
   progress, onChange, recordSolved, userLevel, xpInLevel,
   worldComplete, exportJSON, importJSON, resetAll, computeLocks,
+  save, setLastLevel, isStoragePersistent,
 } from '../state/progress.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -87,11 +88,25 @@ async function boot() {
   loading.classList.add('hidden');
   $('#app').classList.remove('hidden');
 
-  // deep-link
+  // deep-link: ?level= در آدرس > مرحلهٔ داخل #hash (اگر کهنه نباشد) > آخرین مرحلهٔ باز‌شده > اولین مرحلهٔ باز
   const want = new URLSearchParams(location.search).get('level');
-  const target = want ? levels.find(l => l.id === want) : firstUnlocked();
+  let hashId = '';
+  try { hashId = decodeURIComponent((location.hash || '').slice(1).split('?')[0] || ''); } catch { hashId = (location.hash || '').slice(1).split('?')[0] || ''; }
+  const hashLv = hashId ? levels.find(l => l.id === hashId) : null;
+  // اگر مرحلهٔ داخل hash قبلاً حل شده و کاربر بعدش جای دیگری بوده، یعنی hash کهنه است → نادیده گرفته می‌شود
+  const hashStale = !!(hashLv && progress.solved[hashLv.id] && progress.last && progress.last !== hashLv.id);
+  const target =
+    (want && levels.find(l => l.id === want)) ||
+    (hashLv && !hashStale ? hashLv : null) ||
+    (progress.last && levels.find(l => l.id === progress.last)) ||
+    firstUnlocked();
   if (target) selectLevel(target);
   else showLevelIntro($('#level-dialog'), levels[0], { onStart: () => selectLevel(levels[0]) });
+
+  // اگر مرورگر اجازهٔ ذخیره‌سازی پایدار ندهد، به کاربر می‌گوییم پیشرفت داخل آدرس صفحه نگه داشته می‌شود
+  if (!isStoragePersistent()) {
+    setTimeout(() => toast(t('prog.storageLimited'), 'banner'), 900);
+  }
 
   if (!progress.seenTour) {
     progress.seenTour = true;
@@ -115,7 +130,7 @@ async function boot() {
 }
 
 function persistProgress() {
-  try { localStorage.setItem('learnsql-v1', JSON.stringify(progress)); } catch { /* quota */ }
+  save(); // ذخیرهٔ چندلایه در progress.js (localStorage + sessionStorage + کوکی + پشتیبان آدرس)
 }
 
 /** پاپ‌آپ انتخاب مسیر (SQL یا SQL Server) — فقط بار اول؛ بعداً با دکمهٔ 🧭 */
@@ -378,7 +393,8 @@ function selectLevel(level) {
   updateHeaderStats();
   renderVisualization($('#viz-panel'), level, engine, level.starterSQL || '', { notes: schemaNotes[level.db] || null });
   updateNav();
-  location.hash = level.id;
+  setLastLevel(level.id); // آخرین مرحله ذخیره می‌شود؛ در حالت بدون حافظهٔ مرورگر، آدرس صفحه هم به‌روز می‌شود
+  if (isStoragePersistent()) location.hash = level.id;
   $('#level-tabs').querySelector('[data-tab="result"]').click();
   scrollTopOfLevel();
 }
@@ -804,7 +820,7 @@ function escapeHtml(s) {
 }
 
 window.addEventListener('hashchange', () => {
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1).split('?')[0]; // پشتیبان پیشرفت (?p=...) داخل hash نادیده گرفته می‌شود
   const lv = levels.find(l => l.id === id);
   if (lv && lv.id !== current?.id) selectLevel(lv);
 });

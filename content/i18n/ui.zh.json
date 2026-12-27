@@ -506,5 +506,6 @@
   "dbview.title": "数据库 {db} — {n} 个表",
   "dbview.noTable": "这个数据库还没有表 — 先运行一个 CREATE TABLE。",
   "dbview.cols": "列",
-  "dbview.limit": "前 {n} 行"
+  "dbview.limit": "前 {n} 行",
+  "prog.storageLimited": "浏览器常规存储不可用；进度已保存在页面网址中。如需保留进度，请用同一网址刷新本页。"
 }

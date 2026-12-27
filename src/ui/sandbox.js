@@ -2,13 +2,13 @@
 
 import { Engine } from '../core/engine-wasm.js';
 import { t, initI18n } from '../core/i18n.js';
-import { createEditor } from './editor.js?v=17';
+import { createEditor } from './editor.js?v=18';
 import { renderGrid } from './grid.js';
 import { renderVisualization } from './visualizations/viz.js';
 import { resetSchemaViz } from './visualizations/schema-viz.js';
 import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
-import { progress } from '../state/progress.js';
-import { toast } from './dialogs.js?v=17';
+import { progress, save } from '../state/progress.js';
+import { toast } from './dialogs.js?v=18';
 
 const $ = (s) => document.querySelector(s);
 
@@ -77,7 +77,7 @@ async function boot() {
   $('#theme-btn').addEventListener('click', () => {
     progress.theme = progress.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = progress.theme;
-    try { localStorage.setItem('learnsql-v1', JSON.stringify(progress)); } catch { /* quota */ }
+    save();
   });
   document.documentElement.dataset.theme = progress.theme || 'dark';
 

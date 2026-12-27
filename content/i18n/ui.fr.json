@@ -506,5 +506,6 @@
   "dbview.title": "Base de données {db} — {n} tables",
   "dbview.noTable": "Pas encore de tables dans cette base — exécute d’abord un CREATE TABLE.",
   "dbview.cols": "colonnes",
-  "dbview.limit": "premières {n} lignes"
+  "dbview.limit": "premières {n} lignes",
+  "prog.storageLimited": "Le stockage normal du navigateur est indisponible ; votre progression est gardée dans l’URL de la page. Pour la conserver, rechargez cette même adresse."
 }
