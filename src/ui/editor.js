@@ -98,18 +98,19 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
     const before = line.slice(0, end);
     const cols = columnsFor(before, tables, editor.getValue());
     if (cols && cols.length) return guardPick({ list: cols, from: { line: cur.line, ch: end }, to: cur });
-    const token = editor.getTokenAt(cur);
-    let word = line.slice(token.start, end).trim();
+    // کلمهٔ قبل از مکان‌نما را مستقیم از کلِ خط بگیر: توکنِ CM در انتهای خط اغلب تهی است (start=end)
+    // و گرفتن کلمه از token.start کلمهٔ ناقص می‌دهد → تپ بعداً کلمه را «جایگزین» نمی‌کند
+    const tailAll = line.slice(0, end);
+    const wstartAll = tailAll.search(new RegExp(WORD_CHAR.source + '+$'));
+    const wordStart = wstartAll >= 0 ? wstartAll : end;
+    const word = line.slice(wordStart, end);
     // اگر متن با نقطه تمام می‌شود ولی alias/جدولی پیدا نشد (مثل dbo. یا نامِ اشتباه) →
     // به‌جای لیست خالی، همهٔ جدول‌ها را پیشنهاد بده (اسکما-کوالیفای: dbo.Customers)
-    if (!word || word === '.') {
-      const dm = before.match(/([A-Za-z_][\w]*)\.\s*$/);
-      if (dm) {
-        const tbls = Object.keys(tables).map(tn => ({ text: tn, displayText: tn + ' ' + t('ed.table') }));
-        return guardPick({ list: tbls, from: { line: cur.line, ch: end }, to: cur });
-      }
+    if (/^[A-Za-z_][\w]*\.$/.test(word)) {
+      const tbls = Object.keys(tables).map(tn => ({ text: tn, displayText: tn + ' ' + t('ed.table') }));
+      return guardPick({ list: tbls, from: { line: cur.line, ch: end }, to: cur });
     }
-    const from = word ? { line: cur.line, ch: token.start } : { line: cur.line, ch: end };
+    const from = { line: cur.line, ch: word ? wordStart : end };
     return guardPick({ list: buildList(word.toLowerCase(), tables), from, to: cur });
   }
 
@@ -131,8 +132,20 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
     const docText = editor ? editor.getValue() : '';
     const cur = editor.getCursor();
     const crange = compositionRange(editor);
-    const from = crange ? crange.from : cur;
-    const to = crange ? crange.to : cur;
+    let from = crange ? crange.from : null;
+    let to = crange ? crange.to : null;
+    // بدون بازهٔ composition (کلمه به سند کام شده، یا composition بدون range): بازهٔ کلمهٔ قبل از
+    // مکان‌نما را از خودِ سند بگیر، وگرنه تپ روی آیتم به‌جای «جایگزین کردن» بعد از کلمه درج می‌کند
+    if (!from) {
+      try {
+        const lineText = editor.getLine(cur.line) || '';
+        const tail = lineText.slice(0, cur.ch);
+        const wstart = tail.search(new RegExp(WORD_CHAR.source + '+$'));
+        from = { line: cur.line, ch: wstart >= 0 ? wstart : cur.ch };
+        to = { line: cur.line, ch: cur.ch };
+      } catch { from = null; }
+    }
+    if (!from) { from = cur; to = cur; }
     const cols = columnsFor(word, tables, docText);
     if (cols && cols.length) return guardPick({ list: cols, from, to });
     const clean = word.replace(/[^\w]*$/, '');

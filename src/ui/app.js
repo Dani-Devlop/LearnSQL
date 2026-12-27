@@ -4,7 +4,7 @@ import { Engine } from '../core/engine-wasm.js';
 import { ServerEngine } from '../core/engine-server.js';
 import { validateLevel } from '../core/validator.js';
 import { t, getLang, initI18n, setLang, fetchLocalized, LANGS } from '../core/i18n.js';
-import { createEditor } from './editor.js?v=13';
+import { createEditor } from './editor.js?v=16';
 import { renderGrid, renderDiff, setSchemaFormatter } from './grid.js';
 import { renderTree } from './level-tree.js';
 import { showLevelIntro, toast, confirmDialog, showWorldComplete, showGlossary, showTour, showPathPicker } from './dialogs.js';
