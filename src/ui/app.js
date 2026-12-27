@@ -15,7 +15,7 @@ import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
 import {
   progress, onChange, recordSolved, userLevel, xpInLevel,
   worldComplete, exportJSON, importJSON, resetAll, computeLocks,
-  save, setLastLevel, isStoragePersistent,
+  save, setLastLevel, isStoragePersistent, setLevelHash, rePersist,
 } from '../state/progress.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -32,6 +32,7 @@ let glossary = [];
 let schemaNotes = {};
 
 async function boot() {
+  rePersist(); // اگر پیشرفت از پشتیبانِ URL/کوکی آمده، فوراً در localStorage هم بنویس
   const loading = $('#loading');
   await initI18n(progress.lang);
   loading.querySelector('.loading-text').textContent = t('loading.wasm');
@@ -394,7 +395,7 @@ function selectLevel(level) {
   renderVisualization($('#viz-panel'), level, engine, level.starterSQL || '', { notes: schemaNotes[level.db] || null });
   updateNav();
   setLastLevel(level.id); // آخرین مرحله ذخیره می‌شود؛ در حالت بدون حافظهٔ مرورگر، آدرس صفحه هم به‌روز می‌شود
-  if (isStoragePersistent()) location.hash = level.id;
+  setLevelHash(level.id); // هش همیشه همراه پشتیبانِ ?p= باشد تا رفرش، پیشرفت را از دست ندهد
   $('#level-tabs').querySelector('[data-tab="result"]').click();
   scrollTopOfLevel();
 }

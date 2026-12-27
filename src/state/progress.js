@@ -38,12 +38,35 @@ function writeCookie(json) {
     return true;
   } catch { return false; }
 }
+
+/* نسخهٔ فشرده برای کوکی: وقتی JSON کامل از سقف ۳۸۰۰ بگذرد (حدود ۱۵+ مرحلهٔ حل‌شده)،
+   کوکی از آن به بعد بی‌صدا ذخیره نمی‌شود و به‌عنوان پشتیبان منجمد می‌ماند. با حذف فیلدهای
+   حجیم (solvedAt و جزئیات هر مرحله) کوکی تا ده‌ها مرحله هم قابل نگه‌داشتن می‌ماند. */
+function compactJson() {
+  const c = {};
+  for (const k of Object.keys(progress)) if (k !== 'solved') c[k] = progress[k];
+  c.solved = {};
+  for (const id of Object.keys(progress.solved)) {
+    const e = progress.solved[id];
+    c.solved[id] = { stars: e.stars || 0, attempts: e.attempts || 0 };
+  }
+  return JSON.stringify(c);
+}
+function writeCookieCompact() {
+  try {
+    const payload = encodeURIComponent(compactJson());
+    if (payload.length > 3800) return false;
+    document.cookie = `${KEY}=${payload};path=/;max-age=31536000;SameSite=Lax`;
+    return true;
+  } catch { return false; }
+}
 function clearCookie() {
   try { document.cookie = `${KEY}=;path=/;max-age=0;SameSite=Lax`; } catch { /* noop */ }
 }
 
-/* پشتیبانِ داخل آدرس صفحه: وقتی هیچ ذخیره‌سازی پایداری کار نمی‌کند، پیشرفت به‌صورت فشرده
-   داخل خود URL نگه داشته می‌شود (#<مرحله>?p=<base64>) تا با رفرش هم از دست نرود. */
+/* پشتیبانِ داخل آدرس صفحه: پیشرفت به‌صورت فشرده داخل خود URL نگه داشته می‌شود
+   (#<مرحله>?p=<base64>) تا حتی وقتی مرورگر هیچ ذخیره‌سازی پایداری ندارد،
+   رفرشِ همان صفحه پیشرفت را کامل برگرداند. */
 function b64encode(s) { try { return btoa(unescape(encodeURIComponent(s))); } catch { return ''; } }
 function b64decode(s) { try { return decodeURIComponent(escape(atob(s))); } catch { return ''; } }
 
@@ -92,7 +115,8 @@ export function isStoragePersistent() { return PERSISTENT; }
 
 function scoreOf(st) {
   if (!st || typeof st !== 'object' || !st.solved || typeof st.solved !== 'object') return -1;
-  return Object.keys(st.solved).length * 1000 + (typeof st.xp === 'number' ? st.xp : 0);
+  // +1 برای last: حالتی که فقط «آخرین مرحله» را دارد از حالتِ کاملاً خالی بهتر است
+  return Object.keys(st.solved).length * 1000 + (typeof st.xp === 'number' ? st.xp : 0) + (st.last ? 1 : 0);
 }
 
 function pickBest(cands) {
@@ -123,22 +147,46 @@ function load() {
 
 export const progress = load();
 
-/** ذخیره در همهٔ لایه‌ها؛ اگر هیچ‌کدام نشد، داخل آدرس صفحه. */
+/** ذخیره در همهٔ لایه‌ها + پشتیبانِ داخل آدرس صفحه همیشه نوشته می‌شود؛
+    چون بعضی مرورگرها (وب‌ویو اپ‌ها، حالت محرمانه، پاک‌سازی خودکار حافظه)
+    localStorage/کوکی را بین دو بازدید خالی می‌کنند و فقط رفرشِ همان URL
+    می‌تواند پیشرفت را برگرداند. اگر هیچ‌کدام نشد، URL تنها پشتیبان است. */
 export function save() {
   const json = JSON.stringify(progress);
-  const okLS = writeLS(json);
-  const okSS = writeSS(json);
-  const okCK = writeCookie(json);
-  if (!okLS && !okSS && !okCK) {
-    // وقتی پیشرفت هنوز خالی است، URL را شلوغ نمی‌کنیم
-    if (Object.keys(progress.solved).length > 0 || progress.xp > 0) writeHashBackup(json);
-  }
+  writeLS(json);
+  writeSS(json);
+  if (!writeCookie(json)) writeCookieCompact();
+  // وقتی پیشرفت هنوز خالی است، URL را شلوغ نمی‌کنیم
+  if (Object.keys(progress.solved).length > 0 || progress.xp > 0) writeHashBackup(json);
   for (const fn of listeners) fn();
+}
+
+/** هشِ صفحه را روی «مرحله + پشتیبانِ کامل پیشرفت» می‌برد؛ با location.hash ساده
+    پشتیبانِ ?p= از URL حذف می‌شد و رفرش در مرورگرِ بدون حافظه، پیشرفت را می‌باخت. */
+export function setLevelHash(id) {
+  try {
+    // وقتی پیشرفت هنوز خالی است، URL را شلوغ نمی‌کنیم
+    const has = Object.keys(progress.solved).length > 0 || progress.xp > 0;
+    const target = '#' + id + (has ? '?p=' + b64encode(JSON.stringify(progress)) : '');
+    if ((location.hash || '#') !== target) location.hash = target;
+  } catch {
+    try { location.hash = id; } catch { /* noop */ }
+  }
 }
 
 /** ثبت آخرین مرحلهٔ باز‌شده؛ در حالت بدون حافظهٔ مرورگر، آدرس صفحه هم به‌روز می‌شود. */
 export function setLastLevel(id) {
   if (progress.last !== id) { progress.last = id; save(); }
+}
+
+/** اگر پیشرفتِ بازیابی‌شده (مثلاً از پشتیبانِ URL یا کوکی) با localStorage فرق دارد،
+    همان اولِ boot دوباره ذخیره کن؛ وگرنه رفرشِ بعدیِ یک لینکِ ساده (بدون ‎?p=‎)
+    چون localStorage خالی بوده، همه‌چیز را می‌باخت. */
+export function rePersist() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw !== JSON.stringify(progress)) save();
+  } catch { save(); }
 }
 
 export function onChange(fn) { listeners.push(fn); }
@@ -157,7 +205,7 @@ export function touchStreak() {
 export function recordSolved(id, { stars = 1, usedSolution = false, hintsUsed = 0, firstTry = true } = {}) {
   const prev = progress.solved[id];
   const entry = prev || { stars: 0, attempts: 0, hintsUsed: 0, usedSolution: false, solvedAt: null };
-  entry.solvedAt = prev ? prev.solvedAt : Date.now();
+  entry.solvedAt = (prev && prev.solvedAt) || Date.now();
   entry.attempts += 1;
   entry.hintsUsed = Math.max(entry.hintsUsed, hintsUsed);
   if (usedSolution) entry.usedSolution = true;
