@@ -9,7 +9,6 @@ export function showLevelIntro(dialogEl, level, { onStart, schemaNotes, onTryExa
   box.className = 'level-dialog';
   const schemaHtml = (schemaNotes && ((schemaNotes.tables && schemaNotes.tables.length) || schemaNotes.intro)) ? `
     <div class="ld-schema">
-      <div class="ld-label">${t('ld.schema')}</div>
       ${schemaNotes.intro ? `<p class="ld-schema-intro">${escapeHtml(schemaNotes.intro)}</p>` : ''}
       ${(schemaNotes.tables || []).map(tb => `
         <div class="schema-note">
@@ -28,7 +27,6 @@ export function showLevelIntro(dialogEl, level, { onStart, schemaNotes, onTryExa
     </div>` : '';
   const teachHtml = (level.teach && level.teach.length) ? `
     <div class="ld-teach">
-      <div class="ld-label">${t('ld.learn')}</div>
       ${level.teach.map((b, bi) => `
         <div class="teach-block">
           <div class="teach-k">${escapeHtml(b.t)}</div>
@@ -56,8 +54,11 @@ export function showLevelIntro(dialogEl, level, { onStart, schemaNotes, onTryExa
       <div class="ld-label">${t('ld.what')}</div>
       <p>${escapeHtml(level.story)}</p>
     </div>` : ''}
-    ${teachHtml}
-    ${schemaHtml}
+    ${teachHtml ? `
+    <details class="ld-details">
+      <summary>${t('ld.learn')}</summary>
+      <div class="ld-details-body">${teachHtml}</div>
+    </details>` : ''}
     <div class="ld-goal">
       <div class="ld-label">${t('ld.mission')}</div>
       <p>${escapeHtml(level.task)}</p>
@@ -69,7 +70,12 @@ export function showLevelIntro(dialogEl, level, { onStart, schemaNotes, onTryExa
       <button class="btn btn-primary btn-big" id="ld-start">${t('ld.start')}</button>
       ${level.difficulty ? `<span class="ld-diff">${t('ld.diff', { dots: '●'.repeat(level.difficulty) + '○'.repeat(5 - level.difficulty) })}</span>` : ''}
     </div>
-    <p class="ld-tip">${t('ld.tip')}</p>`;
+    <p class="ld-tip">${t('ld.tip')}</p>
+    ${schemaHtml ? `
+    <details class="ld-details">
+      <summary>${t('ld.schema')}</summary>
+      <div class="ld-details-body">${schemaHtml}</div>
+    </details>` : ''}`;
   dialogEl.appendChild(box);
   box.querySelector('#ld-start').addEventListener('click', () => {
     onStart();

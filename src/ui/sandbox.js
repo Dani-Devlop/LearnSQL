@@ -2,13 +2,13 @@
 
 import { Engine } from '../core/engine-wasm.js';
 import { t, initI18n } from '../core/i18n.js';
-import { createEditor } from './editor.js?v=16';
+import { createEditor } from './editor.js?v=17';
 import { renderGrid } from './grid.js';
 import { renderVisualization } from './visualizations/viz.js';
 import { resetSchemaViz } from './visualizations/schema-viz.js';
 import { snapshotDb, diffSnapshots, renderFeedback } from './run-feedback.js';
 import { progress } from '../state/progress.js';
-import { toast } from './dialogs.js';
+import { toast } from './dialogs.js?v=17';
 
 const $ = (s) => document.querySelector(s);
 

@@ -2,6 +2,9 @@
 
 import { t } from '../core/i18n.js';
 
+// تایپ‌های دادهٔ T-SQL — در ساجست بعد از کلمات کلیدی می‌آیند (int، nvarchar، ...)
+const SQL_TYPES = ['INT', 'BIGINT', 'SMALLINT', 'TINYINT', 'BIT', 'DECIMAL', 'NUMERIC', 'FLOAT', 'REAL', 'MONEY', 'SMALLMONEY', 'CHAR', 'VARCHAR', 'TEXT', 'NCHAR', 'NVARCHAR', 'NTEXT', 'DATE', 'TIME', 'DATETIME', 'DATETIME2', 'SMALLDATETIME', 'DATETIMEOFFSET', 'UNIQUEIDENTIFIER', 'BINARY', 'VARBINARY', 'IMAGE', 'XML'];
+
 export function createEditor(container, { value = '', onRun, onSubmit, schemaProvider, placeholder } = {}) {
   const hasCM = typeof window !== 'undefined' && window.CodeMirror;
   if (!hasCM) return createFallback(container, { value, onRun, onSubmit, placeholder });
@@ -56,6 +59,7 @@ export function createEditor(container, { value = '', onRun, onSubmit, schemaPro
     const keywords = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'LIKE', 'IS NULL', 'IS NOT NULL', 'BETWEEN', 'IN', 'TOP', 'PERCENT', 'WITH TIES', 'ORDER BY', 'ASC', 'DESC', 'GROUP BY', 'HAVING', 'AS', 'DISTINCT', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN', 'ON', 'UNION', 'UNION ALL', 'CASE WHEN', 'THEN', 'ELSE', 'END', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'CREATE TABLE', 'CREATE VIEW', 'ALTER TABLE', 'DROP TABLE', 'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'NOT NULL', 'IDENTITY', 'USE', 'GO', 'SUM', 'COUNT', 'AVG', 'MIN', 'MAX', 'GETDATE', 'ISNULL', 'COALESCE', 'LEN', 'UPPER', 'LOWER', 'SUBSTRING', 'CAST', 'CONVERT', 'DATEADD', 'DATEDIFF', 'DATEPART', 'DECLARE', 'EXEC', 'SCOPE_IDENTITY', 'VIEW', 'PROCEDURE'];
     const list = [];
     for (const kw of keywords) if (kw.toLowerCase().startsWith(wordLower)) list.push({ text: kw, displayText: kw });
+    for (const ty of SQL_TYPES) if (ty.toLowerCase().startsWith(wordLower)) list.push({ text: ty, displayText: ty + ' ' + t('ed.type') });
     for (const tn of Object.keys(tables)) {
       if (tn.toLowerCase().startsWith(wordLower)) list.push({ text: tn, displayText: tn + ' ' + t('ed.table') });
       for (const c of tables[tn]) if (c.toLowerCase().startsWith(wordLower)) list.push({ text: c, displayText: c + ' (' + tn + ')' });
